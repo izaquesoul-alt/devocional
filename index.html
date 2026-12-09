@@ -164,7 +164,7 @@ nav.menu button[hidden]{display:none}
 /* tela de acesso: capa de couro marrom com letras douradas gravadas */
 body.couro{background:#120804 url("couro.jpg") center/cover fixed}
 body.couro:before{content:"";position:fixed;inset:0;background:rgba(10,5,2,.8)}
-.capa-couro{position:relative;width:calc(100% + 36px);max-width:520px;aspect-ratio:941/1670;margin:max(0px,calc((100vh - 177.5vw) / 2)) -18px 0;padding:66% 34px 40px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-start;
+.capa-couro{position:relative;width:calc(100% + 36px);max-width:520px;aspect-ratio:941/1670;margin:max(56px,calc((100vh - 177.5vw) / 2)) -18px 0;padding:63% 30px 28px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-start;
   background:url("capa.jpg") center top/100% 100% no-repeat,#3a1609}
 @media(min-width:600px){
   .capa-couro{width:100%;margin:24px auto;padding:325px 48px 52px;border-radius:22px;box-shadow:0 30px 90px rgba(0,0,0,.75)}
@@ -182,9 +182,10 @@ body.couro:before{content:"";position:fixed;inset:0;background:rgba(10,5,2,.8)}
 .entrar-modal[hidden]{display:none}
 .entrar-modal .card{position:relative;width:100%;max-width:420px;background:#1d110a;box-shadow:inset 0 0 0 1px rgba(214,176,98,.35),0 20px 60px rgba(0,0,0,.6)}
 .entrar-modal .fechar{position:absolute;top:8px;right:10px;background:none;border:0;color:#c9b493;font-size:26px;cursor:pointer}
-.capa-couro .frase{font-size:14.5px;margin:4px auto 10px}
-.capa-couro .pontos{margin:0 auto 16px}
-.capa-couro .pontos li{font-size:14px;line-height:1.4;margin:6px 0}
+.capa-couro p.frase{font-size:14px;line-height:1.45;margin:2px auto 8px}
+.capa-couro ul.pontos{margin:0 auto 12px}
+.capa-couro ul.pontos li{font-size:13.5px;line-height:1.35;margin:4px 0;padding-top:0;padding-bottom:0}
+.capa-couro .lema{font-size:18px;margin-bottom:2px}
 .capa-couro > *{position:relative;z-index:1}
 .dourado{background:linear-gradient(115deg,#8a6420 0%,#d9b45a 18%,#fff1bf 32%,#e6c36a 44%,#9c7426 58%,#e9cd7e 72%,#fff6d6 82%,#b88a35 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 1px rgba(0,0,0,.55));animation:brilho 9s ease-in-out infinite}
 @keyframes brilho{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
