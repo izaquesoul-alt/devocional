@@ -176,6 +176,15 @@ body.couro:before{content:"";position:fixed;inset:0;background:rgba(10,5,2,.8)}
 .sobre-dv .pontos li{color:#ead9bd}
 .sobre-dv .btn.claro{color:#f2d68e;box-shadow:inset 0 0 0 1.5px #d6b062}
 .capa-couro .ver-mais{display:block;text-align:center;color:#e8c77a;font:500 italic 17px "Cormorant Garamond",Georgia,serif;margin-top:14px;text-decoration:none}
+.entrar-topo{position:fixed;top:12px;right:12px;z-index:30;background:rgba(20,10,4,.78);color:#ead9bd;border:1px solid rgba(214,176,98,.45);border-radius:999px;padding:8px 14px;font:500 13px Inter,sans-serif;backdrop-filter:blur(4px);cursor:pointer}
+.entrar-topo b{color:#f2d68e}
+.entrar-modal{position:fixed;inset:0;z-index:40;background:rgba(8,4,2,.72);display:flex;align-items:center;justify-content:center;padding:18px}
+.entrar-modal[hidden]{display:none}
+.entrar-modal .card{position:relative;width:100%;max-width:420px;background:#1d110a;box-shadow:inset 0 0 0 1px rgba(214,176,98,.35),0 20px 60px rgba(0,0,0,.6)}
+.entrar-modal .fechar{position:absolute;top:8px;right:10px;background:none;border:0;color:#c9b493;font-size:26px;cursor:pointer}
+.capa-couro .frase{font-size:14.5px;margin:4px auto 10px}
+.capa-couro .pontos{margin:0 auto 16px}
+.capa-couro .pontos li{font-size:14px;line-height:1.4;margin:6px 0}
 .capa-couro > *{position:relative;z-index:1}
 .dourado{background:linear-gradient(115deg,#8a6420 0%,#d9b45a 18%,#fff1bf 32%,#e6c36a 44%,#9c7426 58%,#e9cd7e 72%,#fff6d6 82%,#b88a35 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 1px rgba(0,0,0,.55));animation:brilho 9s ease-in-out infinite}
 @keyframes brilho{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
@@ -332,31 +341,36 @@ async function carregar(){
 function telaLogin(msg){
   mostrarMenu(false);
   document.body.classList.add('couro');
-  app.innerHTML = `<div class="capa-couro">
+  const assinar = CHECKOUT || `https://wa.me/${WHATS}?text=${encodeURIComponent('Olá, Izaque! Quero assinar o Devocional Vida para o Propósito.')}`;
+  app.innerHTML = `<button class="entrar-topo" id="abrirEntrar">Já sou assinante · <b>Entrar</b></button>
+  <div class="capa-couro">
   <h1 class="sr">Devocional Vida para o Propósito</h1>
   <p class="lema">Um passo por dia, em cada área da vida</p>
-  <div class="card">
-    <h3>Já é assinante?</h3>
-    <p class="small muted">Digite o e-mail usado na compra. Enviamos um link de acesso, sem senha.</p>
-    ${msg ? `<div class="aviso">${esc(msg)}</div>` : ''}
-    <input type="email" id="email" placeholder="seu@email.com" autocomplete="email">
-    <button class="btn ouro largo" id="enviar" style="margin-top:10px">Receber link de acesso</button>
-    <p class="small muted" id="okmsg" style="margin:10px 0 0"></p>
+  <p class="frase">Avalie a sua Roda da Vida, escolha 3 áreas e receba versículo, reflexão, exercício e tarefa para avançar.</p>
+  <ul class="pontos">
+    <li>12 áreas da vida avaliadas de 1 a 10, com explicação de cada uma</li>
+    <li>3 áreas trabalhadas por vez, e você troca quando quiser</li>
+    <li>Exercícios e tarefas práticas, com indicações de leitura</li>
+    <li>A cada mês você refaz a sua Roda e vê o quanto avançou</li>
+  </ul>
+  <a class="btn ouro largo" href="${assinar}" ${CHECKOUT ? '' : 'target="_blank" rel="noopener"'}>Quero assinar</a>
+  <p class="tiny" style="text-align:center;margin-top:14px;color:#c9b493">Dúvidas? <a href="https://wa.me/${WHATS}" target="_blank" rel="noopener">Fale com o Izaque no WhatsApp</a></p>
   </div>
-  <a class="ver-mais" href="#como-funciona">Conheça o Devocional ↓</a>
-  </div>
-  <section class="sobre-dv" id="como-funciona">
-    <h2>Como funciona</h2>
-    <p class="frase">Avalie a sua Roda da Vida, escolha 3 áreas e receba versículo, reflexão, exercício e tarefa para avançar.</p>
-    <ul class="pontos">
-      <li>12 áreas da vida avaliadas de 1 a 10, com explicação de cada uma</li>
-      <li>3 áreas trabalhadas por vez, e você troca quando quiser</li>
-      <li>Exercícios e tarefas práticas, com indicações de leitura</li>
-      <li>A cada mês você refaz a sua Roda e vê o quanto avançou</li>
-    </ul>
-    ${CHECKOUT ? `<a class="btn claro largo" href="${CHECKOUT}">Quero assinar</a>` : ''}
-    <p class="tiny" style="text-align:center;margin-top:20px;color:#c9b493">Dúvidas? <a href="https://wa.me/${WHATS}" target="_blank" rel="noopener">Fale com o Izaque no WhatsApp</a></p>
-  </section>`;
+  <div class="entrar-modal" id="entrarModal" ${msg ? '' : 'hidden'}>
+    <div class="card">
+      <button class="fechar" id="fecharEntrar" aria-label="Fechar">×</button>
+      <h3>Entrar no Devocional</h3>
+      <p class="small muted">Digite o e-mail usado na compra. Enviamos um link de acesso, sem senha.</p>
+      ${msg ? `<div class="aviso">${esc(msg)}</div>` : ''}
+      <input type="email" id="email" placeholder="seu@email.com" autocomplete="email">
+      <button class="btn ouro largo" id="enviar" style="margin-top:10px">Receber link de acesso</button>
+      <p class="small muted" id="okmsg" style="margin:10px 0 0"></p>
+    </div>
+  </div>`;
+  const modal = $('#entrarModal');
+  $('#abrirEntrar').onclick = () => { modal.hidden = false; setTimeout(()=>$('#email').focus(), 50); };
+  $('#fecharEntrar').onclick = () => { modal.hidden = true; };
+  modal.onclick = e => { if (e.target === modal) modal.hidden = true; };
   $('#enviar').onclick = async () => {
     const email = $('#email').value.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { toast('Confira o e-mail'); return; }
