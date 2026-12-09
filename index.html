@@ -133,6 +133,23 @@ nav.menu button[hidden]{display:none}
   body.com-menu .app{margin-left:calc(240px + max(0px,(100vw - 240px - 640px)/2));margin-right:auto}
   body.com-menu .topo .marca{visibility:hidden}
 }
+/* livros indicados: lateral direita no computador grande, faixa no fim da tela no celular */
+#livrosBox{margin:22px 0 10px}
+#livrosBox h3{font:600 15px Inter,sans-serif;margin:0 0 4px}
+#livrosBox .area-l{font:600 11px Inter;letter-spacing:1.2px;text-transform:uppercase;color:var(--tx3);margin:16px 0 8px}
+#livrosBox .fila{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+#livrosBox .lv{flex:0 0 220px;scroll-snap-align:start;background:var(--p1);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+#livrosBox .lv b{font-size:14px;line-height:1.3}
+#livrosBox .lv .au{font-size:12px;color:var(--tx3)}
+#livrosBox .lv p{font-size:12.5px;color:var(--tx2);margin:2px 0 6px;line-height:1.4}
+#livrosBox .lv a{margin-top:auto;font-size:13px;font-weight:600;color:var(--ouro);text-decoration:none}
+#livrosBox .aviso-af{font-size:11px;color:var(--tx3);margin-top:10px}
+@media (min-width:1280px){
+  body.com-menu .app{margin-left:calc(240px + max(0px,(100vw - 560px - 640px)/2))}
+  #livrosBox{position:fixed;top:0;right:0;width:320px;height:100vh;overflow-y:auto;margin:0;padding:24px 18px;background:#1a1a1c;border-left:1px solid var(--linha);z-index:5}
+  #livrosBox .fila{flex-direction:column;overflow:visible}
+  #livrosBox .lv{flex:none}
+}
 /* modal */
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:50;display:flex;align-items:flex-end;justify-content:center}
 .modal .folha{background:var(--bg);width:100%;max-width:600px;max-height:94vh;overflow:auto;border-radius:24px 24px 0 0;padding:18px 18px calc(24px + env(safe-area-inset-bottom))}
@@ -504,7 +521,7 @@ function telaEscolha(){
     pinta();
   });
   pinta();
-  $('#ok').onclick = async () => { $('#ok').disabled = true; await rpc('dv_definir_areas', { p_areas: sel }); S.tela='hoje'; carregar(); };
+  $('#ok').onclick = async () => { $('#ok').disabled = true; await rpc('dv_definir_areas', { p_areas: sel }); S.livros=null; S.tela='hoje'; carregar(); };
   if ($('#voltar')) $('#voltar').onclick = () => { mostrarMenu(true); ir('hoje'); };
 }
 
@@ -580,7 +597,9 @@ function telaHoje(){
   app.innerHTML = cabecalho() + `<div class="tiny" style="text-transform:capitalize;margin-top:4px">${dataHoje()}</div>` + corpo +
     `<div class="secao">Suas áreas</div>${faixasHTML()}
      <div class="card" style="padding:14px 16px"><div class="small muted">Sua semana</div>${semanaHTML()}</div>
-     <p class="tiny" style="text-align:center">Quer trabalhar outras áreas? <button class="link" id="trocarAreas">Trocar áreas</button></p>`;
+     <p class="tiny" style="text-align:center">Quer trabalhar outras áreas? <button class="link" id="trocarAreas">Trocar áreas</button></p>
+     <aside id="livrosBox" hidden></aside>`;
+  mostrarLivros();
   ligarDevocional(h);
   $('#trocarAreas').onclick = telaEscolha;
   $$('.tile').forEach(t => t.onclick = () => ir('roda'));
@@ -590,6 +609,18 @@ function telaHoje(){
   }
   if (h.tipo === 'revisao') ligarRevisao(h);
   ligarOfertas();
+}
+
+async function mostrarLivros(){
+  const box = $('#livrosBox'); if (!box) return;
+  try { if (!S.livros) S.livros = await rpc('dv_livros'); } catch { return; }
+  const areas = (S.estado.perfil && S.estado.perfil.areas) || [];
+  const blocos = areas.filter(a => (S.livros[a]||[]).length).map(a => `<div class="area-l">${AREAS[a]}</div><div class="fila">${
+    S.livros[a].map(l => `<div class="lv"><b>${esc(l.titulo)}</b><span class="au">${esc(l.autor||'')}</span>${l.resumo?`<p>${esc(l.resumo.length>=160?l.resumo.replace(/\s+\S*$/,'')+'…':l.resumo)}</p>`:''}<a href="${linkAmazon(l)}" target="_blank" rel="sponsored noopener">Ver na Amazon →</a></div>`).join('')
+  }</div>`).join('');
+  if (!blocos || !$('#livrosBox')) return;
+  box.innerHTML = `<h3>📚 Livros para as suas áreas</h3><div class="tiny muted">Da Biblioteca Terra do Propósito</div>${blocos}<div class="aviso-af">Como associado da Amazon, ganho com compras qualificadas.</div>`;
+  box.hidden = false;
 }
 
 function heroDevocional(d, h){
