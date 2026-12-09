@@ -5,130 +5,201 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Devocional Vida para o Propósito</title>
 <meta name="description" content="Um devocional por dia para transformar as áreas da sua vida que mais precisam de atenção. Avalie a sua Roda da Vida, escolha 3 áreas e receba versículo, reflexão, exercício e tarefa.">
-<meta name="theme-color" content="#1f2a37">
+<meta name="theme-color" content="#121212">
 <meta property="og:title" content="Devocional Vida para o Propósito">
 <meta property="og:description" content="Um devocional por dia para as áreas da sua vida que mais precisam de atenção.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='31' fill='%231f2a37'/%3E%3Cpath d='M32 6a26 26 0 0 1 26 26H32z' fill='%232EA3DD'/%3E%3Cpath d='M58 32a26 26 0 0 1-26 26V32z' fill='%23F39200'/%3E%3Cpath d='M32 58A26 26 0 0 1 6 32h26z' fill='%23E2231A'/%3E%3Cpath d='M6 32A26 26 0 0 1 32 6v26z' fill='%238BBF2A'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='31' fill='%23121212'/%3E%3Cpath d='M32 6a26 26 0 0 1 26 26H32z' fill='%232EA3DD'/%3E%3Cpath d='M58 32a26 26 0 0 1-26 26V32z' fill='%23F39200'/%3E%3Cpath d='M32 58A26 26 0 0 1 6 32h26z' fill='%23E2231A'/%3E%3Cpath d='M6 32A26 26 0 0 1 32 6v26z' fill='%238BBF2A'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%23e4c47f'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&display=swap" rel="stylesheet">
 <style>
-:root{--azul:#2EA3DD;--laranja:#F39200;--vermelho:#E2231A;--verde:#8BBF2A;--tinta:#1f2a37;--tinta2:#4b5563;--tinta3:#8a94a3;--linha:#e8e5dd;--fundo:#f7f4ee;--card:#fff;--ouro:#c9a45c}
+:root{--bg:#121212;--p1:#1c1c1e;--p2:#262629;--p3:#323236;--tx:#f5f3ee;--tx2:#bdb9b0;--tx3:#87847c;--linha:#2f2f33;--ouro:#e4c47f;--ouro2:#c9a45c;--ok:#5cc98a;--erro:#ff7b72}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--fundo);color:var(--tinta);font:16px/1.6 Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 a{color:inherit}
-button{font:inherit}
-.app{max-width:560px;margin:0 auto;padding:0 18px 90px;min-height:100vh}
-.topo{display:flex;align-items:center;justify-content:space-between;padding:18px 0 10px}
+button{font:inherit;color:inherit}
+.serif{font-family:Fraunces,Georgia,serif}
+.app{max-width:640px;margin:0 auto;padding:0 18px 100px;min-height:100vh}
+.topo{display:flex;align-items:center;justify-content:space-between;padding:18px 0 8px;gap:10px}
 .marca{font:700 17px/1.1 Fraunces,Georgia,serif}
-.marca small{display:block;font:500 11px Inter,sans-serif;letter-spacing:1.4px;text-transform:uppercase;color:var(--tinta3);margin-top:3px}
-.fogo{background:#fff;border:1px solid var(--linha);border-radius:999px;padding:5px 12px;font-weight:600;font-size:14px;white-space:nowrap}
-h1{font:700 30px/1.15 Fraunces,Georgia,serif;margin:16px 0 8px}
-h2{font:700 22px/1.2 Fraunces,Georgia,serif;margin:0 0 8px}
+.marca small{display:block;font:500 11px Inter,sans-serif;letter-spacing:1.4px;text-transform:uppercase;color:var(--tx3);margin-top:4px}
+.fogo{background:var(--p2);border-radius:999px;padding:6px 13px;font-weight:600;font-size:14px;white-space:nowrap}
+h1{font:700 30px/1.15 Fraunces,Georgia,serif;margin:14px 0 8px}
+h2{font:700 23px/1.2 Fraunces,Georgia,serif;margin:0 0 8px}
 h3{font:700 18px/1.25 Fraunces,Georgia,serif;margin:0 0 6px}
+.secao{font:700 20px Fraunces,Georgia,serif;margin:28px 0 10px}
 p{margin:0 0 12px}
-.muted{color:var(--tinta2)}.small{font-size:13.5px}.tiny{font-size:12px;color:var(--tinta3)}
-.card{background:var(--card);border:1px solid var(--linha);border-radius:20px;padding:20px;margin:14px 0}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:13px 22px;font-weight:600;font-size:15px;cursor:pointer;text-decoration:none;background:var(--tinta);color:#fff;transition:.15s}
+.muted{color:var(--tx2)}.small{font-size:13.5px}.tiny{font-size:12px;color:var(--tx3)}
+.card{background:var(--p1);border-radius:20px;padding:20px;margin:14px 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:13px 22px;font-weight:600;font-size:15px;cursor:pointer;text-decoration:none;background:var(--tx);color:#121212;transition:.15s}
 .btn:active{transform:scale(.98)}
-.btn.claro{background:#fff;color:var(--tinta);border:1.5px solid var(--tinta)}
-.btn.ouro{background:var(--ouro);color:#1f2a37}
+.btn.claro{background:transparent;color:var(--tx);box-shadow:inset 0 0 0 1.5px #55545a}
+.btn.ouro{background:var(--ouro);color:#1a1405}
 .btn.largo{width:100%}
-.btn[disabled]{opacity:.5;pointer-events:none}
-.link{background:none;border:0;color:var(--tinta2);text-decoration:underline;cursor:pointer;padding:6px}
-input[type=email],input[type=text],textarea{width:100%;padding:13px 15px;border:1px solid #d9d4c8;border-radius:14px;font:16px Inter,sans-serif;background:#fff;color:var(--tinta)}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.link{background:none;border:0;color:var(--tx2);text-decoration:underline;cursor:pointer;padding:6px}
+input[type=email],input[type=text],input[type=url],input[type=number],textarea,select{width:100%;padding:13px 15px;border:1px solid var(--linha);border-radius:14px;font:16px Inter,sans-serif;background:var(--p2);color:var(--tx)}
+input::placeholder,textarea::placeholder{color:var(--tx3)}
 textarea{min-height:90px;resize:vertical}
-.hero{background:var(--tinta);color:#fff;border-radius:24px;padding:26px 22px;margin-top:8px;position:relative;overflow:hidden}
-.hero h1{color:#fff;margin-top:6px}
-.hero p{opacity:.88}
-.selo{font-size:11.5px;letter-spacing:1.5px;text-transform:uppercase;opacity:.75}
-.pontos{list-style:none;padding:0;margin:14px 0}
-.pontos li{padding:6px 0 6px 30px;position:relative}
+label.campo{display:block;font-size:13px;color:var(--tx2);margin:12px 0 5px}
+/* capa / hero (estilo "versículo do dia") */
+.hero{border-radius:24px;padding:28px 22px;margin-top:8px;position:relative;overflow:hidden;background:#0d1b2a}
+.hero:before{content:"";position:absolute;inset:0;background:radial-gradient(1px 1px at 12% 20%,#fff9 50%,transparent 51%),radial-gradient(1px 1px at 70% 12%,#fff8 50%,transparent 51%),radial-gradient(1.5px 1.5px at 85% 40%,#fff7 50%,transparent 51%),radial-gradient(1px 1px at 30% 70%,#fff6 50%,transparent 51%),radial-gradient(1px 1px at 55% 85%,#fff7 50%,transparent 51%),radial-gradient(1.5px 1.5px at 92% 78%,#fff6 50%,transparent 51%),radial-gradient(1px 1px at 8% 90%,#fff5 50%,transparent 51%);opacity:.8;pointer-events:none}
+.hero > *{position:relative}
+.hero .rotulo{font-size:13.5px;color:#ffffffc0}
+.hero .ref{font:700 30px/1.15 Inter,sans-serif;margin:6px 0 12px}
+.hero .verso{font:500 23px/1.45 Fraunces,Georgia,serif}
+.hero .acoes{display:flex;gap:22px;margin-top:18px;flex-wrap:wrap}
+.hero .acoes button{background:none;border:0;display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:14.5px;color:#fff;padding:4px 0}
+.hero .acoes button b{font-size:19px;line-height:1}
+.hero .acoes button.feito{color:var(--ok)}
+.pontos{list-style:none;padding:0;margin:16px 0}
+.pontos li{padding:6px 0 6px 30px;position:relative;color:var(--tx2)}
 .pontos li:before{content:"✓";position:absolute;left:4px;color:var(--ouro);font-weight:700}
+/* faixas de áreas (estilo "temas") */
+.faixas{display:flex;gap:12px;overflow-x:auto;padding:2px 0 8px;scroll-snap-type:x mandatory;margin:0 -18px;padding-left:18px;padding-right:18px}
+.faixas::-webkit-scrollbar{display:none}
+.tile{flex:0 0 46%;min-width:170px;scroll-snap-align:start;border-radius:18px;padding:16px;min-height:118px;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;border:0;text-align:left;color:#fff}
+.tile b{font:700 18px/1.2 Fraunces,Georgia,serif}
+.tile .barra{height:5px;background:#ffffff40;border-radius:9px;overflow:hidden;margin-top:8px}
+.tile .barra i{display:block;height:100%;background:#fff}
+.tile small{font-size:12px;opacity:.9}
 /* Roda */
-.area{border:1px solid var(--linha);border-radius:18px;padding:16px;margin:12px 0;background:#fff}
+.area{border-radius:18px;padding:16px;margin:12px 0;background:var(--p1)}
 .area .nome{display:flex;align-items:center;gap:8px;font-weight:700}
 .area .nome i{width:11px;height:11px;border-radius:50%;display:inline-block;flex:none}
-.area .grupo{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--tinta3);margin-left:auto}
-.area .o{font-size:14px;color:var(--tinta2);margin:6px 0}
-.area .perg{font-size:14px;font-style:italic;margin:6px 0 4px}
-.area details{font-size:13.5px;color:var(--tinta2);margin:4px 0 8px}
-.area summary{cursor:pointer;color:var(--tinta);font-weight:500}
+.area .grupo{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--tx3);margin-left:auto}
+.area .o{font-size:14px;color:var(--tx2);margin:6px 0}
+.area .perg{font-size:14.5px;font-style:italic;margin:6px 0 4px;font-family:Fraunces,Georgia,serif}
+.area details{font-size:13.5px;color:var(--tx2);margin:4px 0 8px}
+.area summary{cursor:pointer;color:var(--tx);font-weight:500}
 .area details ul{margin:6px 0;padding-left:18px}
 .notas{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:8px}
-.notas button{border:1px solid #d9d4c8;background:#fff;border-radius:10px;padding:9px 0;font-weight:600;cursor:pointer;font-size:14px}
+.notas button{border:1px solid var(--linha);background:var(--p2);border-radius:10px;padding:9px 0;font-weight:600;cursor:pointer;font-size:14px}
 .notas button.on{color:#fff;border-color:transparent}
-.legenda-notas{display:flex;justify-content:space-between;font-size:11px;color:var(--tinta3);margin-top:3px}
-.barra-prog{position:sticky;top:0;background:rgba(247,244,238,.96);backdrop-filter:blur(6px);padding:10px 0;z-index:5}
-.barra-prog .trilho{height:6px;background:#e7e2d6;border-radius:9px;overflow:hidden}
-.barra-prog .trilho b{display:block;height:100%;background:var(--tinta);width:0;transition:.3s}
-/* escolha */
-.op{display:flex;align-items:center;gap:12px;border:1.5px solid var(--linha);border-radius:16px;padding:12px 14px;margin:8px 0;background:#fff;cursor:pointer;width:100%;text-align:left}
-.op.on{border-color:var(--tinta);box-shadow:0 0 0 2px var(--tinta) inset}
+.legenda-notas{display:flex;justify-content:space-between;font-size:11px;color:var(--tx3);margin-top:3px}
+.barra-prog{position:sticky;top:0;background:rgba(18,18,18,.94);backdrop-filter:blur(6px);padding:10px 0;z-index:5}
+.barra-prog .trilho{height:6px;background:var(--p3);border-radius:9px;overflow:hidden}
+.barra-prog .trilho b{display:block;height:100%;background:var(--ouro);width:0;transition:.3s}
+.op{display:flex;align-items:center;gap:12px;border:1.5px solid transparent;border-radius:16px;padding:12px 14px;margin:8px 0;background:var(--p1);cursor:pointer;width:100%;text-align:left}
+.op.on{border-color:var(--ouro)}
 .op i{width:12px;height:12px;border-radius:50%;flex:none}
 .op .n{font-weight:700;font-size:20px;margin-left:auto;font-family:Fraunces,serif}
-.op .sug{font-size:11px;background:#fff3d6;color:#7a5a12;border-radius:999px;padding:2px 8px;margin-left:6px}
+.op .sug{font-size:11px;background:#3a3220;color:var(--ouro);border-radius:999px;padding:2px 8px;margin-left:6px}
 /* semana */
 .semana{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:10px}
-.semana div{text-align:center;border-radius:12px;padding:7px 2px;background:#f3f0e8;font-size:11px;line-height:1.25}
-.semana div b{display:block;font-size:12px}
-.semana div.hoje{outline:2px solid var(--tinta)}
+.semana div{text-align:center;border-radius:12px;padding:7px 2px;background:var(--p2);font-size:11px;line-height:1.25;color:var(--tx2)}
+.semana div b{display:block;font-size:12px;color:var(--tx)}
+.semana div.hoje{outline:2px solid var(--ouro)}
 .semana div i{display:block;width:9px;height:9px;border-radius:50%;margin:5px auto 0}
 /* devocional */
-.dev .area-tag{display:inline-flex;align-items:center;gap:7px;font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--tinta2)}
-.dev .area-tag i{width:10px;height:10px;border-radius:50%}
-.versiculo{border-left:4px solid var(--ouro);background:#fbf8f1;border-radius:0 14px 14px 0;padding:12px 16px;margin:14px 0;font-family:Fraunces,Georgia,serif;font-size:18px;line-height:1.45}
-.versiculo small{display:block;font:600 12.5px Inter,sans-serif;color:var(--tinta2);margin-top:6px;letter-spacing:.5px}
-.texto p{font-size:16.5px}
-.bloco{border-radius:16px;padding:14px 16px;margin:12px 0}
-.bloco.ex{background:#eef7fc}.bloco.ta{background:#f4f9ea}
-.bloco b{display:block;font-size:12px;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
+.leitura h2{font-size:26px}
+.leitura .texto p{font-size:17px;line-height:1.7;color:#e9e6df}
+.bloco{border-radius:16px;padding:14px 16px;margin:12px 0;background:var(--p2)}
+.bloco b{display:block;font-size:12px;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;color:var(--ouro)}
 .check{display:flex;gap:10px;align-items:center;margin-top:10px;font-weight:600;cursor:pointer}
-.check input{width:22px;height:22px;accent-color:var(--tinta)}
-.livro{display:flex;gap:14px;align-items:flex-start;border:1px solid var(--linha);border-radius:16px;padding:14px;margin:12px 0;background:#fff}
-.livro .capa{width:52px;height:72px;border-radius:6px;background:linear-gradient(135deg,var(--tinta),#3d4c5f);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
+.check input{width:22px;height:22px;accent-color:var(--ouro)}
+.livro{display:flex;gap:14px;align-items:flex-start;border-radius:16px;padding:14px;margin:12px 0;background:var(--p2)}
+.livro .capa{width:52px;height:72px;border-radius:6px;background:linear-gradient(135deg,#3b3b40,#1c1c1e);display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
 .comprar{display:inline-block;background:#ff9900;color:#111;border-radius:999px;padding:8px 16px;font-weight:700;font-size:13.5px;text-decoration:none;margin-top:6px}
-.aviso{background:#fff8e6;border:1px solid #f1dfb3;border-radius:12px;padding:10px 14px;font-size:12.5px;color:#7a5a12;margin:10px 0}
-.feito{background:#eaf6ec;color:#1d6b35;border-radius:14px;padding:12px 14px;font-weight:600;text-align:center;margin:12px 0}
-/* menu inferior */
-nav.menu{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--linha);display:flex;justify-content:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:20}
+.aviso{background:#2d2616;border-radius:12px;padding:10px 14px;font-size:12.5px;color:#e6cf98;margin:10px 0}
+.feito{background:#16301f;color:var(--ok);border-radius:14px;padding:12px 14px;font-weight:600;text-align:center;margin:12px 0}
+/* desafios */
+.desafio{border-radius:22px;overflow:hidden;margin:14px 0;background:var(--p1)}
+.desafio .capa{min-height:170px;padding:22px;display:flex;flex-direction:column;justify-content:flex-end;background-size:cover;background-position:center;position:relative}
+.desafio .capa:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(0,0,0,.55))}
+.desafio .capa *{position:relative;z-index:1}
+.desafio .capa .dias{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;font-weight:600}
+.desafio .capa h2{font-size:28px;margin:4px 0 0}
+.desafio .corpo{padding:16px 20px 20px}
+.oferta{border-radius:20px;padding:18px;margin:16px 0;background:linear-gradient(135deg,#3a2f17,#1c1c1e);box-shadow:inset 0 0 0 1px #4d4128}
+.oferta .tiny{color:var(--ouro)}
+/* menu: barra inferior no celular, lateral no computador */
+nav.menu{position:fixed;left:0;right:0;bottom:0;background:#18181a;border-top:1px solid var(--linha);display:flex;justify-content:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:20}
 nav.menu[hidden]{display:none}
-nav.menu div{display:flex;max-width:560px;width:100%;justify-content:space-around}
-nav.menu button{background:none;border:0;display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--tinta3);padding:4px 10px;cursor:pointer;gap:1px}
+nav.menu .itens{display:flex;max-width:640px;width:100%;justify-content:space-around}
+nav.menu .marca-lat{display:none}
+nav.menu button{background:none;border:0;display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--tx3);padding:4px 8px;cursor:pointer;gap:1px}
 nav.menu button span{font-size:20px;line-height:1.1}
-nav.menu button.on{color:var(--tinta);font-weight:600}
+nav.menu button.on{color:var(--tx);font-weight:600}
+nav.menu button[hidden]{display:none}
+@media (min-width:960px){
+  nav.menu{top:0;right:auto;width:240px;border-top:0;border-right:1px solid var(--linha);flex-direction:column;justify-content:flex-start;padding:22px 14px;background:#1a1a1c}
+  nav.menu .marca-lat{display:block;font:700 18px/1.15 Fraunces,serif;padding:4px 10px 22px}
+  nav.menu .marca-lat small{display:block;font:500 11px Inter;letter-spacing:1.4px;text-transform:uppercase;color:var(--tx3);margin-top:5px}
+  nav.menu .itens{flex-direction:column;gap:4px}
+  nav.menu button{flex-direction:row;gap:12px;font-size:15px;padding:10px 12px;border-radius:12px;width:100%}
+  nav.menu button span{font-size:18px;width:22px;text-align:center}
+  nav.menu button.on{background:var(--p2)}
+  body.com-menu .app{margin-left:calc(240px + max(0px,(100vw - 240px - 640px)/2));margin-right:auto}
+  body.com-menu .topo .marca{visibility:hidden}
+}
 /* modal */
-.modal{position:fixed;inset:0;background:rgba(15,20,28,.55);z-index:50;display:flex;align-items:flex-end;justify-content:center}
-.modal .folha{background:var(--fundo);width:100%;max-width:560px;max-height:94vh;overflow:auto;border-radius:24px 24px 0 0;padding:18px 18px calc(24px + env(safe-area-inset-bottom))}
-.modal .fechar{float:right;background:#fff;border:1px solid var(--linha);border-radius:999px;width:36px;height:36px;cursor:pointer;font-size:18px}
-.galeria{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.modal .folha{background:var(--bg);width:100%;max-width:600px;max-height:94vh;overflow:auto;border-radius:24px 24px 0 0;padding:18px 18px calc(24px + env(safe-area-inset-bottom))}
+@media (min-width:700px){.modal{align-items:center}.modal .folha{border-radius:24px}}
+.modal .fechar{float:right;background:var(--p2);border:0;border-radius:999px;width:36px;height:36px;cursor:pointer;font-size:16px}
+.galeria{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0}
 .galeria button{aspect-ratio:9/16;border-radius:10px;border:2px solid transparent;cursor:pointer;background-size:cover;background-position:center;padding:0}
-.galeria button.on{border-color:var(--tinta);box-shadow:0 0 0 2px #fff inset}
-.galeria label{aspect-ratio:9/16;border-radius:10px;border:2px dashed #c9c2b2;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;text-align:center;cursor:pointer;color:var(--tinta2);background:#fff}
+.galeria button.on{border-color:var(--ouro)}
+.galeria label{aspect-ratio:9/16;border-radius:10px;border:2px dashed #4a4a50;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;text-align:center;cursor:pointer;color:var(--tx2);background:var(--p1)}
 .preview{display:flex;justify-content:center;margin:10px 0}
-.preview canvas{width:62%;max-width:300px;border-radius:14px;box-shadow:0 14px 34px rgba(0,0,0,.25)}
-.preview.quadrado canvas{width:82%;max-width:400px}
-.seg{display:inline-flex;background:#fff;border:1px solid var(--linha);border-radius:999px;padding:3px}
-.seg button{border:0;background:none;border-radius:999px;padding:7px 14px;cursor:pointer;font-size:13.5px}
-.seg button.on{background:var(--tinta);color:#fff}
-.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--tinta);color:#fff;padding:11px 18px;border-radius:999px;font-size:14px;z-index:99;box-shadow:0 10px 24px rgba(0,0,0,.2)}
-.roda-svg{display:block;margin:6px auto;max-width:320px;width:100%}
+.preview canvas{width:58%;max-width:280px;border-radius:14px;box-shadow:0 14px 34px rgba(0,0,0,.5)}
+.preview.quadrado canvas{width:78%;max-width:380px}
+.seg{display:inline-flex;background:var(--p1);border-radius:999px;padding:3px;margin:4px 0}
+.seg button{border:0;background:none;border-radius:999px;padding:7px 14px;cursor:pointer;font-size:13.5px;color:var(--tx2)}
+.seg button.on{background:var(--tx);color:#121212}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--tx);color:#121212;padding:11px 18px;border-radius:999px;font-size:14px;z-index:99;box-shadow:0 10px 24px rgba(0,0,0,.4);font-weight:600}
+.roda-svg{display:block;margin:6px auto;max-width:330px;width:100%}
 .comp{width:100%;border-collapse:collapse;font-size:14px}
-.comp td{padding:7px 4px;border-bottom:1px solid var(--linha)}
+.comp td{padding:8px 4px;border-bottom:1px solid var(--linha)}
 .comp td.n{text-align:right;font-weight:600;white-space:nowrap}
-.up{color:#1d7a3b}.down{color:#b42318}
-.carregando{text-align:center;padding:80px 0;color:var(--tinta3)}
+.up{color:var(--ok)}.down{color:var(--erro)}
+.carregando{text-align:center;padding:80px 0;color:var(--tx3)}
 .hist-item{border-bottom:1px solid var(--linha);padding:12px 0;cursor:pointer}
 .hist-item:last-child{border:0}
+.linha-adm{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--linha)}
+.linha-adm:last-child{border:0}
+.pill{font-size:11px;border-radius:999px;padding:2px 9px;background:var(--p3);color:var(--tx2)}
+.pill.on{background:#16301f;color:var(--ok)}
+/* tela de acesso: capa de couro marrom com letras douradas gravadas */
+body.couro{background:#1a0f08}
+.capa-couro{position:relative;min-height:100vh;margin:0 -18px;padding:34px 22px 40px;overflow:hidden;
+  background:
+    radial-gradient(120% 80% at 50% 0%,rgba(255,214,160,.10),transparent 60%),
+    radial-gradient(140% 100% at 50% 110%,rgba(0,0,0,.55),transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.018' numOctaves='4'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .05 0 0 0 0 .02 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E"),
+    linear-gradient(160deg,#5a3520 0%,#3f2414 45%,#2a170c 100%)}
+.capa-couro:before{content:"";position:absolute;inset:14px;border:2px dashed rgba(214,176,98,.55);border-radius:18px;pointer-events:none}
+.capa-couro:after{content:"";position:absolute;inset:22px;border:1px solid rgba(214,176,98,.28);border-radius:12px;pointer-events:none}
+.capa-couro > *{position:relative;z-index:1}
+.dourado{background:linear-gradient(180deg,#fff3c4 0%,#e9c977 28%,#b8892f 52%,#f2d68e 70%,#a87b28 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 rgba(0,0,0,.7)) drop-shadow(0 -1px 0 rgba(255,235,180,.25))}
+.titulo-capa{text-align:center;margin:46px auto 8px;max-width:440px}
+.titulo-capa .sobre{font:600 12px Inter,sans-serif;letter-spacing:4px;text-transform:uppercase}
+.titulo-capa h1{font:700 44px/1.05 Fraunces,Georgia,serif;margin:14px 0 10px;letter-spacing:.5px}
+.titulo-capa .sub{font:500 italic 19px Fraunces,Georgia,serif}
+.ornamento{display:flex;align-items:center;justify-content:center;gap:12px;margin:18px 0}
+.ornamento i{height:1px;width:70px;background:linear-gradient(90deg,transparent,#d6b062,transparent)}
+.ornamento b{width:9px;height:9px;transform:rotate(45deg);background:linear-gradient(135deg,#f2d68e,#a87b28)}
+.capa-couro .frase{color:#ead9bd;text-align:center;max-width:420px;margin:0 auto 26px;font-size:15.5px}
+.capa-couro .card{background:rgba(20,11,6,.62);backdrop-filter:blur(3px);box-shadow:inset 0 0 0 1px rgba(214,176,98,.3);max-width:440px;margin:14px auto}
+.capa-couro .pontos{max-width:440px;margin:16px auto}
+.capa-couro .pontos li{color:#ead9bd}
+.capa-couro .btn.ouro{background:linear-gradient(180deg,#f2d68e,#c9a045);color:#2a170c}
 </style>
 </head>
 <body>
 <div class="app" id="app"><div class="carregando">Carregando…</div></div>
-<nav class="menu" id="menu" hidden><div>
-  <button data-ir="hoje" class="on"><span>🌅</span>Hoje</button>
-  <button data-ir="roda"><span>◔</span>Minha Roda</button>
-  <button data-ir="historico"><span>📖</span>Já feitos</button>
-  <button data-ir="conta"><span>⚙️</span>Conta</button>
-</div></nav>
+<nav class="menu" id="menu" hidden>
+  <div class="marca-lat" id="marcaLat"></div>
+  <div class="itens">
+    <button data-ir="hoje" class="on"><span>☀︎</span>Hoje</button>
+    <button data-ir="roda"><span>◔</span>Minha Roda</button>
+    <button data-ir="desafios" hidden><span>🏆</span>Desafios</button>
+    <button data-ir="historico"><span>📖</span>Já feitos</button>
+    <button data-ir="conta"><span>⚙︎</span>Conta</button>
+  </div>
+</nav>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -156,6 +227,14 @@ const AREAS = {
   amor:'Vida a Dois', familia:'Família', vida_social:'Vida Social',
   diversao:'Lazer e Descanso', felicidade:'Plenitude', espiritualidade:'Espiritual',
 };
+// gradientes de capa por área (estilo "temas")
+const CAPA = {
+  saude:['#1e88c7','#0b3d5e'], intelectual:['#3d7bd9','#1b2f6b'], emocional:['#29a3a8','#0f4650'],
+  carreira:['#f39200','#8a3b00'], financeiro:['#d4a017','#6b4a00'], social_contrib:['#e5793b','#7a2d10'],
+  amor:['#e2445c','#6e1028'], familia:['#d9534f','#6b1f1d'], vida_social:['#c94f9b','#5a1747'],
+  diversao:['#8bbf2a','#2f5210'], felicidade:['#e0b23a','#7a5a12'], espiritualidade:['#5b7cc9','#1a2350'],
+};
+const grad = a => `linear-gradient(140deg,${CAPA[a][0]},${CAPA[a][1]})`;
 const ORDEM = GRUPOS.flatMap(g => g.areas);
 const corDa = a => GRUPOS.find(g => g.areas.includes(a))?.cor || '#999';
 const grupoDa = a => GRUPOS.find(g => g.areas.includes(a))?.nome || '';
@@ -180,7 +259,7 @@ const AREA_INFO = {
     ex:['Nota alta: tem amigos próximos, encontra-os com frequência e conta com eles.','Nota média: tem conhecidos, mas poucos amigos de verdade e quase não encontra ninguém.','Nota baixa: sente-se sozinho, isolado e sem rede de apoio.'] },
   diversao: { o:'Lazer e prazer: tempo para descansar, se divertir, ter hobbies, viajar, rir e fazer o que gosta, sem culpa.', p:'Quando foi a última vez que você fez algo só porque gosta?',
     ex:['Nota alta: tem hobbies, reserva tempo para lazer toda semana e tira férias de verdade.','Nota média: diverte-se de vez em quando, mas o lazer é quase só celular e televisão.','Nota baixa: não lembra a última vez que se divertiu e sente culpa quando descansa.'] },
-  felicidade: { o:'A sua satisfação geral com a vida: alegria, gratidão, a sensação de que a vida vale a pena e de que está no caminho certo.', p:'De modo geral, você acorda feliz por estar vivendo a vida que vive?',
+  felicidade: { o:'A sua satisfação geral com a vida: alegria, gratidão, paz e a sensação de que a vida vale a pena e de que está no caminho certo.', p:'De modo geral, você acorda feliz por estar vivendo a vida que vive?',
     ex:['Nota alta: sente gratidão, alegria e paz com a vida que tem, mesmo com desafios.','Nota média: tem momentos bons, mas sente que falta algo.','Nota baixa: sente vazio, tristeza frequente ou que a vida não tem graça.'] },
   espiritualidade: { o:'A sua conexão com Deus, com a fé e com o sentido da vida: vida de oração, valores, propósito e paz espiritual.', p:'Como está a sua conexão com Deus e com o seu propósito?',
     ex:['Nota alta: tem vida de oração constante, vive os seus valores e sente paz e direção.','Nota média: acredita e frequenta, mas a fé está morna e sem prática no dia a dia.','Nota baixa: sente-se distante de Deus, sem fé ou sem sentido para a vida.'] },
@@ -195,10 +274,13 @@ const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const paras = t => String(t||'').split(/\n{2,}/).map(p => `<p>${esc(p).replace(/\n/g,'<br>')}</p>`).join('');
 const linkAmazon = l => `https://www.amazon.com.br/s?k=${encodeURIComponent(l.titulo + ' ' + (l.autor||''))}&i=stripbooks&tag=${TAG}`;
 const primeiroNome = n => String(n||'').trim().split(/\s+/)[0] || '';
+const urlSegura = u => /^https:\/\//i.test(String(u||'')) ? String(u) : '';
 function toast(msg){ const t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(), 2600); }
 async function rpc(nome, args){ const { data, error } = await sb.rpc(nome, args||{}); if (error) throw error; return data; }
-const S = { estado:null, tela:'hoje' };
+const S = { estado:null, tela:'hoje', desafios:[], coach:false };
 const app = $('#app');
+$('#marcaLat').innerHTML = `${PRODUTO}<small>Terra do Propósito</small>`;
+function mostrarMenu(sim){ $('#menu').hidden = !sim; document.body.classList.toggle('com-menu', sim); document.body.classList.remove('couro'); }
 
 /* ================= Entrada ================= */
 async function iniciar(){
@@ -216,8 +298,17 @@ async function iniciar(){
 }
 
 async function carregar(){
-  try { S.estado = await rpc('dv_estado'); }
-  catch(e){ app.innerHTML = `<div class="card">Não consegui carregar agora. <button class="link" onclick="carregar()">Tentar de novo</button></div>`; return; }
+  try {
+    S.estado = await rpc('dv_estado');
+    if (S.estado.ativo) {
+      const [{ data: ds }, coach] = await Promise.all([
+        sb.from('dv_desafios').select('*').eq('publicado', true).order('ordem').order('created_at'),
+        rpc('dv_eh_coach').catch(() => false),
+      ]);
+      S.desafios = ds || []; S.coach = !!coach;
+      $('#menu button[data-ir="desafios"]').hidden = !S.desafios.length;
+    }
+  } catch(e){ app.innerHTML = `<div class="card">Não consegui carregar agora. <button class="link" onclick="carregar()">Tentar de novo</button></div>`; return; }
   const e = S.estado;
   if (!e.logado) return telaLogin();
   if (!e.ativo) return telaSemAssinatura();
@@ -225,19 +316,22 @@ async function carregar(){
   if (!e.roda) return telaRoda('inicial');
   if ((e.perfil.areas||[]).length !== 3) return telaEscolha();
   if (e.reavaliar) return telaAvisoReavaliar();
-  $('#menu').hidden = false;
+  mostrarMenu(true);
   ir(S.tela);
 }
 
 function telaLogin(msg){
-  $('#menu').hidden = true;
-  app.innerHTML = `
-  <div class="topo"><div class="marca">${PRODUTO}<small>Terra do Propósito</small></div></div>
-  <div class="hero">
-    <div class="selo">Um devocional por dia</div>
-    <h1>Transforme as áreas da sua vida que mais precisam de atenção</h1>
-    <p>Avalie a sua Roda da Vida, escolha 3 áreas e receba, todos os dias, um versículo, uma reflexão, um exercício e uma tarefa para avançar.</p>
+  mostrarMenu(false);
+  document.body.classList.add('couro');
+  app.innerHTML = `<div class="capa-couro">
+  <div class="titulo-capa">
+    <div class="sobre dourado">Terra do Propósito</div>
+    <div class="ornamento"><i></i><b></b><i></i></div>
+    <h1 class="dourado">Devocional<br>Vida para o<br>Propósito</h1>
+    <div class="ornamento"><i></i><b></b><i></i></div>
+    <div class="sub dourado">Um passo por dia, em cada área da vida</div>
   </div>
+  <p class="frase">Avalie a sua Roda da Vida, escolha 3 áreas e receba versículo, reflexão, exercício e tarefa para avançar.</p>
   <ul class="pontos">
     <li>12 áreas da vida avaliadas de 1 a 10, com explicação de cada uma</li>
     <li>3 áreas trabalhadas por vez, e você troca quando quiser</li>
@@ -249,11 +343,11 @@ function telaLogin(msg){
     <p class="small muted">Digite o e-mail usado na compra. Enviamos um link de acesso, sem senha.</p>
     ${msg ? `<div class="aviso">${esc(msg)}</div>` : ''}
     <input type="email" id="email" placeholder="seu@email.com" autocomplete="email">
-    <button class="btn largo" id="enviar" style="margin-top:10px">Receber link de acesso</button>
-    <p class="tiny" id="okmsg" style="margin-top:10px"></p>
+    <button class="btn ouro largo" id="enviar" style="margin-top:10px">Receber link de acesso</button>
+    <p class="small muted" id="okmsg" style="margin:10px 0 0"></p>
   </div>
-  ${CHECKOUT ? `<a class="btn ouro largo" href="${CHECKOUT}">Quero assinar</a>` : ''}
-  <p class="tiny" style="text-align:center;margin-top:20px">Dúvidas? <a href="https://wa.me/${WHATS}" target="_blank" rel="noopener">Fale com o Izaque no WhatsApp</a></p>`;
+  ${CHECKOUT ? `<div style="max-width:440px;margin:0 auto"><a class="btn claro largo" style="color:#f2d68e;box-shadow:inset 0 0 0 1.5px #d6b062" href="${CHECKOUT}">Quero assinar</a></div>` : ''}
+  <p class="tiny" style="text-align:center;margin-top:20px;color:#c9b493">Dúvidas? <a href="https://wa.me/${WHATS}" target="_blank" rel="noopener">Fale com o Izaque no WhatsApp</a></p></div>`;
   $('#enviar').onclick = async () => {
     const email = $('#email').value.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { toast('Confira o e-mail'); return; }
@@ -268,7 +362,7 @@ function telaLogin(msg){
 }
 
 function telaSemAssinatura(){
-  $('#menu').hidden = true;
+  mostrarMenu(false);
   app.innerHTML = `<div class="topo"><div class="marca">${PRODUTO}</div></div>
   <div class="card"><h2>Sua assinatura não está ativa</h2>
   <p class="muted">O e-mail <b>${esc(S.estado.email)}</b> não tem uma assinatura ativa agora. Se você assinou com outro e-mail, saia e entre com ele.</p>
@@ -277,12 +371,12 @@ function telaSemAssinatura(){
 }
 
 function telaNome(){
-  $('#menu').hidden = true;
+  mostrarMenu(false);
   app.innerHTML = `<div class="topo"><div class="marca">${PRODUTO}</div></div>
   <h1>Seja bem-vindo!</h1>
   <p class="muted">Antes de começar, como você gostaria de ser chamado?</p>
   <input type="text" id="nome" maxlength="60" placeholder="Seu nome">
-  <button class="btn largo" id="ok" style="margin-top:12px">Continuar</button>`;
+  <button class="btn ouro largo" id="ok" style="margin-top:12px">Continuar</button>`;
   $('#ok').onclick = async () => {
     const n = $('#nome').value.trim(); if (n.length < 2) { toast('Digite o seu nome'); return; }
     await rpc('dv_salvar_perfil', { p_nome: n }); carregar();
@@ -291,7 +385,7 @@ function telaNome(){
 
 /* ================= Roda da Vida ================= */
 function telaRoda(tipo){
-  $('#menu').hidden = true;
+  mostrarMenu(false);
   const ant = S.estado.roda?.notas || {};
   const notas = {};
   const titulo = tipo === 'inicial' ? 'Sua Roda da Vida' : 'Hora de refazer a sua Roda';
@@ -311,7 +405,7 @@ function telaRoda(tipo){
       <div class="notas">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button data-n="${n}">${n}</button>`).join('')}</div>
       <div class="legenda-notas"><span>muito insatisfeito</span><span>plenamente satisfeito</span></div>
     </div>`).join('')}
-  <button class="btn largo" id="salvar" disabled>Ver a minha Roda</button>
+  <button class="btn ouro largo" id="salvar" disabled>Ver a minha Roda</button>
   <div style="height:20px"></div>`;
   window.scrollTo(0,0);
   $$('.area').forEach(el => {
@@ -343,20 +437,20 @@ function rodaSVG(notas, destaque=[], antes=null){
     return `M${p(a0,r0)} L${p(a0,rr)} A${rr},${rr} 0 0 1 ${p(a1,rr)} L${p(a1,r0)} A${r0},${r0} 0 0 0 ${p(a0,r0)}Z`;
   };
   let s = `<svg class="roda-svg" viewBox="0 0 320 320">`;
-  for (let k=1;k<=10;k++) s += `<circle cx="${cx}" cy="${cy}" r="${r0+(R-r0)*k/10}" fill="none" stroke="#e7e2d6" stroke-width="${k%5?0.6:1.2}"/>`;
+  for (let k=1;k<=10;k++) s += `<circle cx="${cx}" cy="${cy}" r="${r0+(R-r0)*k/10}" fill="none" stroke="#34343a" stroke-width="${k%5?0.6:1.2}"/>`;
   ORDEM.forEach((a,i) => {
-    s += `<path d="${arco(i,10)}" fill="${corDa(a)}" opacity=".10"/>`;
+    s += `<path d="${arco(i,10)}" fill="${corDa(a)}" opacity=".12"/>`;
     s += `<path d="${arco(i, notas[a]||0)}" fill="${corDa(a)}" opacity="${destaque.length && !destaque.includes(a) ? .45 : .95}"/>`;
-    if (antes && antes[a]) s += `<path d="${arco(i, antes[a])}" fill="none" stroke="#1f2a37" stroke-width="1.4" stroke-dasharray="3 3"/>`;
+    if (antes && antes[a]) s += `<path d="${arco(i, antes[a])}" fill="none" stroke="#fff" stroke-width="1.3" stroke-dasharray="3 3"/>`;
     const ang = -Math.PI/2 + (i+.5)*passo, lx = cx + (R+14)*Math.cos(ang), ly = cy + (R+14)*Math.sin(ang);
-    s += `<text x="${lx}" y="${ly}" font-size="11" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="#1f2a37">${notas[a]||''}</text>`;
+    s += `<text x="${lx}" y="${ly}" font-size="11" font-weight="700" text-anchor="middle" dominant-baseline="middle" fill="#f5f3ee">${notas[a]||''}</text>`;
   });
-  s += `<circle cx="${cx}" cy="${cy}" r="${r0-2}" fill="#fff"/></svg>`;
+  s += `<circle cx="${cx}" cy="${cy}" r="${r0-2}" fill="#121212"/></svg>`;
   return s;
 }
 
 function telaEscolha(){
-  $('#menu').hidden = true;
+  mostrarMenu(false);
   const notas = S.estado.roda?.notas || {};
   const atuais = S.estado.perfil?.areas || [];
   const ordenadas = [...ORDEM].sort((a,b) => (notas[a]||0)-(notas[b]||0));
@@ -369,9 +463,10 @@ function telaEscolha(){
   <p class="muted">Sugerimos as 3 áreas com as notas mais baixas, mas a escolha é sua. Você pode trocar quando quiser, e o que já fez em cada área fica guardado.</p>
   <div id="ops">${ordenadas.map(a => `<button class="op" data-a="${a}"><i style="background:${corDa(a)}"></i><span><b>${AREAS[a]}</b>${sugeridas.includes(a)?'<span class="sug">sugerida</span>':''}${prog[a]?`<br><span class="tiny">Nível ${prog[a].nivel} · ${Math.min(prog[a].proximo_dia-1,30)} de 30 feitos</span>`:''}</span><span class="n">${notas[a]||'–'}</span></button>`).join('')}</div>
   <p class="small muted" id="selinfo"></p>
-  <button class="btn largo" id="ok">Começar com estas 3 áreas</button>
+  <button class="btn ouro largo" id="ok">Começar com estas 3 áreas</button>
   ${atuais.length ? '<button class="link" style="display:block;margin:10px auto" id="voltar">Voltar sem trocar</button>' : ''}
   <div style="height:20px"></div>`;
+  window.scrollTo(0,0);
   const pinta = () => {
     $$('.op').forEach(b => b.classList.toggle('on', sel.includes(b.dataset.a)));
     $('#selinfo').innerHTML = sel.length === 3 ? `Ordem da semana: <b>${sel.map(a=>AREAS[a]).join(' · ')}</b>` : `Escolha ${3-sel.length} área(s) a mais.`;
@@ -386,14 +481,14 @@ function telaEscolha(){
   });
   pinta();
   $('#ok').onclick = async () => { $('#ok').disabled = true; await rpc('dv_definir_areas', { p_areas: sel }); S.tela='hoje'; carregar(); };
-  if ($('#voltar')) $('#voltar').onclick = () => { $('#menu').hidden=false; ir('hoje'); };
+  if ($('#voltar')) $('#voltar').onclick = () => { mostrarMenu(true); ir('hoje'); };
 }
 
 function telaAvisoReavaliar(){
-  $('#menu').hidden = true;
+  mostrarMenu(false);
   app.innerHTML = `<div class="topo"><div class="marca">${PRODUTO}</div></div>
-  <div class="hero"><div class="selo">Mais um mês de caminhada</div><h1>Hora de refazer a sua Roda da Vida</h1>
-  <p>Você completou mais um mês de devocional. Vamos ver o quanto você avançou depois dos exercícios que fez?</p>
+  <div class="hero" style="background:linear-gradient(160deg,#3a2f17,#121212)"><div class="rotulo">Mais um mês de caminhada</div><h1 style="margin:8px 0">Hora de refazer a sua Roda da Vida</h1>
+  <p style="color:#ffffffd0">Você completou mais um mês de devocional. Vamos ver o quanto você avançou depois dos exercícios que fez?</p>
   <button class="btn ouro" id="go">Refazer a minha Roda</button></div>`;
   $('#go').onclick = () => telaRoda('mensal');
 }
@@ -410,7 +505,7 @@ function telaComparacao(antes, depois){
     return `<tr><td>${foco.includes(a)?'⭐ ':''}${AREAS[a]}</td><td class="n">${antes[a]||'–'} → ${depois[a]}</td><td class="n ${d>0?'up':d<0?'down':''}">${d>0?'+':''}${d||'='}</td></tr>`;
   }).join('')}</table>
   <p class="small" style="margin-top:12px">${dif>0?`No total, a sua Roda subiu <b>${dif} pontos</b>. Continue assim!`:dif<0?'Algumas áreas caíram. Isso também é informação valiosa: é sinal de onde olhar com carinho agora.':'A sua Roda ficou estável. Constância também é avanço.'}</p></div>
-  <button class="btn largo" id="ok">Continuar com as mesmas áreas</button>
+  <button class="btn ouro largo" id="ok">Continuar com as mesmas áreas</button>
   <button class="btn claro largo" style="margin-top:10px" id="trocar">Quero trocar de áreas</button>`;
   window.scrollTo(0,0);
   $('#ok').onclick = () => { S.tela='hoje'; carregar(); };
@@ -421,7 +516,7 @@ function telaComparacao(antes, depois){
 function ir(t){
   S.tela = t;
   $$('#menu button').forEach(b => b.classList.toggle('on', b.dataset.ir === t));
-  ({ hoje: telaHoje, roda: telaMinhaRoda, historico: telaHistorico, conta: telaConta })[t]();
+  ({ hoje: telaHoje, roda: telaMinhaRoda, desafios: telaDesafios, historico: telaHistorico, conta: telaConta })[t]();
   window.scrollTo(0,0);
 }
 $$('#menu button').forEach(b => b.onclick = () => ir(b.dataset.ir));
@@ -434,9 +529,17 @@ function semanaHTML(){
   const areas = S.estado.perfil.areas, hoje = S.estado.dia_semana;
   return `<div class="semana">${[1,2,3,4,5,6,0].map(d => {
     const a = SLOT_DO_DIA[d] === null ? null : areas[SLOT_DO_DIA[d]];
-    return `<div class="${d===hoje?'hoje':''}"><b>${DIAS[d]}</b>${a ? AREAS[a].split(' ')[0] : 'Revisão'}<i style="background:${a?corDa(a):'#c9a45c'}"></i></div>`;
+    return `<div class="${d===hoje?'hoje':''}"><b>${DIAS[d]}</b>${a ? AREAS[a].split(' ')[0] : 'Revisão'}<i style="background:${a?corDa(a):'#e4c47f'}"></i></div>`;
   }).join('')}</div>`;
 }
+function faixasHTML(){
+  const prog = Object.fromEntries((S.estado.progresso||[]).map(p => [p.area, p]));
+  return `<div class="faixas">${S.estado.perfil.areas.map(a => {
+    const p = prog[a] || { nivel:1, proximo_dia:1 }, feitos = Math.min(p.proximo_dia-1,30);
+    return `<button class="tile" style="background:${grad(a)}" data-area="${a}"><small>Nível ${p.nivel}</small><div><b>${AREAS[a]}</b><div class="barra"><i style="width:${feitos/30*100}%"></i></div><small>${feitos} de 30</small></div></button>`;
+  }).join('')}</div>`;
+}
+const dataHoje = () => new Date().toLocaleDateString('pt-BR', { weekday:'long', day:'numeric', month:'long' });
 
 /* ================= Hoje ================= */
 function telaHoje(){
@@ -444,71 +547,86 @@ function telaHoje(){
   let corpo = '';
   if (h.tipo === 'devocional') corpo = devocionalHTML(h.devocional, h);
   else if (h.tipo === 'revisao') corpo = revisaoHTML(h);
-  else if (h.tipo === 'fim_nivel') corpo = `<div class="card"><div class="selo" style="color:var(--tinta2)">${AREAS[h.area]}</div><h2>Você concluiu o Nível ${h.nivel}! 🎉</h2>
-    <p class="muted">Foram 30 devocionais nesta área. Antes de seguir, que nota você dá hoje para <b>${AREAS[h.area]}</b>? Depois escolha: continuar aprofundando ou trocar de área.</p>
-    <button class="btn largo" id="cont">${h.proximo_existe?`Continuar no Nível ${h.nivel+1}`:'Continuar nesta área'}</button>
-    <button class="btn claro largo" style="margin-top:10px" id="trocar">Trocar de área</button>
-    ${h.proximo_existe?'':'<p class="tiny" style="margin-top:10px">O Nível '+(h.nivel+1)+' desta área está sendo preparado. Enquanto isso, você refaz o nível com um novo olhar.</p>'}</div>`;
-  else if (h.tipo === 'sem_conteudo') corpo = `<div class="card"><h2>${AREAS[h.area]}</h2><p class="muted">O devocional de hoje desta área está sendo preparado com carinho e chega em breve. Enquanto isso, que tal reler um devocional que você já fez?</p><button class="btn claro" onclick="ir('historico')">Ver os já feitos</button></div>`;
-  app.innerHTML = cabecalho() + `<div class="card" style="padding:14px 16px"><div class="small muted">Sua semana</div>${semanaHTML()}</div>` + corpo +
-    `<p class="tiny" style="text-align:center">Quer trabalhar outras áreas? <button class="link" id="trocarAreas">Trocar áreas</button></p>`;
+  else if (h.tipo === 'fim_nivel') corpo = `<div class="hero" style="background:${grad(h.area)}"><div class="rotulo">${AREAS[h.area]}</div><h1 style="margin:8px 0">Você concluiu o Nível ${h.nivel}! 🎉</h1>
+    <p style="color:#ffffffd8">Foram 30 devocionais nesta área. Escolha: continuar aprofundando ou trocar de área.</p>
+    <button class="btn" id="cont">${h.proximo_existe?`Continuar no Nível ${h.nivel+1}`:'Continuar nesta área'}</button>
+    <button class="btn claro" style="margin-left:6px" id="trocar">Trocar de área</button>
+    ${h.proximo_existe?'':'<p class="tiny" style="margin-top:12px;color:#ffffffb0">O Nível '+(h.nivel+1)+' desta área está sendo preparado. Enquanto isso, você refaz o nível com um novo olhar.</p>'}</div>${ofertaHTML()}`;
+  else if (h.tipo === 'sem_conteudo') corpo = `<div class="hero" style="background:${grad(h.area)}"><div class="rotulo">${AREAS[h.area]}</div><h2 style="margin:8px 0">O devocional de hoje está sendo preparado</h2><p style="color:#ffffffd8">Ele chega em breve. Enquanto isso, que tal reler um devocional que você já fez?</p><button class="btn" onclick="ir('historico')">Ver os já feitos</button></div>`;
+  app.innerHTML = cabecalho() + `<div class="tiny" style="text-transform:capitalize;margin-top:4px">${dataHoje()}</div>` + corpo +
+    `<div class="secao">Suas áreas</div>${faixasHTML()}
+     <div class="card" style="padding:14px 16px"><div class="small muted">Sua semana</div>${semanaHTML()}</div>
+     <p class="tiny" style="text-align:center">Quer trabalhar outras áreas? <button class="link" id="trocarAreas">Trocar áreas</button></p>`;
   ligarDevocional(h);
   $('#trocarAreas').onclick = telaEscolha;
+  $$('.tile').forEach(t => t.onclick = () => ir('roda'));
   if (h.tipo === 'fim_nivel') {
     $('#cont').onclick = async () => { await rpc('dv_continuar_area', { p_area: h.area }); carregar(); };
     $('#trocar').onclick = telaEscolha;
   }
   if (h.tipo === 'revisao') ligarRevisao(h);
+  ligarOfertas();
 }
 
+function heroDevocional(d, h){
+  return `<div class="hero" style="background:linear-gradient(160deg,${CAPA[d.area][1]},#0b0f1a 75%)">
+    <div class="rotulo">Devocional do dia · ${AREAS[d.area]} · Dia ${d.dia} de 30</div>
+    <div class="ref">${esc(d.referencia || d.titulo)}</div>
+    ${d.versiculo ? `<div class="verso">${esc(d.versiculo)}</div>` : ''}
+    <div class="acoes">
+      <button id="acConcluir" class="${h.feito?'feito':''}"><b>${h.feito?'✓':'○'}</b>${h.feito?'Concluído':'Concluir'}</button>
+      <button id="acAnotar"><b>✎</b>Anotar</button>
+      <button id="postar"><b>↗</b>Compartilhar</button>
+    </div>
+  </div>`;
+}
 function devocionalHTML(d, h){
-  const a = d.area;
-  return `<div class="card dev">
-    <div class="area-tag"><i style="background:${corDa(a)}"></i>${AREAS[a]} · Nível ${d.nivel} · Dia ${d.dia} de 30</div>
-    <h1 style="margin-top:8px">${esc(d.titulo)}</h1>
-    ${d.versiculo ? `<div class="versiculo">“${esc(d.versiculo)}”<small>${esc(d.referencia||'')}</small></div>` : ''}
+  return heroDevocional(d, h) + `<div class="card leitura">
+    <h2>${esc(d.titulo)}</h2>
     <div class="texto">${paras(d.texto)}</div>
-    ${d.exercicio ? `<div class="bloco ex"><b>Exercício</b>${esc(d.exercicio)}</div>` : ''}
-    ${d.tarefa ? `<div class="bloco ta"><b>Tarefa do dia</b>${esc(d.tarefa)}
+    ${d.exercicio ? `<div class="bloco"><b>Exercício</b>${esc(d.exercicio)}</div>` : ''}
+    ${d.tarefa ? `<div class="bloco"><b>Tarefa do dia</b>${esc(d.tarefa)}
        <label class="check"><input type="checkbox" id="tarefa" ${h.tarefa_feita?'checked':''}> Fiz a tarefa</label></div>` : ''}
     ${d.livro ? `<div class="livro"><div class="capa">📚</div><div><div class="tiny">Leitura indicada · Biblioteca Terra do Propósito</div><b>${esc(d.livro.titulo)}</b><div class="small muted">${esc(d.livro.autor||'')}</div>
        <a class="comprar" href="${linkAmazon(d.livro)}" target="_blank" rel="sponsored noopener">Comprar na Amazon</a></div></div>
        <div class="aviso">Como associado da Amazon, ganho com compras qualificadas.</div>` : ''}
-    <label class="small muted" for="anot" style="display:block;margin-top:12px">Minhas anotações (só você vê)</label>
+    <label class="campo" for="anot">Minhas anotações (só você vê)</label>
     <textarea id="anot" placeholder="O que Deus falou com você hoje?">${esc(h.anotacao||'')}</textarea>
     ${h.feito ? `<div class="feito">✓ Devocional de hoje concluído</div><button class="btn claro largo" id="salvarAnot">Salvar anotações</button>`
-              : `<button class="btn largo" id="concluir" style="margin-top:12px">Concluir o devocional de hoje</button>`}
-    <button class="btn ouro largo" id="postar" style="margin-top:10px">📸 Criar imagem para postar</button>
-  </div>`;
+              : `<button class="btn ouro largo" id="concluir" style="margin-top:12px">Concluir o devocional de hoje</button>`}
+  </div>${h.feito ? ofertaHTML() : ''}`;
 }
-function ligarDevocional(h){
-  if (h.tipo !== 'devocional') return;
+function ligarDevocional(h, raiz=document){
+  if (h.tipo && h.tipo !== 'devocional') return;
   const d = h.devocional;
-  const salvar = async () => rpc('dv_concluir', { p_devocional: d.id, p_tarefa: !!$('#tarefa')?.checked, p_anotacao: $('#anot').value.trim() || null });
-  if ($('#concluir')) $('#concluir').onclick = async () => {
-    $('#concluir').disabled = true;
+  const salvar = async () => rpc('dv_concluir', { p_devocional: d.id, p_tarefa: !!$('#tarefa', raiz)?.checked, p_anotacao: $('#anot', raiz).value.trim() || null });
+  const concluir = async () => {
     try { await salvar(); S.estado = await rpc('dv_estado'); toast('Amém! Devocional concluído 🙌'); telaHoje(); }
-    catch(e){ toast('Não consegui salvar. Tente de novo.'); $('#concluir').disabled = false; }
+    catch(e){ toast('Não consegui salvar. Tente de novo.'); }
   };
-  if ($('#salvarAnot')) $('#salvarAnot').onclick = async () => { await salvar(); toast('Anotações salvas'); };
-  if ($('#tarefa') && h.feito) $('#tarefa').onchange = async () => { await salvar(); toast('Tarefa atualizada'); };
-  $('#postar').onclick = () => abrirCard(d);
+  if ($('#concluir', raiz)) $('#concluir', raiz).onclick = () => { $('#concluir', raiz).disabled = true; concluir(); };
+  if ($('#acConcluir', raiz)) $('#acConcluir', raiz).onclick = () => { if (!h.feito) concluir(); };
+  if ($('#acAnotar', raiz)) $('#acAnotar', raiz).onclick = () => { $('#anot', raiz).scrollIntoView({ behavior:'smooth', block:'center' }); $('#anot', raiz).focus(); };
+  if ($('#salvarAnot', raiz)) $('#salvarAnot', raiz).onclick = async () => { await salvar(); toast('Anotações salvas'); };
+  if ($('#tarefa', raiz) && h.feito) $('#tarefa', raiz).onchange = async () => { await salvar(); toast('Tarefa atualizada'); };
+  $('#postar', raiz).onclick = () => abrirCard(d);
 }
 
 function revisaoHTML(h){
   const areas = S.estado.perfil.areas;
-  if (h.feita) return `<div class="card"><h2>Revisão da semana feita ✓</h2><p class="muted">Descanse hoje. Amanhã começa uma nova semana de devocional.</p>
-     <div class="versiculo">“Vinde a mim, todos os que estais cansados e oprimidos, e eu vos aliviarei.”<small>Mateus 11:28</small></div></div>`;
-  return `<div class="card"><div class="selo" style="color:var(--tinta2)">Domingo · Revisão da semana</div>
-    <h1 style="margin-top:6px">Olhe para trás com gratidão</h1>
-    <div class="versiculo">“Ensina-nos a contar os nossos dias, de tal maneira que alcancemos coração sábio.”<small>Salmos 90:12</small></div>
+  if (h.feita) return `<div class="hero" style="background:linear-gradient(160deg,#1b2a44,#0b0f1a)"><div class="rotulo">Domingo · Descanso</div><div class="ref">Mateus 11:28</div>
+     <div class="verso">Vinde a mim, todos os que estais cansados e oprimidos, e eu vos aliviarei.</div></div>
+     <div class="card"><h3>Revisão da semana feita ✓</h3><p class="muted" style="margin:0">Descanse hoje. Amanhã começa uma nova semana de devocional.</p></div>${ofertaHTML()}`;
+  return `<div class="hero" style="background:linear-gradient(160deg,#3a2f17,#0b0f1a)"><div class="rotulo">Domingo · Revisão da semana</div><div class="ref">Salmos 90:12</div>
+    <div class="verso">Ensina-nos a contar os nossos dias, de tal maneira que alcancemos coração sábio.</div></div>
+    <div class="card"><h2>Olhe para trás com gratidão</h2>
     <p class="muted">Para cada área que você trabalhou esta semana, pense: o que mudou? O que ainda pesa? Depois dê uma nota de 1 a 10.</p>
-    ${areas.map(a => `<div class="area" data-a="${a}"><div class="nome"><i style="background:${corDa(a)}"></i>${AREAS[a]}</div>
+    ${areas.map(a => `<div class="area" style="background:var(--p2)" data-a="${a}"><div class="nome"><i style="background:${corDa(a)}"></i>${AREAS[a]}</div>
       <div class="perg">${AREA_INFO[a].p}</div>
       <div class="notas">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button data-n="${n}">${n}</button>`).join('')}</div></div>`).join('')}
-    <label class="small muted" for="rcom">O que eu agradeço nesta semana</label>
+    <label class="campo" for="rcom">O que eu agradeço nesta semana</label>
     <textarea id="rcom" placeholder="Escreva 3 motivos de gratidão"></textarea>
-    <button class="btn largo" id="rsalvar" style="margin-top:12px" disabled>Concluir a revisão</button></div>`;
+    <button class="btn ouro largo" id="rsalvar" style="margin-top:12px" disabled>Concluir a revisão</button></div>`;
 }
 function ligarRevisao(h){
   if (h.feita) return;
@@ -525,6 +643,33 @@ function ligarRevisao(h){
   };
 }
 
+/* ================= Desafios ================= */
+// O Izaque cadastra os desafios em Conta › Gerenciar desafios. Só aparecem para os assinantes depois de publicados.
+function ofertaHTML(){
+  if (!S.desafios.length) return '';
+  const d = S.desafios[(S.estado.total_feitos || 0) % S.desafios.length];
+  return `<div class="oferta"><div class="tiny">Próximo passo</div><h3 style="margin:4px 0 6px">${esc(d.titulo)}</h3>
+    <p class="small muted">${esc(d.subtitulo || `Um desafio de ${d.dias} dias para ir mais longe.`)}</p>
+    <button class="btn ouro" data-desafio="${d.id}" data-origem="fim_devocional">Destravar o desafio de ${d.dias} dias</button></div>`;
+}
+function ligarOfertas(raiz=document){
+  $$('[data-desafio]', raiz).forEach(b => b.onclick = async () => {
+    const d = S.desafios.find(x => x.id === b.dataset.desafio); if (!d) return;
+    sb.from('dv_desafio_cliques').insert({ user_id: (await sb.auth.getUser()).data.user?.id, desafio_id: d.id, origem: b.dataset.origem || 'desafios' }).then(()=>{});
+    const url = urlSegura(d.link_cakto);
+    if (url) window.open(url, '_blank', 'noopener'); else toast('Este desafio abre em breve!');
+  });
+}
+function telaDesafios(){
+  app.innerHTML = cabecalho() + `<h1>Desafios</h1><p class="muted">Quer ir mais longe? Escolha um desafio e destrave uma nova jornada.</p>
+    ${S.desafios.map(d => `<div class="desafio">
+      <div class="capa" style="${urlSegura(d.capa_url) ? `background-image:url('${esc(urlSegura(d.capa_url))}')` : `background:linear-gradient(140deg,${esc(d.cor||'#c9a45c')},#121212)`}">
+        <div class="dias">${d.dias} dias</div><h2>${esc(d.titulo)}</h2></div>
+      <div class="corpo">${d.subtitulo ? `<p><b>${esc(d.subtitulo)}</b></p>` : ''}${paras(d.descricao)}
+        <button class="btn ouro largo" data-desafio="${d.id}" data-origem="aba_desafios">Destravar o desafio</button></div></div>`).join('')}`;
+  ligarOfertas();
+}
+
 /* ================= Minha Roda ================= */
 async function telaMinhaRoda(){
   app.innerHTML = cabecalho() + '<div class="carregando">Carregando…</div>';
@@ -536,12 +681,11 @@ async function telaMinhaRoda(){
   app.innerHTML = cabecalho() + `<h1>Minha Roda da Vida</h1>
     <p class="small muted">Avaliação de ${dt(ult.criado_em)}${ant?` · tracejado: ${dt(ant.criado_em)}`:''}. Próxima reavaliação: ${proxima.toLocaleDateString('pt-BR')}.</p>
     ${rodaSVG(ult.notas, foco, ant?.notas)}
+    <div class="secao">Suas áreas</div>${faixasHTML()}
     <div class="card"><table class="comp">${ORDEM.map(a => {
       const d = ant ? (ult.notas[a]||0)-(ant.notas[a]||0) : 0;
       return `<tr><td><span style="color:${corDa(a)}">●</span> ${foco.includes(a)?'<b>':''}${AREAS[a]}${foco.includes(a)?'</b> ⭐':''}</td><td class="n">${ult.notas[a]}</td>${ant?`<td class="n ${d>0?'up':d<0?'down':''}">${d>0?'+':''}${d||'='}</td>`:''}</tr>`;
     }).join('')}</table></div>
-    <div class="card"><h3>Progresso nas áreas</h3>${(S.estado.progresso||[]).map(p => `<div class="small" style="margin:8px 0"><b>${AREAS[p.area]}</b> · Nível ${p.nivel} · ${Math.min(p.proximo_dia-1,30)} de 30
-      <div style="height:6px;background:#eee;border-radius:9px;margin-top:4px"><div style="height:6px;border-radius:9px;background:${corDa(p.area)};width:${Math.min(p.proximo_dia-1,30)/30*100}%"></div></div></div>`).join('')}</div>
     <button class="btn claro largo" id="trocar">Trocar as minhas áreas</button>`;
   $('#trocar').onclick = telaEscolha;
 }
@@ -552,13 +696,11 @@ async function telaHistorico(){
   const lista = await rpc('dv_historico');
   app.innerHTML = cabecalho() + `<h1>Devocionais já feitos</h1>
     <p class="small muted">${S.estado.total_feitos} devocional(is) concluído(s). Toque para reler.</p>
-    <div class="card">${lista.length ? lista.map((d,i) => `<div class="hist-item" data-i="${i}"><div class="tiny"><span style="color:${corDa(d.area)}">●</span> ${AREAS[d.area]} · ${new Date(d.feito_em+'T12:00').toLocaleDateString('pt-BR')} ${d.tarefa_feita?'· ✓ tarefa':''}</div><b>${esc(d.titulo)}</b></div>`).join('') : '<p class="muted">Você ainda não concluiu nenhum devocional. Comece pelo de hoje!</p>'}</div>`;
+    <div class="card">${lista.length ? lista.map((d,i) => `<div class="hist-item" data-i="${i}"><div class="tiny"><span style="color:${corDa(d.area)}">●</span> ${AREAS[d.area]} · ${new Date(d.feito_em+'T12:00').toLocaleDateString('pt-BR')} ${d.tarefa_feita?'· ✓ tarefa':''}</div><b class="serif">${esc(d.titulo)}</b></div>`).join('') : '<p class="muted" style="margin:0">Você ainda não concluiu nenhum devocional. Comece pelo de hoje!</p>'}</div>`;
   $$('.hist-item').forEach(el => el.onclick = () => {
     const d = lista[+el.dataset.i];
-    modal(devocionalHTML(d, { feito:true, tarefa_feita:d.tarefa_feita, anotacao:d.anotacao }).replace('id="salvarAnot"','id="salvarAnot" hidden'), m => {
-      $('#anot', m).readOnly = true; if ($('#tarefa', m)) $('#tarefa', m).disabled = true;
-      $('#postar', m).onclick = () => { m.remove(); abrirCard(d); };
-    });
+    const h = { tipo:'devocional', feito:true, tarefa_feita:d.tarefa_feita, anotacao:d.anotacao, devocional:d };
+    modal(devocionalHTML(d, h).replace(ofertaHTML(), ''), m => ligarDevocional(h, m));
   });
 }
 
@@ -569,7 +711,8 @@ function telaConta(){
     <div class="card"><div class="small muted">Entrou como</div><b>${esc(e.email)}</b></div>
     <div class="card"><h3>Lembrete diário às 7h</h3><p class="small muted">Quer receber um lembrete todo dia às 7h para fazer o seu devocional?</p>
       <div class="seg"><button data-v="1" class="${e.perfil.aviso_7h===true?'on':''}">Quero receber</button><button data-v="0" class="${e.perfil.aviso_7h===false?'on':''}">Agora não</button></div>
-      <p class="tiny" style="margin-top:8px">Em breve o lembrete chega por notificação no celular.</p></div>
+      <p class="tiny" style="margin:8px 0 0">Em breve o lembrete chega por notificação no celular.</p></div>
+    ${S.coach ? `<div class="card" style="box-shadow:inset 0 0 0 1px #4d4128"><h3>Área do Izaque</h3><p class="small muted">Só você vê esta parte.</p><button class="btn ouro" id="admDesafios">Gerenciar desafios</button></div>` : ''}
     <div class="card"><h3>Precisa de ajuda?</h3><p class="small muted">Fale direto com o Izaque.</p><a class="btn claro" href="https://wa.me/${WHATS}" target="_blank" rel="noopener">WhatsApp</a></div>
     <div class="card"><h3>Biblioteca Terra do Propósito</h3><p class="small muted">Livros indicados para cada área da vida.</p><a class="btn claro" href="https://biblioteca.terradoproposito.com.br/" target="_blank" rel="noopener">Abrir a Biblioteca</a></div>
     <button class="btn claro largo" onclick="sair()">Sair</button>
@@ -578,8 +721,54 @@ function telaConta(){
     await rpc('dv_definir_aviso', { p_sim: b.dataset.v === '1' }); e.perfil.aviso_7h = b.dataset.v === '1';
     $$('.seg button').forEach(x => x.classList.toggle('on', x===b)); toast('Preferência salva');
   });
+  if ($('#admDesafios')) $('#admDesafios').onclick = adminDesafios;
 }
 async function sair(){ await sb.auth.signOut(); S.estado=null; telaLogin(); }
+
+/* ================= Gerenciar desafios (só o Izaque) ================= */
+async function adminDesafios(){
+  const [{ data: ds }, { data: cl }] = await Promise.all([
+    sb.from('dv_desafios').select('*').order('ordem').order('created_at'),
+    sb.from('dv_desafio_cliques').select('desafio_id'),
+  ]);
+  const cliques = {}; (cl||[]).forEach(c => cliques[c.desafio_id] = (cliques[c.desafio_id]||0) + 1);
+  const m = modal(`<h2>Desafios</h2>
+    <p class="small muted">Cadastre quantos quiser. O assinante só vê o desafio depois que você marcar <b>Publicado</b>. Ele aparece na aba Desafios e no fim de cada devocional, levando para o link da Cakto.</p>
+    <div class="card" style="background:var(--p1)">${(ds||[]).length ? ds.map(d => `<div class="linha-adm"><div style="flex:1"><b>${esc(d.titulo)}</b><div class="tiny">${d.dias} dias · ${cliques[d.id]||0} clique(s)</div></div><span class="pill ${d.publicado?'on':''}">${d.publicado?'Publicado':'Rascunho'}</span><button class="btn claro" style="padding:7px 14px" data-ed="${d.id}">Editar</button></div>`).join('') : '<p class="muted" style="margin:0">Nenhum desafio ainda.</p>'}</div>
+    <button class="btn ouro largo" id="novo">+ Novo desafio</button>`);
+  $('#novo', m).onclick = () => { m.remove(); editarDesafio(null); };
+  $$('[data-ed]', m).forEach(b => b.onclick = () => { m.remove(); editarDesafio(ds.find(x => x.id === b.dataset.ed)); });
+}
+function editarDesafio(d){
+  d = d || { titulo:'', dias:21, subtitulo:'', descricao:'', link_cakto:'', cor:'#c9a45c', capa_url:'', ordem:0, publicado:false };
+  const m = modal(`<h2>${d.id ? 'Editar desafio' : 'Novo desafio'}</h2>
+    <label class="campo">Nome do desafio</label><input type="text" id="fTit" value="${esc(d.titulo)}" placeholder="Ex.: Desafio 21 dias de oração">
+    <label class="campo">Quantos dias</label><input type="number" id="fDias" min="1" max="365" value="${d.dias}">
+    <label class="campo">Frase curta (aparece no fim do devocional)</label><input type="text" id="fSub" value="${esc(d.subtitulo||'')}" placeholder="Ex.: 21 dias para criar o hábito de orar">
+    <label class="campo">Descrição</label><textarea id="fDesc" placeholder="O que a pessoa vai viver no desafio">${esc(d.descricao||'')}</textarea>
+    <label class="campo">Link do checkout na Cakto</label><input type="url" id="fLink" value="${esc(d.link_cakto||'')}" placeholder="https://pay.cakto.com.br/...">
+    <label class="campo">Imagem da capa (link, opcional)</label><input type="url" id="fCapa" value="${esc(d.capa_url||'')}" placeholder="https://...">
+    <label class="campo">Cor da capa (se não tiver imagem)</label><input type="color" id="fCor" value="${esc(d.cor||'#c9a45c')}" style="width:70px;height:44px;border:0;background:none">
+    <label class="campo">Ordem</label><input type="number" id="fOrdem" value="${d.ordem||0}">
+    <label class="check" style="margin-top:16px"><input type="checkbox" id="fPub" ${d.publicado?'checked':''}> Publicado (os assinantes passam a ver)</label>
+    <button class="btn ouro largo" id="fSalvar" style="margin-top:16px">Salvar</button>
+    ${d.id ? '<button class="link" id="fApagar" style="display:block;margin:12px auto;color:var(--erro)">Apagar desafio</button>' : ''}`);
+  $('#fSalvar', m).onclick = async () => {
+    const reg = { titulo: $('#fTit',m).value.trim(), dias: +$('#fDias',m).value || 21, subtitulo: $('#fSub',m).value.trim() || null,
+      descricao: $('#fDesc',m).value.trim() || null, link_cakto: $('#fLink',m).value.trim() || null, capa_url: $('#fCapa',m).value.trim() || null,
+      cor: $('#fCor',m).value, ordem: +$('#fOrdem',m).value || 0, publicado: $('#fPub',m).checked, updated_at: new Date().toISOString() };
+    if (!reg.titulo) { toast('Dê um nome ao desafio'); return; }
+    if (reg.link_cakto && !urlSegura(reg.link_cakto)) { toast('O link precisa começar com https://'); return; }
+    if (reg.publicado && !reg.link_cakto) { toast('Para publicar, coloque o link da Cakto'); return; }
+    const q = d.id ? sb.from('dv_desafios').update(reg).eq('id', d.id) : sb.from('dv_desafios').insert(reg);
+    const { error } = await q; if (error) { toast('Não consegui salvar'); return; }
+    m.remove(); toast('Desafio salvo'); await carregar(); adminDesafios();
+  };
+  if ($('#fApagar', m)) $('#fApagar', m).onclick = async () => {
+    if (!confirm('Apagar este desafio?')) return;
+    await sb.from('dv_desafios').delete().eq('id', d.id); m.remove(); await carregar(); adminDesafios();
+  };
+}
 
 /* ================= Modal ================= */
 function modal(html, depois){
@@ -592,14 +781,15 @@ function modal(html, depois){
 /* ================= Imagem para postar ================= */
 // Fundos gerados no próprio aparelho (sem custo e sem direitos de imagem). Fotos podem ser adicionadas em FOTOS.
 const FUNDOS = [
+  { nome:'Noite estrelada', g:['#1b2a44','#0d1626','#05070c'], estrelas:true },
   { nome:'Amanhecer', g:['#f6c17a','#e0795b','#5b3a6b'] },
   { nome:'Céu', g:['#cfe8f7','#6fb3dd','#1f4e79'] },
-  { nome:'Noite', g:['#2b3a55','#141c2b','#06090f'] },
   { nome:'Oliveira', g:['#dfe8c4','#8BBF2A','#2f4a1d'] },
   { nome:'Areia', g:['#fbf3e4','#e9d6b0','#b8925a'] },
   { nome:'Mar', g:['#bfeef0','#2aa7b8','#0b3c5d'] },
   { nome:'Vinho', g:['#f3c6c2','#b43a4a','#3b0f1e'] },
   { nome:'Ouro', g:['#fff4d6','#e4c47f','#8a6a2c'] },
+  { nome:'Grafite', g:['#3a3a3f','#1c1c1e','#0a0a0b'] },
 ];
 const FOTOS = []; // ex.: { nome:'Campo', url:'fundos/campo.jpg' } (fotos próprias ou gratuitas para uso comercial)
 
@@ -608,7 +798,7 @@ function abrirCard(d){
   const m = modal(`<h2>Imagem para postar</h2>
     <p class="small muted">Escolha um fundo da galeria ou use uma foto sua. A foto fica só no seu celular: não é enviada para nenhum servidor.</p>
     <div class="seg" id="fmt"><button data-f="story" class="on">Stories</button><button data-f="feed">Feed</button></div>
-    ${d.frase ? `<div class="seg" id="txt" style="margin-left:6px"><button data-t="frase" class="on">Frase</button><button data-t="versiculo">Versículo</button></div>` : ''}
+    ${d.frase ? `<div class="seg" id="txt"><button data-t="frase" class="on">Frase</button><button data-t="versiculo">Versículo</button></div>` : ''}
     <div class="galeria" id="gal">
       <label>📷<br>Minha foto<input type="file" accept="image/*" id="minhaFoto" hidden></label>
       ${FUNDOS.map((f,i)=>`<button data-i="${i}" title="${f.nome}" style="background:linear-gradient(160deg,${f.g.join(',')})"></button>`).join('')}
@@ -623,42 +813,36 @@ function abrirCard(d){
     const W = 1080, H = st.formato === 'story' ? 1920 : 1350;
     cv.width = W; cv.height = H; $('#prev', m).classList.toggle('quadrado', st.formato !== 'story');
     const c = cv.getContext('2d');
-    // fundo
     if (st.foto) {
       const img = st.foto, k = Math.max(W/img.width, H/img.height);
       c.drawImage(img, (W-img.width*k)/2, (H-img.height*k)/2, img.width*k, img.height*k);
     } else {
       const f = FUNDOS[st.fundo], gr = c.createLinearGradient(0,0,W*.4,H);
       f.g.forEach((cor,i) => gr.addColorStop(i/(f.g.length-1), cor)); c.fillStyle = gr; c.fillRect(0,0,W,H);
-      const luz = c.createRadialGradient(W*.75,H*.18,10,W*.75,H*.18,W*.9); luz.addColorStop(0,'rgba(255,255,255,.35)'); luz.addColorStop(1,'rgba(255,255,255,0)');
-      c.fillStyle = luz; c.fillRect(0,0,W,H);
+      if (f.estrelas) { let s = 7; const rnd = () => (s = (s*16807) % 2147483647) / 2147483647;
+        for (let i=0;i<160;i++){ c.fillStyle = `rgba(255,255,255,${.25+rnd()*.6})`; c.beginPath(); c.arc(rnd()*W, rnd()*H*.85, rnd()*2.2+.4, 0, 7); c.fill(); } }
+      else { const luz = c.createRadialGradient(W*.75,H*.18,10,W*.75,H*.18,W*.9); luz.addColorStop(0,'rgba(255,255,255,.35)'); luz.addColorStop(1,'rgba(255,255,255,0)'); c.fillStyle = luz; c.fillRect(0,0,W,H); }
     }
-    // camada escura para leitura
-    const v = c.createLinearGradient(0,0,0,H); v.addColorStop(0,'rgba(10,14,20,.25)'); v.addColorStop(.45,'rgba(10,14,20,.55)'); v.addColorStop(1,'rgba(10,14,20,.7)');
+    const v = c.createLinearGradient(0,0,0,H); v.addColorStop(0,'rgba(10,14,20,.25)'); v.addColorStop(.45,'rgba(10,14,20,.5)'); v.addColorStop(1,'rgba(10,14,20,.7)');
     c.fillStyle = v; c.fillRect(0,0,W,H);
     c.fillStyle = '#fff'; c.textAlign = 'center';
-    // área
     c.font = '600 34px Inter, sans-serif'; c.globalAlpha = .9;
     c.fillText(AREAS[d.area].toUpperCase().split('').join(' '), W/2, H*.2);
     c.globalAlpha = 1;
     c.fillStyle = corDa(d.area); c.fillRect(W/2-40, H*.2+28, 80, 6); c.fillStyle = '#fff';
-    // texto principal
     const principal = st.texto === 'frase' && d.frase ? d.frase : `“${d.versiculo || d.titulo}”`;
     let tam = 84; const larg = W - 180; let linhas;
-    do { c.font = `700 ${tam}px Fraunces, Georgia, serif`; linhas = quebra(c, principal, larg); tam -= 4; } while (linhas.length * tam * 1.3 > H*.42 && tam > 40);
-    tam += 4; const alt = tam * 1.28, y0 = H*.5 - (linhas.length-1)*alt/2;
+    do { c.font = `500 ${tam}px Fraunces, Georgia, serif`; linhas = quebra(c, principal, larg); tam -= 4; } while (linhas.length * tam * 1.3 > H*.42 && tam > 40);
+    tam += 4; const alt = tam * 1.3, y0 = H*.5 - (linhas.length-1)*alt/2;
     c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = 18;
     linhas.forEach((l,i) => c.fillText(l, W/2, y0 + i*alt));
     c.shadowBlur = 0;
-    if (st.texto !== 'frase' || !d.frase) { c.font = '600 38px Inter, sans-serif'; c.globalAlpha=.9; c.fillText(d.referencia||'', W/2, y0 + linhas.length*alt + 20); c.globalAlpha=1; }
-    else if (d.referencia) { c.font = '500 34px Inter, sans-serif'; c.globalAlpha=.85; c.fillText(d.referencia, W/2, y0 + linhas.length*alt + 20); c.globalAlpha=1; }
-    // dia
+    if (d.referencia) { c.font = '600 36px Inter, sans-serif'; c.globalAlpha=.9; c.fillText(d.referencia, W/2, y0 + linhas.length*alt + 20); c.globalAlpha=1; }
     const seq = S.estado.sequencia || 1;
     c.font = '600 36px Inter, sans-serif';
     const tag = `🔥 ${seq} ${seq===1?'dia':'dias'} do meu devocional`, tw = c.measureText(tag).width + 60, ty = H*.78;
     c.fillStyle = 'rgba(255,255,255,.16)'; arredondado(c, W/2-tw/2, ty-46, tw, 70, 35); c.fill();
     c.fillStyle = '#fff'; c.fillText(tag, W/2, ty);
-    // rodapé
     c.font = '700 34px Fraunces, Georgia, serif'; c.fillText(PRODUTO, W/2, H - (st.formato==='story'?150:90));
     c.font = '500 28px Inter, sans-serif'; c.globalAlpha=.8; c.fillText(SITE, W/2, H - (st.formato==='story'?105:50)); c.globalAlpha=1;
   };
