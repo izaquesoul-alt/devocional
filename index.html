@@ -10,7 +10,7 @@
 <meta property="og:description" content="Um devocional por dia para as áreas da sua vida que mais precisam de atenção.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='31' fill='%23121212'/%3E%3Cpath d='M32 6a26 26 0 0 1 26 26H32z' fill='%232EA3DD'/%3E%3Cpath d='M58 32a26 26 0 0 1-26 26V32z' fill='%23F39200'/%3E%3Cpath d='M32 58A26 26 0 0 1 6 32h26z' fill='%23E2231A'/%3E%3Cpath d='M6 32A26 26 0 0 1 32 6v26z' fill='%238BBF2A'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%23e4c47f'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cinzel:wght@400;500&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#121212;--p1:#1c1c1e;--p2:#262629;--p3:#323236;--tx:#f5f3ee;--tx2:#bdb9b0;--tx3:#87847c;--linha:#2f2f33;--ouro:#e4c47f;--ouro2:#c9a45c;--ok:#5cc98a;--erro:#ff7b72}
 *{box-sizing:border-box}
@@ -174,11 +174,15 @@ body.couro{background:#140b05}
   .capa-couro{max-width:520px;margin:24px auto;min-height:calc(100vh - 48px);border-radius:24px;box-shadow:0 30px 90px rgba(0,0,0,.7)}
 }
 .capa-couro > *{position:relative;z-index:1}
-.dourado{background:linear-gradient(180deg,#fff3c4 0%,#e9c977 28%,#b8892f 52%,#f2d68e 70%,#a87b28 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 rgba(0,0,0,.7)) drop-shadow(0 -1px 0 rgba(255,235,180,.25))}
+.dourado{background:linear-gradient(115deg,#8a6420 0%,#d9b45a 18%,#fff1bf 32%,#e6c36a 44%,#9c7426 58%,#e9cd7e 72%,#fff6d6 82%,#b88a35 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 1px rgba(0,0,0,.55));animation:brilho 9s ease-in-out infinite}
+@keyframes brilho{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@media(prefers-reduced-motion:reduce){.dourado{animation:none}}
 .titulo-capa{text-align:center;margin:46px auto 8px;max-width:440px}
-.titulo-capa .sobre{font:600 12px Inter,sans-serif;letter-spacing:4px;text-transform:uppercase}
-.titulo-capa h1{font:700 44px/1.05 Fraunces,Georgia,serif;margin:14px 0 10px;letter-spacing:.5px}
-.titulo-capa .sub{font:500 italic 19px Fraunces,Georgia,serif}
+.titulo-capa .sobre{font:500 11px Cinzel,serif;letter-spacing:5px;text-transform:uppercase}
+.titulo-capa h1{margin:10px 0 6px;font-weight:400}
+.titulo-capa h1 .l1{display:block;font:400 30px/1.1 Cinzel,serif;letter-spacing:9px;text-transform:uppercase;margin-right:-9px}
+.titulo-capa h1 .l2{display:block;font:500 italic 36px/1.15 "Cormorant Garamond",Georgia,serif;letter-spacing:.5px;margin-top:8px}
+.titulo-capa .sub{font:500 italic 19px "Cormorant Garamond",Georgia,serif;letter-spacing:.3px}
 .ornamento{display:flex;align-items:center;justify-content:center;gap:12px;margin:18px 0}
 .ornamento i{height:1px;width:70px;background:linear-gradient(90deg,transparent,#d6b062,transparent)}
 .ornamento b{width:9px;height:9px;transform:rotate(45deg);background:linear-gradient(135deg,#f2d68e,#a87b28)}
@@ -328,7 +332,7 @@ function telaLogin(msg){
   <div class="titulo-capa">
     <div class="sobre dourado">Terra do Propósito</div>
     <div class="ornamento"><i></i><b></b><i></i></div>
-    <h1 class="dourado">Devocional<br>Vida para o<br>Propósito</h1>
+    <h1><span class="l1 dourado">Devocional</span><span class="l2 dourado">Vida para o Propósito</span></h1>
     <div class="ornamento"><i></i><b></b><i></i></div>
     <div class="sub dourado">Um passo por dia, em cada área da vida</div>
   </div>
