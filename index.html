@@ -28,7 +28,35 @@ button{font:inherit;color:inherit}
 .topo{display:flex;align-items:center;justify-content:space-between;padding:18px 0 8px;gap:10px}
 .marca{font:700 17px/1.1 Fraunces,Georgia,serif}
 .marca small{display:block;font:500 11px Inter,sans-serif;letter-spacing:1.4px;text-transform:uppercase;color:var(--tx3);margin-top:4px}
-.fogo{background:var(--p2);border-radius:999px;padding:6px 13px;font-weight:600;font-size:14px;white-space:nowrap}
+.fogo{background:var(--p2);border-radius:999px;padding:6px 13px;font-weight:600;font-size:14px;white-space:nowrap;border:0;color:var(--tx);cursor:pointer;font-family:inherit}
+.jn-topo{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 14px}
+.jn-num{background:var(--p1);border-radius:16px;padding:14px 8px;text-align:center}
+.jn-num b{display:block;font:700 26px/1.1 Inter,sans-serif;color:var(--tx)}
+.jn-num span{font-size:12px;color:var(--tx3)}
+.jn-meta{margin:10px 0 14px}
+.linha-jn{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:6px}
+.linha-jn span{color:var(--ouro);font-weight:600}
+.jn-barra{height:8px;border-radius:99px;background:#ffffff14;overflow:hidden;margin-bottom:4px}
+.jn-barra i{display:block;height:100%;background:linear-gradient(90deg,#c9a24d,#e4c47f);border-radius:99px}
+.jn-meta.ok .jn-barra i{background:#4caf7a}
+.jn-mapa{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 18px}
+.jn-area{background:var(--p1);border-radius:14px;padding:12px 6px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+.jn-area b{font-size:12.5px;line-height:1.2}
+.jn-area.atual{box-shadow:inset 0 0 0 1.5px var(--c)}
+.jn-area.vazia{opacity:.55}
+.jn-anel{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:2px}
+.jn-anel span{width:40px;height:40px;border-radius:50%;background:var(--p1);display:flex;align-items:center;justify-content:center;font:700 14px Inter,sans-serif}
+.jn-selos{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;margin:10px 0}
+.jn-selo{background:var(--p1);border-radius:14px;padding:12px 8px;text-align:center;border-top:3px solid var(--c)}
+.jn-selo div{font-size:26px}
+.jn-selo b{display:block;font-size:12.5px}
+.cupom{display:flex;gap:14px;align-items:flex-start;background:linear-gradient(135deg,#3a2f17,#1c1c1e);border:1.5px dashed #e4c47f;border-radius:16px;padding:16px;margin:0 0 12px}
+.cupom.apagado{opacity:.55;border-color:#666}
+.cupom-pct{font:800 30px/1 Inter,sans-serif;color:#e4c47f;flex:none;padding-top:4px}
+.cupom-cod{font:700 20px ui-monospace,Consolas,monospace;letter-spacing:1.5px;margin:2px 0 4px}
+.premio{position:relative;text-align:center;margin-top:10px}
+.premio .cupom{text-align:left;margin-top:8px}
+.premio .x{position:absolute;top:8px;right:10px;background:none;border:0;color:var(--tx3);font-size:22px;cursor:pointer}
 h1{font:700 30px/1.15 Fraunces,Georgia,serif;margin:14px 0 8px}
 h2{font:700 23px/1.2 Fraunces,Georgia,serif;margin:0 0 8px}
 h3{font:700 18px/1.25 Fraunces,Georgia,serif;margin:0 0 6px}
@@ -153,7 +181,7 @@ nav.menu[hidden]{display:none}
 nav.menu .itens{display:flex;max-width:640px;width:100%;justify-content:space-around}
 nav.menu .marca-lat{display:none}
 nav.menu button{background:none;border:0;display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--tx3);padding:4px 8px;cursor:pointer;gap:1px}
-@media(max-width:420px){nav.menu button{padding:4px 2px;font-size:10px;white-space:nowrap}}
+@media(max-width:420px){nav.menu button{padding:4px 1px;font-size:9.5px;white-space:nowrap}}
 nav.menu button span{font-size:20px;line-height:1.1}
 nav.menu button.on{color:var(--tx);font-weight:600}
 nav.menu button[hidden]{display:none}
@@ -283,6 +311,7 @@ body.couro:before{content:"";position:fixed;inset:0;background:rgba(10,5,2,.8)}
     <button data-ir="roda"><span>◔</span>Minha Roda</button>
     <button data-ir="desafios" hidden><span>🏆</span>Desafios</button>
     <button data-ir="livros"><span>📚</span>Livros</button>
+    <button data-ir="jornada"><span>🏅</span>Jornada</button>
     <button data-ir="historico"><span>📖</span>Já feitos</button>
     <button data-ir="conta"><span>⚙︎</span>Conta</button>
   </div>
@@ -804,18 +833,89 @@ async function abrirReferencia(ref){
   if (r) telaBiblia(r.id, r.cap, r.v1, r.v2); else telaBiblia();
 }
 
+/* ================= Minha jornada (sequência, selos, mapa das áreas, cupons) ================= */
+const fmtDataCurta = s => new Date(s).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+const zapCupom = c => `https://wa.me/${WHATS}?text=${encodeURIComponent(`Olá, Izaque! Ganhei no Devocional Vida para o Propósito o cupom ${c.codigo} de ${c.pct}% de desconto e quero usar no processo de coaching (ou num produto novo). Como faço?`)}`;
+function cupomHTML(c, grande){
+  const ativo = !c.usado && !c.vencido;
+  return `<div class="cupom ${ativo ? '' : 'apagado'}">
+    <div class="cupom-pct">${c.pct}%</div>
+    <div style="flex:1;min-width:0"><div class="tiny" style="letter-spacing:1px;text-transform:uppercase">Cupom de desconto</div>
+      <div class="cupom-cod">${esc(c.codigo)}</div>
+      <div class="small">${c.usado ? 'Já usado ✓' : c.vencido ? 'Venceu em ' + fmtDataCurta(c.valido_ate) : 'Vale até ' + fmtDataCurta(c.valido_ate)} · no processo de coaching ou em produtos novos · pessoal e de uso único</div>
+      ${ativo ? `<a class="btn ouro${grande ? ' largo' : ''}" style="margin-top:10px" href="${zapCupom(c)}" target="_blank" rel="noopener" data-funil="whatsapp_click">Usar meu cupom no WhatsApp</a>` : ''}</div></div>`;
+}
+async function telaJornada(){
+  S.tela = 'jornada';
+  $$('#menu button').forEach(b => b.classList.toggle('on', b.dataset.ir === 'jornada'));
+  app.innerHTML = cabecalho() + '<h1>Minha jornada</h1><p class="muted">Carregando…</p>';
+  let j;
+  try { j = await rpc('dv_jornada'); } catch { j = null; }
+  if (S.tela !== 'jornada') return;
+  if (!j || j.total_feitos == null) { app.innerHTML = cabecalho() + '<h1>Minha jornada</h1><div class="card">Não consegui carregar agora. <button class="link" onclick="telaJornada()">Tentar de novo</button></div>'; return; }
+  const e = S.estado, seq = e.sequencia || 0, total = j.total_feitos;
+  const metas = j.metas || [{ meta: 30, pct: 10 }, { meta: 60, pct: 20 }];
+  const prox = metas.find(m => total < m.meta);
+  const porArea = Object.fromEntries((j.areas || []).map(a => [a.area, a]));
+  const minhas = e.perfil?.areas || [];
+  const selos = (j.areas || []).flatMap(a => (a.selos || []).map(n => ({ area: a.area, nivel: n })));
+  const ativos = (j.cupons || []).filter(c => !c.usado && !c.vencido);
+  app.innerHTML = cabecalho() + `<h1>Minha jornada</h1>
+    <div class="jn-topo">
+      <div class="jn-num"><b>🔥 ${seq}</b><span>${seq === 1 ? 'dia seguido' : 'dias seguidos'}</span></div>
+      <div class="jn-num"><b>${j.melhor_sequencia || 0}</b><span>maior sequência</span></div>
+      <div class="jn-num"><b>${total}</b><span>${total === 1 ? 'devocional feito' : 'devocionais feitos'}</span></div>
+    </div>
+    ${ativos.map(c => cupomHTML(c, true)).join('')}
+    <div class="card">
+      <h3 style="margin:0 0 4px">Prêmios da caminhada</h3>
+      <p class="small muted" style="margin:0 0 12px">Cada devocional concluído conta, seguido ou não.</p>
+      ${metas.map(m => { const ok = total >= m.meta, pc = Math.min(100, Math.round(total / m.meta * 100));
+        return `<div class="jn-meta ${ok ? 'ok' : ''}"><div class="linha-jn"><b>${ok ? '✓ ' : ''}${m.meta} devocionais</b><span>${m.pct}% de desconto</span></div>
+          <div class="jn-barra"><i style="width:${pc}%"></i></div><div class="tiny">${ok ? 'Conquistado!' : `${total} de ${m.meta} · faltam ${m.meta - total}`}</div></div>`; }).join('')}
+      <p class="tiny muted" style="margin:10px 0 0">O cupom vale no processo de coaching com o Izaque ou em produtos novos. É pessoal, de uso único e vale por 30 dias depois de conquistado.</p>
+      ${prox ? '' : ''}
+    </div>
+    <div class="secao">Mapa das 12 áreas</div>
+    <div class="jn-mapa">${ORDEM.map(a => { const p = porArea[a], dia = p ? p.dia : 0, nv = p ? p.nivel : 1, pc = Math.round(dia / 30 * 100), sel = (p?.selos || []).length;
+      return `<div class="jn-area ${minhas.includes(a) ? 'atual' : ''} ${p ? '' : 'vazia'}" style="--c:${corDa(a)}">
+        <div class="jn-anel" style="background:conic-gradient(var(--c) ${pc}%, #ffffff14 0)"><span>${sel ? '🏅' : p ? dia : '·'}</span></div>
+        <b>${AREAS[a]}</b><span class="tiny">${p ? (sel ? `${sel} ${sel === 1 ? 'nível concluído' : 'níveis concluídos'}` : `Nível ${nv} · ${dia}/30`) : 'ainda não começou'}</span></div>`; }).join('')}</div>
+    <div class="secao">Selos</div>
+    ${selos.length ? `<div class="jn-selos">${selos.map(s => `<div class="jn-selo" style="--c:${corDa(s.area)}"><div>🏅</div><b>${AREAS[s.area]}</b><span class="tiny">Nível ${s.nivel} concluído</span></div>`).join('')}</div>`
+      : '<div class="card small muted">Conclua os 30 dias de uma área para ganhar o primeiro selo.</div>'}
+    ${(j.cupons || []).filter(c => c.usado || c.vencido).length ? `<div class="secao">Cupons anteriores</div>${j.cupons.filter(c => c.usado || c.vencido).map(c => cupomHTML(c)).join('')}` : ''}
+    <div style="height:20px"></div>`;
+  window.scrollTo(0, 0);
+}
+/* Na tela Hoje: aviso do prêmio quando a pessoa acaba de conquistar um cupom */
+async function avisoPremio(){
+  const box = $('#premioBox'); if (!box || (S.estado.total_feitos || 0) < 30) return;
+  let j; try { j = await rpc('dv_jornada'); } catch { return; }
+  const c = (j?.cupons || []).filter(c => !c.usado && !c.vencido).pop();
+  if (!c || !$('#premioBox')) return;
+  let visto = false; try { visto = localStorage.getItem('dv:cupom:' + c.codigo) === '1'; } catch {}
+  if (visto) return;
+  box.innerHTML = `<div class="card premio"><button class="x" id="fecharPremio" aria-label="Fechar">×</button>
+    <div style="font-size:30px">🎉</div><h2 style="margin:4px 0">Você completou ${c.pct === 20 ? 60 : 30} devocionais!</h2>
+    <p class="small" style="margin:0 0 10px">Que constância! Como prêmio, você ganhou ${c.pct}% de desconto no processo de coaching com o Izaque, ou em produtos novos.</p>
+    ${cupomHTML(c, true)}<button class="link" id="verJornada" style="margin-top:8px">Ver minha jornada</button></div>`;
+  $('#fecharPremio').onclick = () => { try { localStorage.setItem('dv:cupom:' + c.codigo, '1'); } catch {} box.innerHTML = ''; };
+  $('#verJornada').onclick = () => { try { localStorage.setItem('dv:cupom:' + c.codigo, '1'); } catch {} ir('jornada'); };
+}
+
 /* ================= Navegação ================= */
 function ir(t){
   S.tela = t;
   $$('#menu button').forEach(b => b.classList.toggle('on', b.dataset.ir === t));
-  ({ hoje: telaHoje, biblia: () => telaBiblia(), roda: telaMinhaRoda, desafios: telaDesafios, livros: telaLivros, historico: telaHistorico, conta: telaConta })[t]();
+  ({ hoje: telaHoje, biblia: () => telaBiblia(), jornada: telaJornada, roda: telaMinhaRoda, desafios: telaDesafios, livros: telaLivros, historico: telaHistorico, conta: telaConta })[t]();
   window.scrollTo(0,0);
 }
 $$('#menu button').forEach(b => b.onclick = () => ir(b.dataset.ir));
 
 function cabecalho(){
   const e = S.estado;
-  return `<div class="topo"><div class="marca">${PRODUTO_CURTO}<small>Olá, ${esc(primeiroNome(e.perfil?.nome))}</small></div><div class="fogo">🔥 ${e.sequencia} ${e.sequencia===1?'dia':'dias'}</div></div>`;
+  return `<div class="topo"><div class="marca">${PRODUTO_CURTO}<small>Olá, ${esc(primeiroNome(e.perfil?.nome))}</small></div><button class="fogo" onclick="ir('jornada')" title="Minha jornada">🔥 ${e.sequencia||0} ${e.sequencia===1?'dia':'dias'}</button></div>`;
 }
 function semanaHTML(){
   const areas = S.estado.perfil.areas, hoje = S.estado.dia_semana;
@@ -848,12 +948,13 @@ function telaHoje(){
   const p = e.perfil || {};
   const conviteMapa = (e.total_feitos||0) >= 7 && !p.perfil_disc && !p.convite_mapa_fechado
     ? conviteMapaHTML('Você já fez 7 devocionais! 🎉', 'Que tal receber, em cada devocional, uma dica e um exercício feitos para o seu jeito de ser? Descubra o seu perfil no Mapa VP.', true) : '';
-  app.innerHTML = cabecalho() + bannerInstalarHTML() + `<div class="tiny" style="text-transform:capitalize;margin-top:4px">${dataHoje()}</div>` + corpo + conviteMapa +
+  app.innerHTML = cabecalho() + bannerInstalarHTML() + `<div class="tiny" style="text-transform:capitalize;margin-top:4px">${dataHoje()}</div><div id="premioBox"></div>` + corpo + conviteMapa +
     `<div class="secao">Suas áreas</div>${faixasHTML()}
      <div class="card" style="padding:14px 16px"><div class="small muted">Sua semana</div>${semanaHTML()}</div>
      <p class="tiny" style="text-align:center">Quer trabalhar outras áreas? <button class="link" id="trocarAreas">Trocar áreas</button></p>
      <div id="apoiadoresBox"></div>`;
   mostrarApoiadores();
+  avisoPremio();
   ligarDevocional(h);
   ligarInstalar();
   $('#trocarAreas').onclick = telaEscolha;
