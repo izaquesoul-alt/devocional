@@ -62,7 +62,7 @@ label.campo{display:block;font-size:13px;color:var(--tx2);margin:12px 0 5px}
 .bib-texto{font:400 18px/1.75 Georgia,serif;color:var(--tx)}
 .bib-texto p{margin:0 0 10px}
 .bib-texto sup{font:700 11px Inter,sans-serif;color:var(--ouro);margin-right:4px}
-.bib-texto .marca{background:#e4c47f2e;border-radius:6px;box-shadow:0 0 0 4px #e4c47f2e}
+.bib-texto .vdest{background:#e4c47f2e;border-radius:6px;box-shadow:0 0 0 4px #e4c47f2e}
 .bib-nav{display:flex;gap:8px;justify-content:space-between;margin:18px 0}
 .bib-topo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .bib-busca{width:100%;margin:6px 0 4px}
@@ -784,7 +784,7 @@ async function telaBiblia(id, cap, v1, v2){
   const nomeDe = x => `${esc(livros.find(y => y.id === x[0]).nome)} ${x[1]}`;
   app.innerHTML = cabecalho() + `<div class="bib-topo"><button class="link" id="bibVoltar">← ${esc(l.nome)}</button><button class="link" id="bibLivros">Todos os livros</button></div>
     <h1>${esc(l.nome)} ${cap}</h1>
-    <div class="card bib-texto">${vs.map((t, k) => t ? `<p id="v${k+1}" class="${v1 && k+1 >= v1 && k+1 <= (v2||v1) ? 'marca' : ''}"><sup>${k+1}</sup>${esc(t)}</p>` : '').join('')}</div>
+    <div class="card bib-texto">${vs.map((t, k) => t ? `<p id="v${k+1}" class="${v1 && k+1 >= v1 && k+1 <= (v2||v1) ? 'vdest' : ''}"><sup>${k+1}</sup>${esc(t)}</p>` : '').join('')}</div>
     <div class="bib-nav">${ant ? `<button class="btn claro" id="bibAnt">← ${nomeDe(ant)}</button>` : '<span></span>'}${prox ? `<button class="btn claro" id="bibProx">${nomeDe(prox)} →</button>` : ''}</div>
     <p class="tiny muted">Bíblia Livre (Almeida revisada) · CC BY 3.0 BR</p>`;
   bibLembrar(id, cap);
