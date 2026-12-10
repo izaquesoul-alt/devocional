@@ -130,6 +130,9 @@ label.campo{display:block;font-size:13px;color:var(--tx2);margin:12px 0 5px}
 .check{display:flex;gap:10px;align-items:center;margin-top:10px;font-weight:600;cursor:pointer}
 .check input{width:22px;height:22px;accent-color:var(--ouro)}
 .livro{display:flex;gap:14px;align-items:flex-start;border-radius:16px;padding:14px;margin:12px 0;background:var(--p2)}
+.capa-img{display:block;width:96px;height:auto;aspect-ratio:2/3;object-fit:cover;border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.08);flex:none;background:#2a2a2e}
+.capa-img.peq{width:72px}
+.pags{display:inline-block;margin-top:6px;font:600 12px Inter,sans-serif;color:var(--ouro);letter-spacing:.3px}
 .livro .capa{width:52px;height:72px;border-radius:6px;background:linear-gradient(135deg,#3b3b40,#1c1c1e);display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
 .comprar{display:inline-block;background:#ff9900;color:#111;border-radius:999px;padding:8px 16px;font-weight:700;font-size:13.5px;text-decoration:none;margin-top:6px}
 .aviso{background:#2d2616;border-radius:12px;padding:10px 14px;font-size:12.5px;color:#e6cf98;margin:10px 0}
@@ -422,7 +425,9 @@ const $ = (s, el=document) => el.querySelector(s);
 const $$ = (s, el=document) => [...el.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const paras = t => String(t||'').split(/\n{2,}/).map(p => `<p>${esc(p).replace(/\n/g,'<br>')}</p>`).join('');
-const linkAmazon = l => `https://www.amazon.com.br/s?k=${encodeURIComponent(l.titulo + ' ' + (l.autor||''))}&i=stripbooks&tag=${TAG}`;
+const linkAmazon = l => `https://www.amazon.com.br/s?k=${encodeURIComponent(l.isbn || (l.titulo + ' ' + (l.autor||'')))}&i=stripbooks&tag=${TAG}`;
+const capaLivro = (l, cls='', vazio='<div class="cp-l">📖</div>') => l.capa ? `<a href="${linkAmazon(l)}" target="_blank" rel="sponsored noopener" style="flex:none"><img class="capa-img ${cls}" src="${esc(l.capa)}" alt="Capa do livro ${esc(l.titulo)}" loading="lazy"></a>` : vazio;
+const pagsLivro = l => l.paginas ? `<span class="pags">📖 ${l.paginas} páginas</span>` : '';
 const primeiroNome = n => String(n||'').trim().split(/\s+/)[0] || '';
 const urlSegura = u => /^https:\/\//i.test(String(u||'')) ? String(u) : '';
 function toast(msg){ const t=document.createElement('div'); t.className='toast'; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(), 2600); }
@@ -875,7 +880,7 @@ async function telaLivros(){
   if (S.tela !== 'livros' || !$('#listaL')) return;
   const areas = livrosFiltro ? [livrosFiltro] : minhas;
   const html = areas.filter(a => (dados[a]||[]).length).map(a => `<div class="area-l">${AREAS[a]}</div>` +
-    dados[a].map(l => `<div class="lv"><div class="cp">📖</div><div style="flex:1;min-width:0"><b>${esc(l.titulo)}</b><span class="au">${esc(l.autor||'')}</span>
+    dados[a].map(l => `<div class="lv">${capaLivro(l, 'peq', '<div class="cp">📖</div>')}<div style="flex:1;min-width:0"><b>${esc(l.titulo)}</b><span class="au">${esc(l.autor||'')}</span>${pagsLivro(l)}
       ${l.resumo ? `<p>${esc(l.resumo)}</p>` : '<div style="height:10px"></div>'}
       <a class="btn ouro" href="${linkAmazon(l)}" target="_blank" rel="sponsored noopener">Comprar na Amazon</a></div></div>`).join('')).join('');
   $('#listaL').innerHTML = (html || '<p class="muted">Ainda não há livros para esta área.</p>') + '<p class="tiny muted" style="margin-top:14px">Como associado da Amazon, ganho com compras qualificadas.</p>';
@@ -902,7 +907,7 @@ function devocionalHTML(d, h){
        <textarea id="resposta" class="resposta" placeholder="É importante escrever o que você sentiu. Escreva aqui, com sinceridade: só você vê.">${esc(h.resposta||'')}</textarea>
        <label class="check"><input type="checkbox" id="tarefa" ${h.tarefa_feita?'checked':''}> Fiz a tarefa</label></div>` : ''}
     <div id="perfilBox"></div>
-    ${d.livro ? `<div class="livro"><div class="capa">📚</div><div><div class="tiny">Leitura indicada · Biblioteca Terra do Propósito</div><b>${esc(d.livro.titulo)}</b><div class="small muted">${esc(d.livro.autor||'')}</div>
+    ${d.livro ? `<div class="livro">${capaLivro(d.livro, '', '<div class="capa">📚</div>')}<div><div class="tiny">Leitura indicada · Biblioteca Terra do Propósito</div><b>${esc(d.livro.titulo)}</b><div class="small muted">${esc(d.livro.autor||'')}</div>${pagsLivro(d.livro)}${d.livro.resumo ? `<p class="small" style="margin:8px 0 0;color:var(--tx2)">${esc(d.livro.resumo)}</p>` : ''}
        <a class="comprar" href="${linkAmazon(d.livro)}" target="_blank" rel="sponsored noopener">Comprar na Amazon</a></div></div>
        <div class="aviso">Como associado da Amazon, ganho com compras qualificadas.</div>` : ''}
     <label class="campo" for="anot">Minhas anotações (só você vê)</label>
@@ -939,8 +944,8 @@ async function livroDoDia(d, raiz=document){
   if (!lista.length || !$('#livroDia', raiz)) return;
   const l = lista[(d.dia - 1) % lista.length];
   box.innerHTML = `<div class="card livro-dia"><div class="tiny" style="letter-spacing:1.2px;text-transform:uppercase;color:var(--ouro)">📚 Leitura indicada · ${AREAS[d.area]}</div>
-    <div style="display:flex;gap:14px;margin-top:10px"><div class="cp-l">📖</div><div style="flex:1;min-width:0"><b style="font-size:16px">${esc(l.titulo)}</b>
-    <div class="small muted">${esc(l.autor||'')}</div>${l.resumo ? `<p class="small" style="margin:8px 0 0;color:var(--tx2)">${esc(l.resumo)}</p>` : ''}</div></div>
+    <div style="display:flex;gap:14px;margin-top:10px">${capaLivro(l)}<div style="flex:1;min-width:0"><b style="font-size:16px">${esc(l.titulo)}</b>
+    <div class="small muted">${esc(l.autor||'')}</div>${pagsLivro(l)}${l.resumo ? `<p class="small" style="margin:8px 0 0;color:var(--tx2)">${esc(l.resumo)}</p>` : ''}</div></div>
     <a class="btn ouro largo" style="margin-top:12px" href="${linkAmazon(l)}" target="_blank" rel="sponsored noopener">Comprar na Amazon</a>
     <div class="tiny muted" style="margin-top:8px">Da Biblioteca Terra do Propósito. Como associado da Amazon, ganho com compras qualificadas.</div></div>`;
 }
