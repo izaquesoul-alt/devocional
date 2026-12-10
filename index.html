@@ -101,6 +101,16 @@ label.campo{display:block;font-size:13px;color:var(--tx2);margin:12px 0 5px}
 .leitura h2{font-size:26px}
 .leitura .texto p{font-size:17px;line-height:1.7;color:#e9e6df}
 .bloco{border-radius:16px;padding:14px 16px;margin:12px 0;background:var(--p2)}
+.perfil-box{position:relative;border-radius:16px;padding:16px;margin:14px 0;background:linear-gradient(160deg,#2b2414,#1c1c1e 70%);box-shadow:inset 0 0 0 1px #4d4128;overflow:hidden}
+.perfil-box .tit{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ouro);font-weight:700;margin-bottom:8px}
+.perfil-box p{margin:6px 0}
+.perfil-box .fiz{margin-top:10px}
+.perfil-box .fiz.on{background:var(--ok);color:#0b1a10;box-shadow:none}
+.perfil-box .borrado{filter:blur(6px);user-select:none;pointer-events:none;opacity:.8}
+.perfil-box .sobre{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:18px;background:rgba(18,18,18,.55)}
+.perfil-box .sobre p{max-width:420px;color:var(--tx)}
+.convite{border-radius:20px;padding:18px 20px;margin:14px 0;background:linear-gradient(160deg,#2b2414,#1c1c1e 75%);box-shadow:inset 0 0 0 1px #4d4128;position:relative}
+.convite .x{position:absolute;top:8px;right:12px;background:none;border:0;color:var(--tx3);font-size:22px;cursor:pointer}
 .bloco b{display:block;font-size:12px;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;color:var(--ouro)}
 .check{display:flex;gap:10px;align-items:center;margin-top:10px;font-weight:600;cursor:pointer}
 .check input{width:22px;height:22px;accent-color:var(--ouro)}
@@ -270,6 +280,67 @@ const PRODUTO_CURTO = 'Devocional VP';
 const SITE = 'devocional.terradoproposito.com.br';
 const CHECKOUT = '';
 const rastrear = (ev, dados) => { try { window.Funil && window.Funil.track(ev, dados || null); } catch {} };
+const PERFIL_NOME = { D: 'Dominância', I: 'Influência', S: 'Estabilidade', C: 'Conformidade' };
+const zapCoach = () => { const p = S.estado?.perfil?.perfil_disc; return `https://wa.me/${WHATS}?text=${encodeURIComponent(`Olá, Izaque! Faço o Devocional Vida para o Propósito${p ? ` e meu perfil no Mapa VP é ${PERFIL_NOME[p]}` : ''}. Quero agendar a sessão experimental gratuita.`)}`; };
+const linkMapa = () => S.mapaLink || 'https://terradoproposito.com.br/';
+function conviteSessaoHTML(titulo, texto){
+  if (!S.estado?.perfil?.perfil_disc) return '';
+  return `<div class="convite"><div class="tiny" style="color:var(--ouro);letter-spacing:1.5px;text-transform:uppercase;font-weight:700">Sessão experimental gratuita</div>
+    <h3 style="margin:8px 0 6px">${titulo}</h3><p class="small muted" style="margin:0 0 12px">${texto}</p>
+    <a class="btn ouro" href="${zapCoach()}" target="_blank" rel="noopener" data-funil="whatsapp_click">Quero agendar no WhatsApp</a></div>`;
+}
+function conviteMapaHTML(titulo, texto, fechar){
+  if (S.estado?.perfil?.perfil_disc) return '';
+  return `<div class="convite">${fechar ? '<button class="x" id="fecharConviteMapa" aria-label="Fechar">×</button>' : ''}
+    <div class="tiny" style="color:var(--ouro);letter-spacing:1.5px;text-transform:uppercase;font-weight:700">Mapa VP</div>
+    <h3 style="margin:8px 0 6px">${titulo}</h3><p class="small muted" style="margin:0 0 12px">${texto}</p>
+    <a class="btn ouro" href="${linkMapa()}" target="_blank" rel="noopener">Fazer o Mapa VP</a>
+    <button class="btn claro" style="margin-top:8px" data-liberar-mapa>Já fiz, liberar</button>
+    <p class="tiny muted" style="margin:10px 0 0">Use o mesmo e-mail do Devocional (${esc(S.estado?.email||'')}) para liberar aqui.</p></div>`;
+}
+async function verificarMapa(manual){
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    const r = await fetch(`${SUPABASE_URL}/functions/v1/dv-mapa`, { method:'POST', headers:{ apikey: ANON, Authorization: 'Bearer ' + session.access_token } });
+    const j = await r.json();
+    if (S.estado?.perfil) { S.estado.perfil.perfil_disc = j.liberado ? j.perfil : null; S.estado.perfil.mapa_fez = !!j.fez; }
+    if (manual) {
+      if (j.liberado) { toast(`Liberado! Seu perfil: ${PERFIL_NOME[j.perfil]} 🙌`); ir(S.tela); }
+      else if (j.fez) toast('Encontrei o seu Mapa, mas ele ainda não foi liberado. Conclua a compra do Mapa VP com este e-mail.');
+      else toast('Ainda não encontrei um Mapa VP com este e-mail.');
+    }
+    return j;
+  } catch { if (manual) toast('Não consegui verificar agora. Tente de novo.'); return null; }
+}
+function ligarConvites(raiz=document){
+  $$('[data-liberar-mapa]', raiz).forEach(b => b.onclick = async () => { b.disabled = true; await verificarMapa(true); b.disabled = false; });
+  const x = $('#fecharConviteMapa', raiz);
+  if (x) x.onclick = async () => { x.parentElement.remove(); S.estado.perfil.convite_mapa_fechado = true; try { await rpc('dv_fechar_convite_mapa'); } catch {} };
+}
+async function carregarPerfil(d, raiz=document){
+  const box = $('#perfilBox', raiz); if (!box) return;
+  let r; try { r = await rpc('dv_dica_perfil', { p_devocional: d.id }); } catch { box.remove(); return; }
+  if (r.link) S.mapaLink = r.link;
+  if (r.liberado && r.dica) {
+    box.innerHTML = `<div class="perfil-box"><div class="tit">Para o seu perfil · ${PERFIL_NOME[r.perfil]}</div>
+      <p><b>Dica:</b> ${esc(r.dica)}</p><p><b>Exercício:</b> ${esc(r.exercicio)}</p>
+      <button class="btn claro fiz ${r.fiz?'on':''}" id="fizPerfil">${r.fiz?'✓ Fiz':'Fiz o exercício'}</button></div>`;
+    $('#fizPerfil', raiz).onclick = async () => {
+      const b = $('#fizPerfil', raiz), sim = !b.classList.contains('on');
+      b.disabled = true;
+      try { await rpc('dv_marcar_perfil', { p_devocional: d.id, p_sim: sim }); b.classList.toggle('on', sim); b.textContent = sim ? '✓ Fiz' : 'Fiz o exercício'; if (sim) toast('Exercício do seu perfil registrado 🙌'); }
+      catch { toast('Não consegui salvar. Tente de novo.'); }
+      b.disabled = false;
+    };
+  } else if (!r.liberado) {
+    box.innerHTML = `<div class="perfil-box"><div class="tit">Para o seu perfil</div>
+      <div class="borrado" aria-hidden="true"><p><b>Dica:</b> Uma orientação sobre como o seu jeito de ser reage a este tema e onde ele costuma tropeçar.</p><p><b>Exercício:</b> Uma ação simples para hoje, pensada para o seu perfil.</p></div>
+      <div class="sobre"><p class="small"><b>Todo dia, uma dica e um exercício feitos para o seu perfil.</b> Descubra o seu no Mapa VP e libere este quadro em todos os devocionais.</p>
+      <a class="btn ouro" href="${linkMapa()}" target="_blank" rel="noopener">Conhecer o Mapa VP</a>
+      <button class="link" style="margin-top:8px" data-liberar-mapa>Já fiz o Mapa, liberar</button></div></div>`;
+    ligarConvites(box);
+  } else box.remove();
+}
 const linkCheckout = () => { try { return window.Funil ? window.Funil.checkoutUrl(CHECKOUT) : CHECKOUT; } catch { return CHECKOUT; } };            // link do checkout da Cakto (preencher quando o produto for criado)
 const TAG = 'terradopropos-20'; // afiliado Amazon
 const WHATS = '5521969013920';
@@ -379,6 +450,8 @@ async function carregar(){
   if (e.reavaliar) return telaAvisoReavaliar();
   mostrarMenu(true);
   ir(S.tela);
+  const pf = e.perfil, ult = Date.parse(pf.mapa_checado_em || '') || 0;
+  if (!pf.perfil_disc && Date.now() - ult > 60*60*1000) verificarMapa(false);
 }
 
 function telaLogin(msg){
@@ -609,9 +682,12 @@ function telaComparacao(antes, depois){
     return `<tr><td>${foco.includes(a)?'⭐ ':''}${AREAS[a]}</td><td class="n">${antes[a]||'–'} → ${depois[a]}</td><td class="n ${d>0?'up':d<0?'down':''}">${d>0?'+':''}${d||'='}</td></tr>`;
   }).join('')}</table>
   <p class="small" style="margin-top:12px">${dif>0?`No total, a sua Roda subiu <b>${dif} pontos</b>. Continue assim!`:dif<0?'Algumas áreas caíram. Isso também é informação valiosa: é sinal de onde olhar com carinho agora.':'A sua Roda ficou estável. Constância também é avanço.'}</p></div>
+  ${conviteSessaoHTML('Quer acelerar esse avanço?', 'Agende uma sessão experimental gratuita com o Izaque para olhar a sua Roda junto com o seu perfil e montar os próximos passos.')}
+  ${conviteMapaHTML('Conheça o seu perfil', 'Com o Mapa VP, cada devocional passa a trazer uma dica e um exercício feitos para o seu jeito de ser.', false)}
   <button class="btn ouro largo" id="ok">Continuar com as mesmas áreas</button>
   <button class="btn claro largo" style="margin-top:10px" id="trocar">Quero trocar de áreas</button>`;
   window.scrollTo(0,0);
+  ligarConvites();
   $('#ok').onclick = () => { S.tela='hoje'; carregar(); };
   $('#trocar').onclick = async () => { S.estado = await rpc('dv_estado'); telaEscolha(); };
 }
@@ -655,9 +731,12 @@ function telaHoje(){
     <p style="color:#ffffffd8">Foram 30 devocionais nesta área. Escolha: continuar aprofundando ou trocar de área.</p>
     <button class="btn" id="cont">${h.proximo_existe?`Continuar no Nível ${h.nivel+1}`:'Continuar nesta área'}</button>
     <button class="btn claro" style="margin-left:6px" id="trocar">Trocar de área</button>
-    ${h.proximo_existe?'':'<p class="tiny" style="margin-top:12px;color:#ffffffb0">O Nível '+(h.nivel+1)+' desta área está sendo preparado. Enquanto isso, você refaz o nível com um novo olhar.</p>'}</div>${ofertaHTML()}`;
+    ${h.proximo_existe?'':'<p class="tiny" style="margin-top:12px;color:#ffffffb0">O Nível '+(h.nivel+1)+' desta área está sendo preparado. Enquanto isso, você refaz o nível com um novo olhar.</p>'}</div>${conviteSessaoHTML('30 dias de caminhada: que tal dar o próximo passo?', 'Você concluiu 30 dias nesta área. Numa sessão experimental gratuita com o Izaque, você olha para o seu perfil e para a sua Roda e sai com um plano para continuar avançando.')}${ofertaHTML()}`;
   else if (h.tipo === 'sem_conteudo') corpo = `<div class="hero" style="background:${grad(h.area)}"><div class="rotulo">${AREAS[h.area]}</div><h2 style="margin:8px 0">O devocional de hoje está sendo preparado</h2><p style="color:#ffffffd8">Ele chega em breve. Enquanto isso, que tal reler um devocional que você já fez?</p><button class="btn" onclick="ir('historico')">Ver os já feitos</button></div>`;
-  app.innerHTML = cabecalho() + bannerInstalarHTML() + `<div class="tiny" style="text-transform:capitalize;margin-top:4px">${dataHoje()}</div>` + corpo +
+  const p = e.perfil || {};
+  const conviteMapa = (e.total_feitos||0) >= 7 && !p.perfil_disc && !p.convite_mapa_fechado
+    ? conviteMapaHTML('Você já fez 7 devocionais! 🎉', 'Que tal receber, em cada devocional, uma dica e um exercício feitos para o seu jeito de ser? Descubra o seu perfil no Mapa VP.', true) : '';
+  app.innerHTML = cabecalho() + bannerInstalarHTML() + `<div class="tiny" style="text-transform:capitalize;margin-top:4px">${dataHoje()}</div>` + corpo + conviteMapa +
     `<div class="secao">Suas áreas</div>${faixasHTML()}
      <div class="card" style="padding:14px 16px"><div class="small muted">Sua semana</div>${semanaHTML()}</div>
      <p class="tiny" style="text-align:center">Quer trabalhar outras áreas? <button class="link" id="trocarAreas">Trocar áreas</button></p>
@@ -673,6 +752,7 @@ function telaHoje(){
   }
   if (h.tipo === 'revisao') ligarRevisao(h);
   ligarOfertas();
+  ligarConvites();
 }
 
 let livrosFiltro = null;
@@ -714,6 +794,7 @@ function devocionalHTML(d, h){
     ${d.tarefa ? `<div class="bloco"><b>Tarefa do dia</b>${esc(d.tarefa)}
        <textarea id="resposta" class="resposta" placeholder="É importante escrever o que você sentiu. Escreva aqui, com sinceridade: só você vê.">${esc(h.resposta||'')}</textarea>
        <label class="check"><input type="checkbox" id="tarefa" ${h.tarefa_feita?'checked':''}> Fiz a tarefa</label></div>` : ''}
+    <div id="perfilBox"></div>
     ${d.livro ? `<div class="livro"><div class="capa">📚</div><div><div class="tiny">Leitura indicada · Biblioteca Terra do Propósito</div><b>${esc(d.livro.titulo)}</b><div class="small muted">${esc(d.livro.autor||'')}</div>
        <a class="comprar" href="${linkAmazon(d.livro)}" target="_blank" rel="sponsored noopener">Comprar na Amazon</a></div></div>
        <div class="aviso">Como associado da Amazon, ganho com compras qualificadas.</div>` : ''}
@@ -740,6 +821,7 @@ function ligarDevocional(h, raiz=document){
   if ($('#tarefa', raiz) && h.feito) $('#tarefa', raiz).onchange = async () => { await salvar(); toast('Tarefa atualizada'); };
   $('#postar', raiz).onclick = () => abrirCard(d);
   livroDoDia(d, raiz);
+  carregarPerfil(d, raiz);
 }
 
 async function livroDoDia(d, raiz=document){
@@ -855,6 +937,9 @@ function telaConta(){
     <div class="card"><h3>Lembrete diário às 7h</h3><p class="small muted">Quer receber um lembrete todo dia às 7h para fazer o seu devocional?</p>
       <div class="seg"><button data-v="1" class="${e.perfil.aviso_7h===true?'on':''}">Quero receber</button><button data-v="0" class="${e.perfil.aviso_7h===false?'on':''}">Agora não</button></div>
       <p class="tiny" style="margin:8px 0 0">Em breve o lembrete chega por notificação no celular.</p></div>
+    ${e.perfil.perfil_disc
+      ? `<div class="card"><h3>Seu perfil no Mapa VP</h3><p class="small muted" style="margin-bottom:0">${PERFIL_NOME[e.perfil.perfil_disc]}. O quadro "Para o seu perfil" está liberado em todos os devocionais.</p></div>` + conviteSessaoHTML('Converse com o Izaque', 'Numa sessão experimental gratuita, vocês olham juntos o seu perfil e a sua Roda da Vida e você sai com um plano de próximos passos.')
+      : conviteMapaHTML('Descubra o seu perfil', 'Com o Mapa VP, cada devocional passa a trazer uma dica e um exercício feitos para o seu jeito de ser.', false)}
     ${instalarCardHTML()}
     <div class="card"><h3>Entrar com senha (opcional)</h3><p class="small muted">Você pode continuar entrando pelo link do e-mail. Se preferir, crie uma senha e use "entrar com senha" na tela inicial.</p>
       <input type="password" id="novaSenha" placeholder="Nova senha (mínimo 8 caracteres)" autocomplete="new-password">
@@ -871,6 +956,7 @@ function telaConta(){
     $$('.seg button').forEach(x => x.classList.toggle('on', x===b)); toast('Preferência salva');
   });
   ligarInstalar();
+  ligarConvites();
   $('#salvarSenha').onclick = async () => {
     const a = $('#novaSenha').value, b = $('#novaSenha2').value;
     if (a.length < 8) { toast('Use pelo menos 8 caracteres'); return; }
