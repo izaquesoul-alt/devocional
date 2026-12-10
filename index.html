@@ -156,6 +156,20 @@ nav.menu button[hidden]{display:none}
 .oracao p{margin:0;font:500 italic 18px/1.5 "Cormorant Garamond",Georgia,serif;color:var(--tx)}
 .lembrete-fe{margin:14px 0 4px;padding:16px;border-radius:16px;background:linear-gradient(160deg,#6b3a1d,#3d1f0e);box-shadow:inset 0 0 0 1px rgba(228,196,127,.35);color:#fff;text-align:center;font-weight:700;font-size:15.5px;line-height:1.45}
 .livro-dia .cp-l{flex:0 0 54px;height:76px;border-radius:6px;background:linear-gradient(160deg,#6b3d1f,#2a170c);box-shadow:inset 0 0 0 1px rgba(214,176,98,.4);display:flex;align-items:center;justify-content:center;font-size:22px}
+.carrossel{display:flex;align-items:center;gap:6px}
+.carrossel .janela{flex:1;min-width:0;overflow:hidden;border-radius:16px}
+.carrossel .trilho{display:flex;transition:transform .5s ease}
+.carrossel .slide{flex:0 0 100%;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;background:var(--p1);border-radius:16px;padding:18px 14px;color:var(--tx);text-decoration:none;box-shadow:inset 0 0 0 1px rgba(228,196,127,.18)}
+.carrossel .slide img,.carrossel .slide .ini{width:72px;height:72px;border-radius:50%;object-fit:cover}
+.carrossel .slide .ini{display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#6b3a1d,#3d1f0e);color:#f2d68e;font:700 28px Inter,sans-serif}
+.carrossel .slide b{font-size:16px}
+.carrossel .slide .acao{margin-top:4px;font-size:13px;font-weight:600;color:var(--ouro)}
+.carrossel .seta{flex:0 0 36px;height:36px;border-radius:50%;border:1px solid var(--linha);background:var(--p2);color:var(--tx);font-size:22px;line-height:1;cursor:pointer;z-index:1}
+.carrossel .seta[hidden]{display:none}
+.carrossel-wrap{overflow:hidden}
+.pontos-c{display:flex;justify-content:center;gap:6px;margin:10px 0}
+.pontos-c i{width:7px;height:7px;border-radius:50%;background:var(--p3);cursor:pointer}
+.pontos-c i.on{background:var(--ouro)}
 /* modal */
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:50;display:flex;align-items:flex-end;justify-content:center}
 .modal .folha{background:var(--bg);width:100%;max-width:600px;max-height:94vh;overflow:auto;border-radius:24px 24px 0 0;padding:18px 18px calc(24px + env(safe-area-inset-bottom))}
@@ -640,7 +654,9 @@ function telaHoje(){
   app.innerHTML = cabecalho() + bannerInstalarHTML() + `<div class="tiny" style="text-transform:capitalize;margin-top:4px">${dataHoje()}</div>` + corpo +
     `<div class="secao">Suas áreas</div>${faixasHTML()}
      <div class="card" style="padding:14px 16px"><div class="small muted">Sua semana</div>${semanaHTML()}</div>
-     <p class="tiny" style="text-align:center">Quer trabalhar outras áreas? <button class="link" id="trocarAreas">Trocar áreas</button></p>`;
+     <p class="tiny" style="text-align:center">Quer trabalhar outras áreas? <button class="link" id="trocarAreas">Trocar áreas</button></p>
+     <div id="apoiadoresBox"></div>`;
+  mostrarApoiadores();
   ligarDevocional(h);
   ligarInstalar();
   $('#trocarAreas').onclick = telaEscolha;
@@ -838,7 +854,7 @@ function telaConta(){
       <input type="password" id="novaSenha" placeholder="Nova senha (mínimo 8 caracteres)" autocomplete="new-password">
       <input type="password" id="novaSenha2" placeholder="Repita a senha" autocomplete="new-password" style="margin-top:8px">
       <button class="btn claro" id="salvarSenha" style="margin-top:10px">Salvar senha</button></div>
-    ${S.coach ? `<div class="card" style="box-shadow:inset 0 0 0 1px #4d4128"><h3>Área do Izaque</h3><p class="small muted">Só você vê esta parte.</p><button class="btn ouro" id="admDesafios">Gerenciar desafios</button> <button class="btn claro" id="admCortesias" style="margin-top:8px">Acessos de cortesia</button> <button class="btn claro" id="admVersiculos" style="margin-top:8px">Versículos (NVI)</button></div>` : ''}
+    ${S.coach ? `<div class="card" style="box-shadow:inset 0 0 0 1px #4d4128"><h3>Área do Izaque</h3><p class="small muted">Só você vê esta parte.</p><button class="btn ouro" id="admDesafios">Gerenciar desafios</button> <button class="btn claro" id="admCortesias" style="margin-top:8px">Acessos de cortesia</button> <button class="btn claro" id="admVersiculos" style="margin-top:8px">Versículos (NVI)</button> <button class="btn claro" id="admApoiadores" style="margin-top:8px">Apoiadores do projeto</button></div>` : ''}
     <div class="card"><h3>Precisa de ajuda?</h3><p class="small muted">Fale direto com o Izaque.</p><a class="btn claro" href="https://wa.me/${WHATS}" target="_blank" rel="noopener">WhatsApp</a></div>
     <div class="card"><h3>Biblioteca Terra do Propósito</h3><p class="small muted">Livros indicados para cada área da vida.</p><a class="btn claro" href="https://biblioteca.terradoproposito.com.br/" target="_blank" rel="noopener">Abrir a Biblioteca</a></div>
     <button class="btn claro largo" onclick="sair()">Sair</button>
@@ -862,6 +878,7 @@ function telaConta(){
   if ($('#admDesafios')) $('#admDesafios').onclick = adminDesafios;
   if ($('#admCortesias')) $('#admCortesias').onclick = adminCortesias;
   if ($('#admVersiculos')) $('#admVersiculos').onclick = () => adminVersiculos();
+  if ($('#admApoiadores')) $('#admApoiadores').onclick = adminApoiadores;
 }
 async function sair(){ await sb.auth.signOut(); S.estado=null; telaLogin(); }
 
@@ -1025,6 +1042,82 @@ async function adminVersiculos(area){
     if (error) { ok.style.color = 'var(--erro)'; ok.textContent = 'Não salvou, tente de novo'; return; }
     ok.style.color = 'var(--ok)'; ok.textContent = v ? '✓ salvo' : '';
   });
+}
+
+/* ================= Apoiadores do projeto (carrossel) ================= */
+function linkApoiador(a){
+  const c = String(a.contato||'').trim();
+  if (!c) return '';
+  if (a.tipo_contato === 'whatsapp') { const n = c.replace(/\D/g,''); return n.length >= 10 ? `https://wa.me/${n.length <= 11 ? '55' + n : n}` : ''; }
+  const h = c.replace(/^https?:\/\/(www\.)?instagram\.com\//i,'').replace(/^@/,'').replace(/[/?#].*$/,'');
+  return /^[\w.]{1,30}$/.test(h) ? `https://instagram.com/${h}` : '';
+}
+let timerApoio = null;
+async function mostrarApoiadores(){
+  clearInterval(timerApoio);
+  const box = $('#apoiadoresBox'); if (!box) return;
+  const { data } = await sb.from('dv_apoiadores').select('*').eq('publicado', true).order('ordem').order('created_at');
+  if (!data || !data.length || !$('#apoiadoresBox')) return;
+  box.innerHTML = `<div class="secao">Apoiadores do projeto</div>
+    <div class="carrossel"><button class="seta" data-d="-1" aria-label="Anterior">‹</button>
+    <div class="janela"><div class="trilho">${data.map(a => {
+      const url = linkApoiador(a);
+      const img = a.logo_url && urlSegura(a.logo_url) ? `<img src="${esc(a.logo_url)}" alt="">` : `<div class="ini">${esc(a.nome.trim()[0]||'★')}</div>`;
+      const acao = url ? `<span class="acao">${a.tipo_contato === 'whatsapp' ? '💬 Chamar no WhatsApp' : '📷 Ver no Instagram'}</span>` : '';
+      const corpo = `${img}<b>${esc(a.nome)}</b>${a.descricao ? `<div class="tiny">${esc(a.descricao)}</div>` : ''}${acao}`;
+      return url ? `<a class="slide" href="${url}" target="_blank" rel="noopener">${corpo}</a>` : `<div class="slide">${corpo}</div>`;
+    }).join('')}</div></div>
+    <button class="seta" data-d="1" aria-label="Próximo">›</button></div>
+    ${data.length > 1 ? `<div class="pontos-c">${data.map((_,i) => `<i data-i="${i}"></i>`).join('')}</div>` : ''}
+    <p class="tiny muted" style="text-align:center">Obrigado a quem caminha com a gente 🙏</p>`;
+  const trilho = $('.trilho', box), n = data.length; let i = 0;
+  const ir_ = k => { i = (k + n) % n; trilho.style.transform = `translateX(-${i*100}%)`; $$('.pontos-c i', box).forEach((p,j) => p.classList.toggle('on', j===i)); };
+  ir_(0);
+  if (n < 2) { $$('.seta', box).forEach(b => b.hidden = true); return; }
+  timerApoio = setInterval(() => { if (!document.body.contains(trilho)) { clearInterval(timerApoio); return; } ir_(i+1); }, 3000);
+  $$('.seta', box).forEach(b => b.onclick = () => { clearInterval(timerApoio); ir_(i + +b.dataset.d); });
+  $$('.pontos-c i', box).forEach(p => p.onclick = () => { clearInterval(timerApoio); ir_(+p.dataset.i); });
+}
+async function adminApoiadores(){
+  const { data: ds } = await sb.from('dv_apoiadores').select('*').order('ordem').order('created_at');
+  const m = modal(`<h2>Apoiadores do projeto</h2>
+    <p class="small muted">Aparecem no fim da tela Hoje, passando um a cada 3 segundos, só depois que você marcar <b>Publicado</b>. Cada card leva para o Instagram ou para o WhatsApp do apoiador.</p>
+    <div class="card" style="background:var(--p1)">${(ds||[]).length ? ds.map(a => `<div class="linha-adm"><div style="flex:1"><b>${esc(a.nome)}</b><div class="tiny">${a.tipo_contato === 'whatsapp' ? 'WhatsApp' : 'Instagram'} · ${esc(a.contato||'sem contato')}</div></div><span class="pill ${a.publicado?'on':''}">${a.publicado?'Publicado':'Rascunho'}</span><button class="btn claro" style="padding:7px 14px" data-ea="${a.id}">Editar</button></div>`).join('') : '<p class="muted" style="margin:0">Nenhum apoiador ainda.</p>'}</div>
+    <button class="btn ouro largo" id="novoAp">+ Novo apoiador</button>`);
+  $('#novoAp', m).onclick = () => { m.remove(); editarApoiador(null); };
+  $$('[data-ea]', m).forEach(b => b.onclick = () => { m.remove(); editarApoiador(ds.find(x => x.id === b.dataset.ea)); });
+}
+function editarApoiador(a){
+  a = a || { nome:'', descricao:'', logo_url:'', tipo_contato:'instagram', contato:'', ordem:0, publicado:false };
+  const m = modal(`<h2>${a.id ? 'Editar apoiador' : 'Novo apoiador'}</h2>
+    <label class="campo">Nome (pessoa, igreja ou empresa)</label><input type="text" id="aNome" value="${esc(a.nome)}">
+    <label class="campo">Frase curta (opcional)</label><input type="text" id="aDesc" value="${esc(a.descricao||'')}" placeholder="Ex.: Igreja parceira · Rio de Janeiro">
+    <label class="campo">Link da logo ou foto (opcional)</label><input type="url" id="aLogo" value="${esc(a.logo_url||'')}" placeholder="https://...">
+    <label class="campo">O card leva para</label>
+    <div class="seg"><button data-t="instagram" class="${a.tipo_contato!=='whatsapp'?'on':''}">Instagram</button><button data-t="whatsapp" class="${a.tipo_contato==='whatsapp'?'on':''}">WhatsApp</button></div>
+    <input type="text" id="aCont" value="${esc(a.contato||'')}" style="margin-top:8px">
+    <label class="campo">Ordem</label><input type="number" id="aOrdem" value="${a.ordem||0}">
+    <label class="check" style="margin-top:16px"><input type="checkbox" id="aPub" ${a.publicado?'checked':''}> Publicado (os assinantes passam a ver)</label>
+    <button class="btn ouro largo" id="aSalvar" style="margin-top:16px">Salvar</button>
+    ${a.id ? '<button class="link" id="aApagar" style="display:block;margin:12px auto;color:var(--erro)">Apagar apoiador</button>' : ''}`);
+  let tipo = a.tipo_contato === 'whatsapp' ? 'whatsapp' : 'instagram';
+  const ph = () => { $('#aCont', m).placeholder = tipo === 'whatsapp' ? 'WhatsApp com DDD, ex.: 21 99999-9999' : '@perfil do Instagram'; };
+  ph();
+  $$('.seg button', m).forEach(b => b.onclick = () => { tipo = b.dataset.t; $$('.seg button', m).forEach(x => x.classList.toggle('on', x===b)); ph(); });
+  $('#aSalvar', m).onclick = async () => {
+    const reg = { nome: $('#aNome',m).value.trim(), descricao: $('#aDesc',m).value.trim() || null, logo_url: $('#aLogo',m).value.trim() || null,
+      tipo_contato: tipo, contato: $('#aCont',m).value.trim() || null, ordem: +$('#aOrdem',m).value || 0, publicado: $('#aPub',m).checked };
+    if (!reg.nome) { toast('Coloque o nome'); return; }
+    if (reg.logo_url && !urlSegura(reg.logo_url)) { toast('O link da logo precisa começar com https://'); return; }
+    if (reg.contato && !linkApoiador(reg)) { toast(tipo === 'whatsapp' ? 'Confira o número com DDD' : 'Confira o @ do Instagram'); return; }
+    const q = a.id ? sb.from('dv_apoiadores').update(reg).eq('id', a.id) : sb.from('dv_apoiadores').insert(reg);
+    const { error } = await q; if (error) { toast('Não consegui salvar'); return; }
+    m.remove(); toast('Apoiador salvo'); adminApoiadores();
+  };
+  if ($('#aApagar', m)) $('#aApagar', m).onclick = async () => {
+    if (!confirm('Apagar este apoiador?')) return;
+    await sb.from('dv_apoiadores').delete().eq('id', a.id); m.remove(); adminApoiadores();
+  };
 }
 
 /* ================= Modal ================= */
