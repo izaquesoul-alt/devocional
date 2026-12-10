@@ -1142,6 +1142,8 @@ const FUNDOS = [
   { nome:'Grafite', g:['#3a3a3f','#1c1c1e','#0a0a0b'] },
 ];
 const FOTOS = []; // ex.: { nome:'Campo', url:'fundos/campo.jpg' } (fotos próprias ou gratuitas para uso comercial)
+// Imagem-tema de cada área: fundos/<area>.jpg (ex.: fundos/financeiro.jpg). Se existir, vira o fundo padrão do card daquela área.
+const FUNDO_AREA_VER = 1;
 
 function abrirCard(d){
   const st = { formato:'story', fundo:0, foto:null, texto: d.frase ? 'frase' : 'versiculo' };
@@ -1215,6 +1217,15 @@ function abrirCard(d){
   };
   $('#baixar', m).onclick = async () => baixar(await arquivo());
   marcar($('#gal button[data-i="0"]', m)); desenhar();
+  const tema = new Image();
+  tema.onload = () => {
+    const bt = document.createElement('button');
+    bt.title = 'Tema de ' + AREAS[d.area]; bt.style.backgroundImage = `url('${tema.src}')`;
+    bt.onclick = () => { st.foto = tema; marcar(bt); desenhar(); };
+    $('#gal label', m).after(bt);
+    if (!st.foto && st.fundo === 0) { st.foto = tema; marcar(bt); desenhar(); }
+  };
+  tema.src = `fundos/${d.area}.jpg?v=${FUNDO_AREA_VER}`;
 }
 function baixar(f){ const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = 'devocional.png'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 2000); }
 function quebra(c, texto, larg){
