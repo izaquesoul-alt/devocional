@@ -46,6 +46,12 @@ button{font:inherit;color:inherit}
 .jn-area.vazia{opacity:.55}
 .jn-anel{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:2px}
 .jn-anel span{width:40px;height:40px;border-radius:50%;background:var(--p1);display:flex;align-items:center;justify-content:center;font:700 14px Inter,sans-serif}
+.jn-medalhas{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0 18px}
+.jn-medalha{background:var(--p1);border-radius:14px;padding:12px 10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;opacity:.5;filter:grayscale(1)}
+.jn-medalha.ok{opacity:1;filter:none;box-shadow:inset 0 0 0 1.5px #e4c47f}
+.jn-medalha .ic{font-size:30px;line-height:1.2}
+.jn-medalha b{font-size:13px;line-height:1.25}
+.jn-medalha .ganhou{color:#e4c47f;font-weight:600}
 .jn-selos{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;margin:10px 0}
 .jn-selo{background:var(--p1);border-radius:14px;padding:12px 8px;text-align:center;border-top:3px solid var(--c)}
 .jn-selo div{font-size:26px}
@@ -876,17 +882,32 @@ async function telaJornada(){
       <p class="tiny muted" style="margin:10px 0 0">O cupom vale no processo de coaching com o Izaque ou em produtos novos. É pessoal, de uso único e vale por 30 dias depois de conquistado.</p>
       ${prox ? '' : ''}
     </div>
+    <div class="secao">Medalhas</div>
+    ${medalhasHTML(j)}
     <div class="secao">Mapa das 12 áreas</div>
     <div class="jn-mapa">${ORDEM.map(a => { const p = porArea[a], dia = p ? p.dia : 0, nv = p ? p.nivel : 1, pc = Math.round(dia / 30 * 100), sel = (p?.selos || []).length;
       return `<div class="jn-area ${minhas.includes(a) ? 'atual' : ''} ${p ? '' : 'vazia'}" style="--c:${corDa(a)}">
         <div class="jn-anel" style="background:conic-gradient(var(--c) ${pc}%, #ffffff14 0)"><span>${sel ? '🏅' : p ? dia : '·'}</span></div>
         <b>${AREAS[a]}</b><span class="tiny">${p ? (sel ? `${sel} ${sel === 1 ? 'nível concluído' : 'níveis concluídos'}` : `Nível ${nv} · ${dia}/30`) : 'ainda não começou'}</span></div>`; }).join('')}</div>
-    <div class="secao">Selos</div>
+    <div class="secao">Selos das áreas</div>
     ${selos.length ? `<div class="jn-selos">${selos.map(s => `<div class="jn-selo" style="--c:${corDa(s.area)}"><div>🏅</div><b>${AREAS[s.area]}</b><span class="tiny">Nível ${s.nivel} concluído</span></div>`).join('')}</div>`
       : '<div class="card small muted">Conclua os 30 dias de uma área para ganhar o primeiro selo.</div>'}
     ${(j.cupons || []).filter(c => c.usado || c.vencido).length ? `<div class="secao">Cupons anteriores</div>${j.cupons.filter(c => c.usado || c.vencido).map(c => cupomHTML(c)).join('')}` : ''}
     <div style="height:20px"></div>`;
   window.scrollTo(0, 0);
+}
+/* Medalhas de constância (aprovadas pelo Izaque em 10/12/2026) */
+const MEDALHAS = [
+  { ic: '👣', nome: 'Primeiro passo', regra: '1º devocional concluído', ok: j => j.total_feitos >= 1, prog: j => [j.total_feitos, 1] },
+  { ic: '🕊️', nome: 'Uma semana com Deus', regra: '7 dias seguidos', ok: j => j.melhor_sequencia >= 7, prog: j => [j.melhor_sequencia, 7] },
+  { ic: '🔥', nome: 'Um mês de fidelidade', regra: '30 dias seguidos', ok: j => j.melhor_sequencia >= 30, prog: j => [j.melhor_sequencia, 30] },
+  { ic: '⛰️', nome: 'Dois meses de perseverança', regra: '60 dias seguidos', ok: j => j.melhor_sequencia >= 60, prog: j => [j.melhor_sequencia, 60] },
+  { ic: '🌳', nome: 'Raiz firme', regra: '100 devocionais concluídos', ok: j => j.total_feitos >= 100, prog: j => [j.total_feitos, 100] },
+  { ic: '🎯', nome: 'Roda renovada', regra: 'refazer a Roda da Vida no mês', ok: j => (j.rodas_mensais || 0) >= 1, prog: j => [j.rodas_mensais || 0, 1] },
+];
+function medalhasHTML(j){
+  return `<div class="jn-medalhas">${MEDALHAS.map(m => { const ok = m.ok(j), [a, b] = m.prog(j);
+    return `<div class="jn-medalha ${ok ? 'ok' : ''}"><div class="ic">${m.ic}</div><b>${m.nome}</b><span class="tiny">${m.regra}</span>${ok ? '<span class="tiny ganhou">Conquistada ✓</span>' : `<span class="tiny">${Math.min(a, b)} de ${b}</span>`}</div>`; }).join('')}</div>`;
 }
 /* Na tela Hoje: aviso do prêmio quando a pessoa acaba de conquistar um cupom */
 async function avisoPremio(){
