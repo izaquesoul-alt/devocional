@@ -1142,7 +1142,7 @@ const FUNDOS = [
   { nome:'Grafite', g:['#3a3a3f','#1c1c1e','#0a0a0b'] },
 ];
 const FOTOS = []; // ex.: { nome:'Campo', url:'fundos/campo.jpg' } (fotos próprias ou gratuitas para uso comercial)
-// Imagem-tema de cada área: fundos/<area>.jpg (ex.: fundos/financeiro.jpg). Se existir, vira o fundo padrão do card daquela área.
+// Imagens-tema de cada área: fundos/<area>-1.jpg, -2.jpg, -3.jpg (ex.: fundos/financeiro-2.jpg). As que existirem entram primeiro na galeria; a do dia vira o fundo padrão.
 const FUNDO_AREA_VER = 1;
 
 function abrirCard(d){
@@ -1202,11 +1202,11 @@ function abrirCard(d){
   $$('#fmt button', m).forEach(b => b.onclick = () => { st.formato = b.dataset.f; $$('#fmt button', m).forEach(x=>x.classList.toggle('on',x===b)); desenhar(); });
   $$('#txt button', m).forEach(b => b.onclick = () => { st.texto = b.dataset.t; $$('#txt button', m).forEach(x=>x.classList.toggle('on',x===b)); desenhar(); });
   const marcar = el => $$('#gal button', m).forEach(x => x.classList.toggle('on', x===el));
-  $$('#gal button[data-i]', m).forEach(b => b.onclick = () => { st.fundo = +b.dataset.i; st.foto = null; marcar(b); desenhar(); });
-  $$('#gal button[data-p]', m).forEach(b => b.onclick = () => { const img = new Image(); img.onload = () => { st.foto = img; marcar(b); desenhar(); }; img.src = FOTOS[+b.dataset.p].url; });
+  $$('#gal button[data-i]', m).forEach(b => b.onclick = () => { st.escolheu = true; st.fundo = +b.dataset.i; st.foto = null; marcar(b); desenhar(); });
+  $$('#gal button[data-p]', m).forEach(b => b.onclick = () => { const img = new Image(); img.onload = () => { st.escolheu = true; st.foto = img; marcar(b); desenhar(); }; img.src = FOTOS[+b.dataset.p].url; });
   $('#minhaFoto', m).onchange = ev => {
     const f = ev.target.files[0]; if (!f) return;
-    const img = new Image(); img.onload = () => { st.foto = img; marcar(null); desenhar(); URL.revokeObjectURL(img.src); };
+    st.escolheu = true; const img = new Image(); img.onload = () => { st.foto = img; marcar(null); desenhar(); URL.revokeObjectURL(img.src); };
     img.src = URL.createObjectURL(f);
   };
   $('#compart', m).onclick = async () => {
@@ -1217,15 +1217,19 @@ function abrirCard(d){
   };
   $('#baixar', m).onclick = async () => baixar(await arquivo());
   marcar($('#gal button[data-i="0"]', m)); desenhar();
-  const tema = new Image();
-  tema.onload = () => {
-    const bt = document.createElement('button');
-    bt.title = 'Tema de ' + AREAS[d.area]; bt.style.backgroundImage = `url('${tema.src}')`;
-    bt.onclick = () => { st.foto = tema; marcar(bt); desenhar(); };
-    $('#gal label', m).after(bt);
-    if (!st.foto && st.fundo === 0) { st.foto = tema; marcar(bt); desenhar(); }
-  };
-  tema.src = `fundos/${d.area}.jpg?v=${FUNDO_AREA_VER}`;
+  const padrao = ((d.dia || 1) - 1) % 3 + 1;
+  let ancora = $('#gal label', m);
+  [1,2,3].forEach(n => {
+    const bt = document.createElement('button'); bt.hidden = true; bt.title = `${AREAS[d.area]} ${n}`;
+    ancora.after(bt); ancora = bt;
+    const img = new Image();
+    img.onload = () => {
+      bt.hidden = false; bt.style.backgroundImage = `url('${img.src}')`;
+      bt.onclick = () => { st.escolheu = true; st.foto = img; marcar(bt); desenhar(); };
+      if (!st.escolheu && (n === padrao || !st.foto)) { st.foto = img; marcar(bt); desenhar(); }
+    };
+    img.src = `fundos/${d.area}-${n}.jpg?v=${FUNDO_AREA_VER}`;
+  });
 }
 function baixar(f){ const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = 'devocional.png'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 2000); }
 function quebra(c, texto, larg){
