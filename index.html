@@ -674,7 +674,7 @@ async function telaLivros(){
 function heroDevocional(d, h){
   return `<div class="hero" style="background:linear-gradient(160deg,${CAPA[d.area][1]},#0b0f1a 75%)">
     <div class="rotulo">Devocional do dia · ${AREAS[d.area]} · Dia ${d.dia} de 30</div>
-    <div class="ref">${esc(d.referencia || d.titulo)}</div>
+    <div class="ref">${esc(d.referencia || d.titulo)}${d.referencia ? ' <span style="font-size:.6em;opacity:.7;letter-spacing:1px">NVI</span>' : ''}</div>
     ${d.versiculo ? `<div class="verso">${esc(d.versiculo)}</div>` : ''}
     <div class="acoes">
       <button id="acConcluir" class="${h.feito?'feito':''}"><b>${h.feito?'✓':'○'}</b>${h.feito?'Concluído':'Concluir'}</button>
@@ -827,7 +827,8 @@ function telaConta(){
     <div class="card"><h3>Precisa de ajuda?</h3><p class="small muted">Fale direto com o Izaque.</p><a class="btn claro" href="https://wa.me/${WHATS}" target="_blank" rel="noopener">WhatsApp</a></div>
     <div class="card"><h3>Biblioteca Terra do Propósito</h3><p class="small muted">Livros indicados para cada área da vida.</p><a class="btn claro" href="https://biblioteca.terradoproposito.com.br/" target="_blank" rel="noopener">Abrir a Biblioteca</a></div>
     <button class="btn claro largo" onclick="sair()">Sair</button>
-    <p class="tiny" style="text-align:center;margin-top:18px">${PRODUTO} · Terra do Propósito</p>`;
+    <p class="tiny" style="text-align:center;margin-top:18px">${PRODUTO} · Terra do Propósito</p>
+    <p class="tiny muted" style="text-align:center;margin-top:6px">Textos bíblicos: Bíblia Sagrada, Nova Versão Internacional®, NVI®. Copyright © 1993, 2000, 2011 by Biblica, Inc.® Usado com permissão. Todos os direitos reservados.</p>`;
   $$('.seg button').forEach(b => b.onclick = async () => {
     await rpc('dv_definir_aviso', { p_sim: b.dataset.v === '1' }); e.perfil.aviso_7h = b.dataset.v === '1';
     $$('.seg button').forEach(x => x.classList.toggle('on', x===b)); toast('Preferência salva');
