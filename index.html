@@ -53,6 +53,19 @@ label.campo{display:block;font-size:13px;color:var(--tx2);margin:12px 0 5px}
 .hero > *{position:relative}
 .hero .rotulo{font-size:13.5px;color:#ffffffc0}
 .hero .ref{font:700 30px/1.15 Inter,sans-serif;margin:6px 0 12px}
+.hero .ref a.abrir-bib{color:inherit;text-decoration:none;border-bottom:1px dashed #ffffff70}
+.bib-livros{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:10px 0 18px}
+.bib-livros button,.bib-caps button{background:var(--p1);color:var(--tx);border:0;border-radius:12px;padding:12px 10px;font:600 14px Inter,sans-serif;text-align:left;cursor:pointer}
+.bib-livros button:hover,.bib-caps button:hover{background:var(--p2)}
+.bib-caps{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:8px;margin:12px 0}
+.bib-caps button{text-align:center}
+.bib-texto{font:400 18px/1.75 Georgia,serif;color:var(--tx)}
+.bib-texto p{margin:0 0 10px}
+.bib-texto sup{font:700 11px Inter,sans-serif;color:var(--ouro);margin-right:4px}
+.bib-texto .marca{background:#e4c47f2e;border-radius:6px;box-shadow:0 0 0 4px #e4c47f2e}
+.bib-nav{display:flex;gap:8px;justify-content:space-between;margin:18px 0}
+.bib-topo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.bib-busca{width:100%;margin:6px 0 4px}
 .hero .verso{font:500 23px/1.45 Fraunces,Georgia,serif}
 .hero .acoes{display:flex;gap:22px;margin-top:18px;flex-wrap:wrap}
 .hero .acoes button{background:none;border:0;display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:14.5px;color:#fff;padding:4px 0}
@@ -137,6 +150,7 @@ nav.menu[hidden]{display:none}
 nav.menu .itens{display:flex;max-width:640px;width:100%;justify-content:space-around}
 nav.menu .marca-lat{display:none}
 nav.menu button{background:none;border:0;display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--tx3);padding:4px 8px;cursor:pointer;gap:1px}
+@media(max-width:420px){nav.menu button{padding:4px 2px;font-size:10px;white-space:nowrap}}
 nav.menu button span{font-size:20px;line-height:1.1}
 nav.menu button.on{color:var(--tx);font-weight:600}
 nav.menu button[hidden]{display:none}
@@ -262,6 +276,7 @@ body.couro:before{content:"";position:fixed;inset:0;background:rgba(10,5,2,.8)}
   <div class="marca-lat" id="marcaLat"></div>
   <div class="itens">
     <button data-ir="hoje" class="on"><span>☀︎</span>Hoje</button>
+    <button data-ir="biblia"><span>✝︎</span>Bíblia</button>
     <button data-ir="roda"><span>◔</span>Minha Roda</button>
     <button data-ir="desafios" hidden><span>🏆</span>Desafios</button>
     <button data-ir="livros"><span>📚</span>Livros</button>
@@ -695,11 +710,100 @@ function telaComparacao(antes, depois){
   $('#trocar').onclick = async () => { S.estado = await rpc('dv_estado'); telaEscolha(); };
 }
 
+/* ================= Bíblia (Bíblia Livre · Almeida revisada · CC BY 3.0 BR) ================= */
+const BIB = { livros: null, cache: {} };
+const semAcento = t => String(t||'').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+async function bibLivros(){
+  if (!BIB.livros) BIB.livros = await (await fetch('/biblia/livros.json')).json();
+  return BIB.livros;
+}
+async function bibLivro(id){
+  if (!BIB.cache[id]) BIB.cache[id] = await (await fetch(`/biblia/${id}.json`)).json();
+  return BIB.cache[id];
+}
+const BIB_APELIDOS = { 'salmo':'PSA', 'cantico dos canticos':'SOL', 'canticos':'SOL', 'cantares de salomao':'SOL', 'atos dos apostolos':'ACT' };
+/* "Filipenses 4:6-7" → {id:'PHI', cap:4, v1:6, v2:7} */
+async function bibReferencia(ref){
+  const m = String(ref||'').match(/^\s*((?:[123]\s*)?[^\d:]+?)\s+(\d+)(?::(\d+)(?:\s*[-–]\s*(\d+))?)?/);
+  if (!m) return null;
+  const nome = semAcento(m[1].replace(/^([123])\s*/, '$1 '));
+  const livros = await bibLivros();
+  const l = livros.find(x => semAcento(x.nome) === nome) || livros.find(x => x.id === BIB_APELIDOS[nome]);
+  if (!l) return null;
+  return { id: l.id, cap: +m[2], v1: m[3] ? +m[3] : null, v2: m[4] ? +m[4] : (m[3] ? +m[3] : null) };
+}
+function bibLembrar(id, cap){ try { localStorage.setItem('dv:biblia', JSON.stringify({ id, cap })); } catch {} }
+function bibUltimo(){ try { return JSON.parse(localStorage.getItem('dv:biblia') || 'null'); } catch { return null; } }
+
+async function telaBiblia(id, cap, v1, v2){
+  S.tela = 'biblia';
+  $$('#menu button').forEach(b => b.classList.toggle('on', b.dataset.ir === 'biblia'));
+  app.innerHTML = cabecalho() + '<p class="muted">Carregando…</p>';
+  let livros;
+  try { livros = await bibLivros(); } catch { app.innerHTML = cabecalho() + '<div class="card">Não consegui abrir a Bíblia agora. <button class="link" onclick="telaBiblia()">Tentar de novo</button></div>'; return; }
+  if (S.tela !== 'biblia') return;
+  if (!id) {
+    const ult = bibUltimo(), lu = ult && livros.find(l => l.id === ult.id);
+    const grade = nt => livros.filter(l => l.nt === nt).map(l => `<button data-l="${l.id}">${esc(l.nome)}</button>`).join('');
+    app.innerHTML = cabecalho() + `<h1>Bíblia</h1>
+      <input type="search" class="bib-busca" id="bibIr" placeholder="Ir para… (ex.: João 3:16 ou Salmos 23)" autocomplete="off" enterkeyhint="go">
+      ${lu ? `<button class="btn ouro largo" id="bibCont" style="margin:12px 0 4px">Continuar em ${esc(lu.nome)} ${ult.cap}</button>` : ''}
+      <div class="secao">Antigo Testamento</div><div class="bib-livros">${grade(false)}</div>
+      <div class="secao">Novo Testamento</div><div class="bib-livros">${grade(true)}</div>
+      <p class="tiny muted">Bíblia Livre, revisão da tradução de João Ferreira de Almeida (1819), por Diego Santos, Mario Sérgio e Marco Teles. Licença Creative Commons Atribuição 3.0 Brasil.</p>`;
+    $$('.bib-livros button').forEach(b => b.onclick = () => telaBiblia(b.dataset.l));
+    if ($('#bibCont')) $('#bibCont').onclick = () => telaBiblia(ult.id, ult.cap);
+    $('#bibIr').onkeydown = async ev => {
+      if (ev.key !== 'Enter') return;
+      const txt = $('#bibIr').value, r = await bibReferencia(txt);
+      if (r) return telaBiblia(r.id, r.cap, r.v1, r.v2);
+      const q = semAcento(txt), l = q && livros.find(x => semAcento(x.nome).startsWith(q));
+      if (l) telaBiblia(l.id); else toast('Não encontrei. Tente assim: João 3:16');
+    };
+    window.scrollTo(0,0);
+    return;
+  }
+  const l = livros.find(x => x.id === id);
+  if (!l) return telaBiblia();
+  if (!cap) {
+    app.innerHTML = cabecalho() + `<div class="bib-topo"><button class="link" id="bibVoltar">← Livros</button></div><h1>${esc(l.nome)}</h1><p class="muted">Escolha o capítulo</p>
+      <div class="bib-caps">${Array.from({ length: l.caps }, (_, i) => `<button data-c="${i+1}">${i+1}</button>`).join('')}</div>`;
+    $('#bibVoltar').onclick = () => telaBiblia();
+    $$('.bib-caps button').forEach(b => b.onclick = () => telaBiblia(id, +b.dataset.c));
+    window.scrollTo(0,0);
+    return;
+  }
+  cap = Math.max(1, Math.min(cap, l.caps));
+  let caps;
+  try { caps = await bibLivro(id); } catch { app.innerHTML = cabecalho() + '<div class="card">Não consegui abrir este livro. Confira a internet e tente de novo.</div>'; return; }
+  if (S.tela !== 'biblia') return;
+  const vs = caps[cap-1] || [];
+  const i = livros.indexOf(l);
+  const ant = cap > 1 ? [id, cap-1] : i > 0 ? [livros[i-1].id, livros[i-1].caps] : null;
+  const prox = cap < l.caps ? [id, cap+1] : i < livros.length-1 ? [livros[i+1].id, 1] : null;
+  const nomeDe = x => `${esc(livros.find(y => y.id === x[0]).nome)} ${x[1]}`;
+  app.innerHTML = cabecalho() + `<div class="bib-topo"><button class="link" id="bibVoltar">← ${esc(l.nome)}</button><button class="link" id="bibLivros">Todos os livros</button></div>
+    <h1>${esc(l.nome)} ${cap}</h1>
+    <div class="card bib-texto">${vs.map((t, k) => t ? `<p id="v${k+1}" class="${v1 && k+1 >= v1 && k+1 <= (v2||v1) ? 'marca' : ''}"><sup>${k+1}</sup>${esc(t)}</p>` : '').join('')}</div>
+    <div class="bib-nav">${ant ? `<button class="btn claro" id="bibAnt">← ${nomeDe(ant)}</button>` : '<span></span>'}${prox ? `<button class="btn claro" id="bibProx">${nomeDe(prox)} →</button>` : ''}</div>
+    <p class="tiny muted">Bíblia Livre (Almeida revisada) · CC BY 3.0 BR</p>`;
+  bibLembrar(id, cap);
+  $('#bibVoltar').onclick = () => telaBiblia(id);
+  $('#bibLivros').onclick = () => telaBiblia();
+  if (ant) $('#bibAnt').onclick = () => telaBiblia(...ant);
+  if (prox) $('#bibProx').onclick = () => telaBiblia(...prox);
+  if (v1 && $('#v' + v1)) setTimeout(() => $('#v' + v1).scrollIntoView({ block: 'center' }), 50); else window.scrollTo(0,0);
+}
+async function abrirReferencia(ref){
+  const r = await bibReferencia(ref);
+  if (r) telaBiblia(r.id, r.cap, r.v1, r.v2); else telaBiblia();
+}
+
 /* ================= Navegação ================= */
 function ir(t){
   S.tela = t;
   $$('#menu button').forEach(b => b.classList.toggle('on', b.dataset.ir === t));
-  ({ hoje: telaHoje, roda: telaMinhaRoda, desafios: telaDesafios, livros: telaLivros, historico: telaHistorico, conta: telaConta })[t]();
+  ({ hoje: telaHoje, biblia: () => telaBiblia(), roda: telaMinhaRoda, desafios: telaDesafios, livros: telaLivros, historico: telaHistorico, conta: telaConta })[t]();
   window.scrollTo(0,0);
 }
 $$('#menu button').forEach(b => b.onclick = () => ir(b.dataset.ir));
@@ -780,7 +884,7 @@ async function telaLivros(){
 function heroDevocional(d, h){
   return `<div class="hero" style="background:linear-gradient(160deg,${CAPA[d.area][1]},#0b0f1a 75%)">
     <div class="rotulo">Devocional do dia · ${AREAS[d.area]} · Dia ${d.dia} de 30</div>
-    <div class="ref">${esc(d.referencia || d.titulo)}${d.referencia ? ' <span style="font-size:.6em;opacity:.7;letter-spacing:1px">ALMEIDA</span>' : ''}</div>
+    <div class="ref">${d.referencia ? `<a href="#" class="abrir-bib" data-ref="${esc(d.referencia)}" title="Ler o capítulo na Bíblia">${esc(d.referencia)}</a>` : esc(d.titulo)}${d.referencia ? ' <span style="font-size:.6em;opacity:.7;letter-spacing:1px">ALMEIDA</span>' : ''}</div>
     ${d.versiculo ? `<div class="verso">${esc(d.versiculo)}</div>` : ''}
     <div class="acoes">
       <button id="acConcluir" class="${h.feito?'feito':''}"><b>${h.feito?'✓':'○'}</b>${h.feito?'Concluído':'Concluir'}</button>
@@ -823,6 +927,7 @@ function ligarDevocional(h, raiz=document){
   if ($('#salvarAnot', raiz)) $('#salvarAnot', raiz).onclick = async () => { await salvar(); toast('Anotações salvas'); };
   if ($('#tarefa', raiz) && h.feito) $('#tarefa', raiz).onchange = async () => { await salvar(); toast('Tarefa atualizada'); };
   $('#postar', raiz).onclick = () => abrirCard(d);
+  $$('.abrir-bib', raiz).forEach(a => a.onclick = ev => { ev.preventDefault(); abrirReferencia(a.dataset.ref); });
   livroDoDia(d, raiz);
   carregarPerfil(d, raiz);
 }
