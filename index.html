@@ -259,6 +259,8 @@ body.couro:before{content:"";position:fixed;inset:0;background:rgba(10,5,2,.8)}
 </nav>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<!-- Métricas no admin do Mapa VP (visitas, cliques em assinar). Sem cookies de terceiros; não envia dados pessoais. -->
+<script src="https://terradoproposito.com.br/js/funil.js" data-pagina="devocional" data-sem-pageview defer></script>
 <script>
 /* ================= Configuração ================= */
 const SUPABASE_URL = 'https://lrmagkeylspfjkbqdjcb.supabase.co';
@@ -266,7 +268,9 @@ const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZ
 const PRODUTO = 'Devocional Vida para o Propósito';   // nome do produto: trocar aqui se mudar
 const PRODUTO_CURTO = 'Devocional VP';
 const SITE = 'devocional.terradoproposito.com.br';
-const CHECKOUT = '';            // link do checkout da Cakto (preencher quando o produto for criado)
+const CHECKOUT = '';
+const rastrear = (ev, dados) => { try { window.Funil && window.Funil.track(ev, dados || null); } catch {} };
+const linkCheckout = () => { try { return window.Funil ? window.Funil.checkoutUrl(CHECKOUT) : CHECKOUT; } catch { return CHECKOUT; } };            // link do checkout da Cakto (preencher quando o produto for criado)
 const TAG = 'terradopropos-20'; // afiliado Amazon
 const WHATS = '5521969013920';
 const sb = supabase.createClient(SUPABASE_URL, ANON, { auth: { persistSession: true, detectSessionInUrl: false } });
@@ -380,7 +384,8 @@ async function carregar(){
 function telaLogin(msg){
   mostrarMenu(false);
   document.body.classList.add('couro');
-  const assinar = CHECKOUT || `https://wa.me/${WHATS}?text=${encodeURIComponent('Olá, Izaque! Quero assinar o Devocional Vida para o Propósito.')}`;
+  if (!telaLogin.vista) { telaLogin.vista = 1; const v = () => rastrear('page_view', { tela: 'capa', titulo: document.title.slice(0,80), path: location.pathname }); window.Funil ? v() : addEventListener('load', v); }
+  const assinar = CHECKOUT ? linkCheckout() : `https://wa.me/${WHATS}?text=${encodeURIComponent('Olá, Izaque! Quero assinar o Devocional Vida para o Propósito.')}`;
   app.innerHTML = `<button class="entrar-topo" id="abrirEntrar">Já sou assinante · <b>Entrar</b></button>
   <div class="capa-couro">
   <h1 class="sr">Devocional Vida para o Propósito</h1>
@@ -392,8 +397,8 @@ function telaLogin(msg){
     <li>Exercícios e tarefas práticas, com indicações de leitura</li>
     <li>A cada mês você refaz a sua Roda e vê o quanto avançou</li>
   </ul>
-  <a class="btn ouro largo" href="${assinar}" ${CHECKOUT ? '' : 'target="_blank" rel="noopener"'}>Quero assinar</a>
-  <p class="tiny" style="text-align:center;margin-top:14px;color:#c9b493">Dúvidas? <a href="https://wa.me/${WHATS}" target="_blank" rel="noopener">Fale com o Izaque no WhatsApp</a></p>
+  <a class="btn ouro largo" href="${assinar}" data-funil="${CHECKOUT ? 'offer_click' : 'whatsapp_click'}" ${CHECKOUT ? '' : 'target="_blank" rel="noopener"'}>Quero assinar</a>
+  <p class="tiny" style="text-align:center;margin-top:14px;color:#c9b493">Dúvidas? <a href="https://wa.me/${WHATS}" data-funil="whatsapp_click" target="_blank" rel="noopener">Fale com o Izaque no WhatsApp</a></p>
   </div>
   <div class="entrar-modal" id="entrarModal" ${msg || instalado() ? '' : 'hidden'}>
     <div class="card">
@@ -448,6 +453,7 @@ function telaLogin(msg){
       await carregar(); return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { toast('Confira o e-mail'); return; }
+    rastrear('cta_click', { acao: 'entrar' });
     $('#enviar').disabled = true;
     try {
       const r = await fetch(`${SUPABASE_URL}/functions/v1/dv-entrar`, { method:'POST', headers:{ 'Content-Type':'application/json', apikey: ANON }, body: JSON.stringify({ email }) });
@@ -464,7 +470,7 @@ function telaSemAssinatura(){
   app.innerHTML = `<div class="topo"><div class="marca">${PRODUTO}</div></div>
   <div class="card"><h2>Sua assinatura não está ativa</h2>
   <p class="muted">O e-mail <b>${esc(S.estado.email)}</b> não tem uma assinatura ativa agora. Se você assinou com outro e-mail, saia e entre com ele.</p>
-  ${CHECKOUT ? `<a class="btn ouro largo" href="${CHECKOUT}">Assinar agora</a>` : ''}
+  ${CHECKOUT ? `<a class="btn ouro largo" href="${linkCheckout()}" data-funil="offer_click">Assinar agora</a>` : ''}
   <button class="btn claro largo" style="margin-top:10px" onclick="sair()">Sair</button></div>`;
 }
 
