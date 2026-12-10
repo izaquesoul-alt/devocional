@@ -375,7 +375,7 @@ function telaLogin(msg){
   <a class="btn ouro largo" href="${assinar}" ${CHECKOUT ? '' : 'target="_blank" rel="noopener"'}>Quero assinar</a>
   <p class="tiny" style="text-align:center;margin-top:14px;color:#c9b493">Dúvidas? <a href="https://wa.me/${WHATS}" target="_blank" rel="noopener">Fale com o Izaque no WhatsApp</a></p>
   </div>
-  <div class="entrar-modal" id="entrarModal" ${msg ? '' : 'hidden'}>
+  <div class="entrar-modal" id="entrarModal" ${msg || instalado() ? '' : 'hidden'}>
     <div class="card">
       <button class="fechar" id="fecharEntrar" aria-label="Fechar">×</button>
       <h3>Entrar no Devocional</h3>
@@ -385,6 +385,11 @@ function telaLogin(msg){
       <div id="boxSenha" hidden><input type="password" id="senha" placeholder="Sua senha" autocomplete="current-password" style="margin-top:10px"></div>
       <button class="btn ouro largo" id="enviar" style="margin-top:10px">Receber link de acesso</button>
       <p class="small muted" id="okmsg" style="margin:10px 0 0"></p>
+      <div id="boxCodigo" hidden>
+        <label class="campo" for="codigo">Código de 6 números que chegou no e-mail</label>
+        <input type="text" id="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="000000" style="letter-spacing:6px;text-align:center;font-size:22px">
+        <button class="btn ouro largo" id="entrarCodigo" style="margin-top:10px">Entrar com o código</button>
+      </div>
       <button class="link" id="modoSenha" style="display:block;margin:10px auto 0">Já criei uma senha · entrar com senha</button>
     </div>
   </div>`;
@@ -400,6 +405,17 @@ function telaLogin(msg){
     $('#okmsg').textContent = '';
   };
   $('#senha').onkeydown = ev => { if (ev.key === 'Enter') $('#enviar').click(); };
+  $('#codigo').onkeydown = ev => { if (ev.key === 'Enter') $('#entrarCodigo').click(); };
+  $('#entrarCodigo').onclick = async () => {
+    const email = $('#email').value.trim().toLowerCase(), token = $('#codigo').value.replace(/\D/g, '');
+    if (token.length < 6) { toast('Digite o código completo'); return; }
+    $('#entrarCodigo').disabled = true;
+    let r = await sb.auth.verifyOtp({ email, token, type: 'email' });
+    if (r.error) r = await sb.auth.verifyOtp({ email, token, type: 'magiclink' });
+    $('#entrarCodigo').disabled = false;
+    if (r.error) { toast('Código errado ou vencido. Peça um novo e-mail.'); return; }
+    await carregar();
+  };
   $('#enviar').onclick = async () => {
     const email = $('#email').value.trim().toLowerCase();
     if (comSenha) {
@@ -416,7 +432,8 @@ function telaLogin(msg){
     try {
       const r = await fetch(`${SUPABASE_URL}/functions/v1/dv-entrar`, { method:'POST', headers:{ 'Content-Type':'application/json', apikey: ANON }, body: JSON.stringify({ email }) });
       if (!r.ok) throw new Error();
-      $('#okmsg').innerHTML = `Pronto! Se <b>${esc(email)}</b> tiver uma assinatura, o link chega em instantes. Confira também a caixa de spam.`;
+      $('#okmsg').innerHTML = `Pronto! Se <b>${esc(email)}</b> tiver uma assinatura, o e-mail chega em instantes (confira também o spam). Toque no botão do e-mail ou digite aqui o código que vem nele.`;
+      $('#boxCodigo').hidden = false; $('#enviar').textContent = 'Reenviar e-mail';
     } catch { toast('Não consegui enviar. Tente de novo.'); }
     $('#enviar').disabled = false;
   };
