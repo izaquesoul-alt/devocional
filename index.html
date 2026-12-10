@@ -767,7 +767,7 @@ function telaConta(){
     <div class="card"><h3>Lembrete diário às 7h</h3><p class="small muted">Quer receber um lembrete todo dia às 7h para fazer o seu devocional?</p>
       <div class="seg"><button data-v="1" class="${e.perfil.aviso_7h===true?'on':''}">Quero receber</button><button data-v="0" class="${e.perfil.aviso_7h===false?'on':''}">Agora não</button></div>
       <p class="tiny" style="margin:8px 0 0">Em breve o lembrete chega por notificação no celular.</p></div>
-    ${S.coach ? `<div class="card" style="box-shadow:inset 0 0 0 1px #4d4128"><h3>Área do Izaque</h3><p class="small muted">Só você vê esta parte.</p><button class="btn ouro" id="admDesafios">Gerenciar desafios</button></div>` : ''}
+    ${S.coach ? `<div class="card" style="box-shadow:inset 0 0 0 1px #4d4128"><h3>Área do Izaque</h3><p class="small muted">Só você vê esta parte.</p><button class="btn ouro" id="admDesafios">Gerenciar desafios</button> <button class="btn claro" id="admCortesias" style="margin-top:8px">Acessos de cortesia</button></div>` : ''}
     <div class="card"><h3>Precisa de ajuda?</h3><p class="small muted">Fale direto com o Izaque.</p><a class="btn claro" href="https://wa.me/${WHATS}" target="_blank" rel="noopener">WhatsApp</a></div>
     <div class="card"><h3>Biblioteca Terra do Propósito</h3><p class="small muted">Livros indicados para cada área da vida.</p><a class="btn claro" href="https://biblioteca.terradoproposito.com.br/" target="_blank" rel="noopener">Abrir a Biblioteca</a></div>
     <button class="btn claro largo" onclick="sair()">Sair</button>
@@ -777,6 +777,7 @@ function telaConta(){
     $$('.seg button').forEach(x => x.classList.toggle('on', x===b)); toast('Preferência salva');
   });
   if ($('#admDesafios')) $('#admDesafios').onclick = adminDesafios;
+  if ($('#admCortesias')) $('#admCortesias').onclick = adminCortesias;
 }
 async function sair(){ await sb.auth.signOut(); S.estado=null; telaLogin(); }
 
@@ -823,6 +824,47 @@ function editarDesafio(d){
     if (!confirm('Apagar este desafio?')) return;
     await sb.from('dv_desafios').delete().eq('id', d.id); m.remove(); await carregar(); adminDesafios();
   };
+}
+
+/* ================= Acessos de cortesia (só o Izaque) ================= */
+async function adminCortesias(){
+  let lista = [];
+  try { lista = await rpc('dv_cortesias'); } catch { toast('Não consegui carregar'); return; }
+  const fmt = d => new Date(d).toLocaleDateString('pt-BR');
+  const m = modal(`<h2>Acessos de cortesia</h2>
+    <p class="small muted">Libere o Devocional sem pagamento para quem vai divulgar. A pessoa entra pela tela inicial em "Já sou assinante · Entrar", com o e-mail que você cadastrar aqui.</p>
+    <div class="card" style="background:var(--p1)">
+      <label class="campo">E-mail da pessoa</label><input type="email" id="cEmail" placeholder="pessoa@email.com">
+      <label class="campo">Nome (opcional)</label><input type="text" id="cNome" placeholder="Nome">
+      <label class="campo">Por quanto tempo</label>
+      <select id="cDias"><option value="30">30 dias</option><option value="90">90 dias</option><option value="180">6 meses</option><option value="365">1 ano</option><option value="">Sem prazo</option></select>
+      <label class="check" style="margin-top:12px"><input type="checkbox" id="cEnviar" checked> Enviar o link de acesso para a pessoa agora</label>
+      <button class="btn ouro largo" id="cDar" style="margin-top:12px">Liberar acesso</button>
+    </div>
+    <div class="secao">Com cortesia (${lista.length})</div>
+    <div class="card" style="background:var(--p1)">${lista.length ? lista.map(c => `<div class="linha-adm"><div style="flex:1;min-width:0"><b style="word-break:break-all">${esc(c.nome || c.email)}</b>
+        <div class="tiny">${c.nome ? esc(c.email) + ' · ' : ''}${c.ate ? (new Date(c.ate) < new Date() ? 'venceu em ' : 'até ') + fmt(c.ate) : 'sem prazo'} · ${c.entrou ? 'já entrou' : 'ainda não entrou'}</div></div>
+        ${c.email === (S.estado && S.estado.email) ? '<span class="pill on">Você</span>' : `<button class="btn claro" style="padding:7px 14px" data-tirar="${esc(c.email)}">Tirar</button>`}</div>`).join('') : '<p class="muted" style="margin:0">Ninguém ainda.</p>'}</div>`);
+  $('#cDar', m).onclick = async () => {
+    const email = $('#cEmail', m).value.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { toast('Confira o e-mail'); return; }
+    const dias = $('#cDias', m).value;
+    $('#cDar', m).disabled = true;
+    try {
+      const r = await rpc('dv_dar_cortesia', { p_email: email, p_nome: $('#cNome', m).value.trim() || null, p_dias: dias ? +dias : null });
+      if (r === 'ja_assinante') { toast('Esse e-mail já é assinante pagante'); $('#cDar', m).disabled = false; return; }
+      if ($('#cEnviar', m).checked) {
+        await fetch(`${SUPABASE_URL}/functions/v1/dv-entrar`, { method:'POST', headers:{ 'Content-Type':'application/json', apikey: ANON }, body: JSON.stringify({ email }) });
+        toast('Acesso liberado e link enviado');
+      } else toast('Acesso liberado');
+      m.remove(); adminCortesias();
+    } catch { toast('Não consegui liberar'); $('#cDar', m).disabled = false; }
+  };
+  $$('[data-tirar]', m).forEach(b => b.onclick = async () => {
+    if (!confirm('Tirar o acesso de ' + b.dataset.tirar + '?')) return;
+    try { await rpc('dv_tirar_cortesia', { p_email: b.dataset.tirar }); m.remove(); toast('Acesso retirado'); adminCortesias(); }
+    catch { toast('Não consegui tirar'); }
+  });
 }
 
 /* ================= Modal ================= */
