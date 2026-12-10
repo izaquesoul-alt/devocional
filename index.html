@@ -691,7 +691,7 @@ async function telaLivros(){
 function heroDevocional(d, h){
   return `<div class="hero" style="background:linear-gradient(160deg,${CAPA[d.area][1]},#0b0f1a 75%)">
     <div class="rotulo">Devocional do dia · ${AREAS[d.area]} · Dia ${d.dia} de 30</div>
-    <div class="ref">${esc(d.referencia || d.titulo)}${d.referencia ? ' <span style="font-size:.6em;opacity:.7;letter-spacing:1px">NVI</span>' : ''}</div>
+    <div class="ref">${esc(d.referencia || d.titulo)}${d.referencia ? ' <span style="font-size:.6em;opacity:.7;letter-spacing:1px">ALMEIDA</span>' : ''}</div>
     ${d.versiculo ? `<div class="verso">${esc(d.versiculo)}</div>` : ''}
     <div class="acoes">
       <button id="acConcluir" class="${h.feito?'feito':''}"><b>${h.feito?'✓':'○'}</b>${h.feito?'Concluído':'Concluir'}</button>
@@ -854,12 +854,12 @@ function telaConta(){
       <input type="password" id="novaSenha" placeholder="Nova senha (mínimo 8 caracteres)" autocomplete="new-password">
       <input type="password" id="novaSenha2" placeholder="Repita a senha" autocomplete="new-password" style="margin-top:8px">
       <button class="btn claro" id="salvarSenha" style="margin-top:10px">Salvar senha</button></div>
-    ${S.coach ? `<div class="card" style="box-shadow:inset 0 0 0 1px #4d4128"><h3>Área do Izaque</h3><p class="small muted">Só você vê esta parte.</p><button class="btn ouro" id="admDesafios">Gerenciar desafios</button> <button class="btn claro" id="admCortesias" style="margin-top:8px">Acessos de cortesia</button> <button class="btn claro" id="admVersiculos" style="margin-top:8px">Versículos (NVI)</button> <button class="btn claro" id="admApoiadores" style="margin-top:8px">Apoiadores do projeto</button></div>` : ''}
+    ${S.coach ? `<div class="card" style="box-shadow:inset 0 0 0 1px #4d4128"><h3>Área do Izaque</h3><p class="small muted">Só você vê esta parte.</p><button class="btn ouro" id="admDesafios">Gerenciar desafios</button> <button class="btn claro" id="admCortesias" style="margin-top:8px">Acessos de cortesia</button> <button class="btn claro" id="admVersiculos" style="margin-top:8px">Versículos</button> <button class="btn claro" id="admApoiadores" style="margin-top:8px">Apoiadores do projeto</button></div>` : ''}
     <div class="card"><h3>Precisa de ajuda?</h3><p class="small muted">Fale direto com o Izaque.</p><a class="btn claro" href="https://wa.me/${WHATS}" target="_blank" rel="noopener">WhatsApp</a></div>
     <div class="card"><h3>Biblioteca Terra do Propósito</h3><p class="small muted">Livros indicados para cada área da vida.</p><a class="btn claro" href="https://biblioteca.terradoproposito.com.br/" target="_blank" rel="noopener">Abrir a Biblioteca</a></div>
     <button class="btn claro largo" onclick="sair()">Sair</button>
     <p class="tiny" style="text-align:center;margin-top:18px">${PRODUTO} · Terra do Propósito</p>
-    <p class="tiny muted" style="text-align:center;margin-top:6px">Textos bíblicos: Bíblia Sagrada, Nova Versão Internacional®, NVI®. Copyright © 1993, 2000, 2011 by Biblica, Inc.® Usado com permissão. Todos os direitos reservados.</p>`;
+    <p class="tiny muted" style="text-align:center;margin-top:6px">Textos bíblicos: Bíblia Livre, revisão da tradução de João Ferreira de Almeida (1819), por Diego Santos, Mario Sérgio e Marco Teles. Licença Creative Commons Atribuição 3.0 Brasil.</p>`;
   $$('.seg button').forEach(b => b.onclick = async () => {
     await rpc('dv_definir_aviso', { p_sim: b.dataset.v === '1' }); e.perfil.aviso_7h = b.dataset.v === '1';
     $$('.seg button').forEach(x => x.classList.toggle('on', x===b)); toast('Preferência salva');
@@ -1018,7 +1018,7 @@ async function fazerInstalar(){
   modal(`<h2>Instalar na tela inicial</h2><p>${instrucoesInstalar()}</p><p class="small muted">Depois é só abrir pelo ícone com o leão.</p>`);
 }
 
-/* ================= Versículos NVI (só o Izaque cola o texto) ================= */
+/* ================= Versículos (Almeida / Bíblia Livre), edição pelo Izaque ================= */
 async function adminVersiculos(area){
   const { data: todos, error } = await sb.from('dv_devocionais').select('id,area,nivel,dia,titulo,referencia,versiculo').order('area').order('nivel').order('dia');
   if (error) { toast('Não consegui carregar'); return; }
@@ -1027,12 +1027,12 @@ async function adminVersiculos(area){
   area = area || areas.find(a => porArea[a].some(d => !d.versiculo)) || areas[0];
   const lista = porArea[area] || [];
   const faltam = (todos||[]).filter(d => !d.versiculo).length;
-  const m = modal(`<h2>Versículos (NVI)</h2>
-    <p class="small muted">Copie o versículo do seu app da Bíblia (versão NVI) e cole na caixa do dia. Salva sozinho quando você sai da caixa. Faltam <b id="faltamV">${faltam}</b>.</p>
+  const m = modal(`<h2>Versículos</h2>
+    <p class="small muted">Os versículos vêm da Almeida (Bíblia Livre). Se quiser ajustar algum, edite na caixa do dia. Salva sozinho quando você sai da caixa. Faltam <b id="faltamV">${faltam}</b>.</p>
     <div class="chips-l">${areas.map(a => `<button data-av="${a}" class="${a===area?'on':''}">${AREAS[a]} (${porArea[a].filter(d=>!d.versiculo).length})</button>`).join('')}</div>
     ${lista.map(d => `<div class="card" style="background:var(--p1);padding:12px 14px">
       <div class="tiny">Dia ${d.dia} · ${esc(d.titulo)}</div><b>${esc(d.referencia||'(sem referência)')}</b>
-      <textarea data-vid="${d.id}" placeholder="Cole aqui o texto da NVI" style="margin-top:8px;min-height:70px">${esc(d.versiculo||'')}</textarea>
+      <textarea data-vid="${d.id}" placeholder="Texto do versículo" style="margin-top:8px;min-height:70px">${esc(d.versiculo||'')}</textarea>
       <div class="tiny" data-ok="${d.id}" style="color:var(--ok);min-height:14px">${d.versiculo ? '✓ salvo' : ''}</div></div>`).join('')}`);
   $$('[data-av]', m).forEach(b => b.onclick = () => { m.remove(); adminVersiculos(b.dataset.av); });
   $$('[data-vid]', m).forEach(t => t.onchange = async () => {
