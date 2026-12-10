@@ -106,7 +106,9 @@ label.campo{display:block;font-size:13px;color:var(--tx2);margin:12px 0 5px}
 .perfil-box p{margin:6px 0}
 .perfil-box .fiz{margin-top:10px}
 .perfil-box .fiz.on{background:var(--ok);color:#0b1a10;box-shadow:none}
-.perfil-box .borrado{filter:blur(6px);user-select:none;pointer-events:none;opacity:.8}
+.perfil-box.bloq{min-height:250px}
+.perfil-box .borrado{filter:blur(6px);user-select:none;pointer-events:none;opacity:.6;padding-top:10px}
+.perfil-box .borrado p{margin:14px 0}
 .perfil-box .sobre{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:18px;background:rgba(18,18,18,.55)}
 .perfil-box .sobre p{max-width:420px;color:var(--tx)}
 .convite{border-radius:20px;padding:18px 20px;margin:14px 0;background:linear-gradient(160deg,#2b2414,#1c1c1e 75%);box-shadow:inset 0 0 0 1px #4d4128;position:relative}
@@ -333,9 +335,9 @@ async function carregarPerfil(d, raiz=document){
       b.disabled = false;
     };
   } else if (!r.liberado) {
-    box.innerHTML = `<div class="perfil-box"><div class="tit">Para o seu perfil</div>
+    box.innerHTML = `<div class="perfil-box bloq"><div class="tit">Para o seu perfil</div>
       <div class="borrado" aria-hidden="true"><p><b>Dica:</b> Uma orientação sobre como o seu jeito de ser reage a este tema e onde ele costuma tropeçar.</p><p><b>Exercício:</b> Uma ação simples para hoje, pensada para o seu perfil.</p></div>
-      <div class="sobre"><p class="small"><b>Todo dia, uma dica e um exercício feitos para o seu perfil.</b> Descubra o seu no Mapa VP e libere este quadro em todos os devocionais.</p>
+      <div class="sobre"><div class="tit">Para o seu perfil</div><p class="small"><b>Todo dia, uma dica e um exercício feitos para o seu perfil.</b> Descubra o seu no Mapa VP e libere este quadro em todos os devocionais.</p>
       <a class="btn ouro" href="${linkMapa()}" target="_blank" rel="noopener">Conhecer o Mapa VP</a>
       <button class="link" style="margin-top:8px" data-liberar-mapa>Já fiz o Mapa, liberar</button></div></div>`;
     ligarConvites(box);
