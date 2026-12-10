@@ -6,6 +6,12 @@
 <title>Devocional Vida para o Propósito</title>
 <meta name="description" content="Um devocional por dia para transformar as áreas da sua vida que mais precisam de atenção. Avalie a sua Roda da Vida, escolha 3 áreas e receba versículo, reflexão, exercício e tarefa.">
 <meta name="theme-color" content="#121212">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Devocional VP">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta property="og:title" content="Devocional Vida para o Propósito">
 <meta property="og:description" content="Um devocional por dia para as áreas da sua vida que mais precisam de atenção.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='31' fill='%23121212'/%3E%3Cpath d='M32 6a26 26 0 0 1 26 26H32z' fill='%232EA3DD'/%3E%3Cpath d='M58 32a26 26 0 0 1-26 26V32z' fill='%23F39200'/%3E%3Cpath d='M32 58A26 26 0 0 1 6 32h26z' fill='%23E2231A'/%3E%3Cpath d='M6 32A26 26 0 0 1 32 6v26z' fill='%238BBF2A'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%23e4c47f'/%3E%3C/svg%3E">
@@ -376,16 +382,35 @@ function telaLogin(msg){
       <p class="small muted">Digite o e-mail usado na compra. Enviamos um link de acesso, sem senha.</p>
       ${msg ? `<div class="aviso">${esc(msg)}</div>` : ''}
       <input type="email" id="email" placeholder="seu@email.com" autocomplete="email">
+      <div id="boxSenha" hidden><input type="password" id="senha" placeholder="Sua senha" autocomplete="current-password" style="margin-top:10px"></div>
       <button class="btn ouro largo" id="enviar" style="margin-top:10px">Receber link de acesso</button>
       <p class="small muted" id="okmsg" style="margin:10px 0 0"></p>
+      <button class="link" id="modoSenha" style="display:block;margin:10px auto 0">Já criei uma senha · entrar com senha</button>
     </div>
   </div>`;
   const modal = $('#entrarModal');
   $('#abrirEntrar').onclick = () => { modal.hidden = false; setTimeout(()=>$('#email').focus(), 50); };
   $('#fecharEntrar').onclick = () => { modal.hidden = true; };
   modal.onclick = e => { if (e.target === modal) modal.hidden = true; };
+  let comSenha = false;
+  $('#modoSenha').onclick = () => {
+    comSenha = !comSenha; $('#boxSenha').hidden = !comSenha;
+    $('#enviar').textContent = comSenha ? 'Entrar' : 'Receber link de acesso';
+    $('#modoSenha').textContent = comSenha ? 'Prefiro receber o link por e-mail' : 'Já criei uma senha · entrar com senha';
+    $('#okmsg').textContent = '';
+  };
+  $('#senha').onkeydown = ev => { if (ev.key === 'Enter') $('#enviar').click(); };
   $('#enviar').onclick = async () => {
     const email = $('#email').value.trim().toLowerCase();
+    if (comSenha) {
+      const senha = $('#senha').value;
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || !senha) { toast('Preencha e-mail e senha'); return; }
+      $('#enviar').disabled = true;
+      const { error } = await sb.auth.signInWithPassword({ email, password: senha });
+      $('#enviar').disabled = false;
+      if (error) { $('#okmsg').textContent = 'E-mail ou senha não conferem. Se esqueceu a senha, peça o link por e-mail.'; return; }
+      await carregar(); return;
+    }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { toast('Confira o e-mail'); return; }
     $('#enviar').disabled = true;
     try {
@@ -589,11 +614,12 @@ function telaHoje(){
     <button class="btn claro" style="margin-left:6px" id="trocar">Trocar de área</button>
     ${h.proximo_existe?'':'<p class="tiny" style="margin-top:12px;color:#ffffffb0">O Nível '+(h.nivel+1)+' desta área está sendo preparado. Enquanto isso, você refaz o nível com um novo olhar.</p>'}</div>${ofertaHTML()}`;
   else if (h.tipo === 'sem_conteudo') corpo = `<div class="hero" style="background:${grad(h.area)}"><div class="rotulo">${AREAS[h.area]}</div><h2 style="margin:8px 0">O devocional de hoje está sendo preparado</h2><p style="color:#ffffffd8">Ele chega em breve. Enquanto isso, que tal reler um devocional que você já fez?</p><button class="btn" onclick="ir('historico')">Ver os já feitos</button></div>`;
-  app.innerHTML = cabecalho() + `<div class="tiny" style="text-transform:capitalize;margin-top:4px">${dataHoje()}</div>` + corpo +
+  app.innerHTML = cabecalho() + bannerInstalarHTML() + `<div class="tiny" style="text-transform:capitalize;margin-top:4px">${dataHoje()}</div>` + corpo +
     `<div class="secao">Suas áreas</div>${faixasHTML()}
      <div class="card" style="padding:14px 16px"><div class="small muted">Sua semana</div>${semanaHTML()}</div>
      <p class="tiny" style="text-align:center">Quer trabalhar outras áreas? <button class="link" id="trocarAreas">Trocar áreas</button></p>`;
   ligarDevocional(h);
+  ligarInstalar();
   $('#trocarAreas').onclick = telaEscolha;
   $$('.tile').forEach(t => t.onclick = () => ir('roda'));
   if (h.tipo === 'fim_nivel') {
@@ -767,6 +793,11 @@ function telaConta(){
     <div class="card"><h3>Lembrete diário às 7h</h3><p class="small muted">Quer receber um lembrete todo dia às 7h para fazer o seu devocional?</p>
       <div class="seg"><button data-v="1" class="${e.perfil.aviso_7h===true?'on':''}">Quero receber</button><button data-v="0" class="${e.perfil.aviso_7h===false?'on':''}">Agora não</button></div>
       <p class="tiny" style="margin:8px 0 0">Em breve o lembrete chega por notificação no celular.</p></div>
+    ${instalarCardHTML()}
+    <div class="card"><h3>Entrar com senha (opcional)</h3><p class="small muted">Você pode continuar entrando pelo link do e-mail. Se preferir, crie uma senha e use "entrar com senha" na tela inicial.</p>
+      <input type="password" id="novaSenha" placeholder="Nova senha (mínimo 8 caracteres)" autocomplete="new-password">
+      <input type="password" id="novaSenha2" placeholder="Repita a senha" autocomplete="new-password" style="margin-top:8px">
+      <button class="btn claro" id="salvarSenha" style="margin-top:10px">Salvar senha</button></div>
     ${S.coach ? `<div class="card" style="box-shadow:inset 0 0 0 1px #4d4128"><h3>Área do Izaque</h3><p class="small muted">Só você vê esta parte.</p><button class="btn ouro" id="admDesafios">Gerenciar desafios</button> <button class="btn claro" id="admCortesias" style="margin-top:8px">Acessos de cortesia</button></div>` : ''}
     <div class="card"><h3>Precisa de ajuda?</h3><p class="small muted">Fale direto com o Izaque.</p><a class="btn claro" href="https://wa.me/${WHATS}" target="_blank" rel="noopener">WhatsApp</a></div>
     <div class="card"><h3>Biblioteca Terra do Propósito</h3><p class="small muted">Livros indicados para cada área da vida.</p><a class="btn claro" href="https://biblioteca.terradoproposito.com.br/" target="_blank" rel="noopener">Abrir a Biblioteca</a></div>
@@ -776,6 +807,17 @@ function telaConta(){
     await rpc('dv_definir_aviso', { p_sim: b.dataset.v === '1' }); e.perfil.aviso_7h = b.dataset.v === '1';
     $$('.seg button').forEach(x => x.classList.toggle('on', x===b)); toast('Preferência salva');
   });
+  ligarInstalar();
+  $('#salvarSenha').onclick = async () => {
+    const a = $('#novaSenha').value, b = $('#novaSenha2').value;
+    if (a.length < 8) { toast('Use pelo menos 8 caracteres'); return; }
+    if (a !== b) { toast('As senhas não são iguais'); return; }
+    $('#salvarSenha').disabled = true;
+    const { error } = await sb.auth.updateUser({ password: a });
+    $('#salvarSenha').disabled = false;
+    if (error) { toast('Não consegui salvar. Tente de novo.'); return; }
+    $('#novaSenha').value = $('#novaSenha2').value = ''; toast('Senha criada! Agora você também pode entrar com ela.');
+  };
   if ($('#admDesafios')) $('#admDesafios').onclick = adminDesafios;
   if ($('#admCortesias')) $('#admCortesias').onclick = adminCortesias;
 }
@@ -878,6 +920,43 @@ async function adminCortesias(){
     try { await rpc('dv_tirar_cortesia', { p_email: b.dataset.tirar }); m.remove(); toast('Acesso retirado'); adminCortesias(); }
     catch { toast('Não consegui tirar'); }
   });
+}
+
+
+/* ================= Instalar na tela inicial ================= */
+let pedidoInstalar = null;
+const instalado = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const ehIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+addEventListener('beforeinstallprompt', ev => { ev.preventDefault(); pedidoInstalar = ev; $$('.btn-instalar').forEach(b => b.hidden = false); });
+addEventListener('appinstalled', () => { pedidoInstalar = null; $$('.instalar-box').forEach(b => b.remove()); toast('Pronto! O Devocional está na sua tela inicial.'); });
+if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+function instrucoesInstalar(){
+  return ehIOS()
+    ? 'No iPhone: toque em <b>Compartilhar</b> (o quadrado com a seta para cima) e depois em <b>Adicionar à Tela de Início</b>.'
+    : 'No Android: toque no menu <b>⋮</b> do navegador e depois em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.';
+}
+function instalarCardHTML(){
+  if (instalado()) return '';
+  return `<div class="card instalar-box"><h3>📲 Instalar na tela inicial</h3><p class="small muted">O Devocional vira um ícone no seu celular e abre direto, como um aplicativo.</p>
+    <button class="btn ouro btn-instalar" ${pedidoInstalar ? '' : 'hidden'}>Instalar agora</button>
+    <p class="small" style="margin:8px 0 0">${instrucoesInstalar()}</p></div>`;
+}
+function bannerInstalarHTML(){
+  if (instalado() || localStorage.getItem('dv_sem_banner')) return '';
+  return `<div class="card instalar-box" style="display:flex;gap:12px;align-items:center;padding:12px 14px;margin-top:10px">
+    <img src="icone-192.png" alt="" style="width:44px;height:44px;border-radius:10px">
+    <div style="flex:1"><b style="font-size:14px">Tenha o Devocional na tela inicial</b><div class="tiny">Abre direto, como um app.</div></div>
+    <button class="btn ouro btn-instalar-b" style="padding:8px 14px">Instalar</button>
+    <button class="link fechar-banner" aria-label="Fechar" style="font-size:20px">×</button></div>`;
+}
+function ligarInstalar(){
+  $$('.btn-instalar').forEach(b => b.onclick = fazerInstalar);
+  $$('.btn-instalar-b').forEach(b => b.onclick = fazerInstalar);
+  $$('.fechar-banner').forEach(b => b.onclick = () => { localStorage.setItem('dv_sem_banner', '1'); b.closest('.instalar-box').remove(); });
+}
+async function fazerInstalar(){
+  if (pedidoInstalar) { pedidoInstalar.prompt(); await pedidoInstalar.userChoice.catch(() => null); pedidoInstalar = null; return; }
+  modal(`<h2>Instalar na tela inicial</h2><p>${instrucoesInstalar()}</p><p class="small muted">Depois é só abrir pelo ícone com o leão.</p>`);
 }
 
 /* ================= Modal ================= */
