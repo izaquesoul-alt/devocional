@@ -823,7 +823,7 @@ function telaConta(){
       <input type="password" id="novaSenha" placeholder="Nova senha (mínimo 8 caracteres)" autocomplete="new-password">
       <input type="password" id="novaSenha2" placeholder="Repita a senha" autocomplete="new-password" style="margin-top:8px">
       <button class="btn claro" id="salvarSenha" style="margin-top:10px">Salvar senha</button></div>
-    ${S.coach ? `<div class="card" style="box-shadow:inset 0 0 0 1px #4d4128"><h3>Área do Izaque</h3><p class="small muted">Só você vê esta parte.</p><button class="btn ouro" id="admDesafios">Gerenciar desafios</button> <button class="btn claro" id="admCortesias" style="margin-top:8px">Acessos de cortesia</button></div>` : ''}
+    ${S.coach ? `<div class="card" style="box-shadow:inset 0 0 0 1px #4d4128"><h3>Área do Izaque</h3><p class="small muted">Só você vê esta parte.</p><button class="btn ouro" id="admDesafios">Gerenciar desafios</button> <button class="btn claro" id="admCortesias" style="margin-top:8px">Acessos de cortesia</button> <button class="btn claro" id="admVersiculos" style="margin-top:8px">Versículos (NVI)</button></div>` : ''}
     <div class="card"><h3>Precisa de ajuda?</h3><p class="small muted">Fale direto com o Izaque.</p><a class="btn claro" href="https://wa.me/${WHATS}" target="_blank" rel="noopener">WhatsApp</a></div>
     <div class="card"><h3>Biblioteca Terra do Propósito</h3><p class="small muted">Livros indicados para cada área da vida.</p><a class="btn claro" href="https://biblioteca.terradoproposito.com.br/" target="_blank" rel="noopener">Abrir a Biblioteca</a></div>
     <button class="btn claro largo" onclick="sair()">Sair</button>
@@ -846,6 +846,7 @@ function telaConta(){
   };
   if ($('#admDesafios')) $('#admDesafios').onclick = adminDesafios;
   if ($('#admCortesias')) $('#admCortesias').onclick = adminCortesias;
+  if ($('#admVersiculos')) $('#admVersiculos').onclick = () => adminVersiculos();
 }
 async function sair(){ await sb.auth.signOut(); S.estado=null; telaLogin(); }
 
@@ -983,6 +984,32 @@ function ligarInstalar(){
 async function fazerInstalar(){
   if (pedidoInstalar) { pedidoInstalar.prompt(); await pedidoInstalar.userChoice.catch(() => null); pedidoInstalar = null; return; }
   modal(`<h2>Instalar na tela inicial</h2><p>${instrucoesInstalar()}</p><p class="small muted">Depois é só abrir pelo ícone com o leão.</p>`);
+}
+
+/* ================= Versículos NVI (só o Izaque cola o texto) ================= */
+async function adminVersiculos(area){
+  const { data: todos, error } = await sb.from('dv_devocionais').select('id,area,nivel,dia,titulo,referencia,versiculo').order('area').order('nivel').order('dia');
+  if (error) { toast('Não consegui carregar'); return; }
+  const porArea = {}; (todos||[]).forEach(d => (porArea[d.area] = porArea[d.area] || []).push(d));
+  const areas = Object.keys(AREAS).filter(a => porArea[a]);
+  area = area || areas.find(a => porArea[a].some(d => !d.versiculo)) || areas[0];
+  const lista = porArea[area] || [];
+  const faltam = (todos||[]).filter(d => !d.versiculo).length;
+  const m = modal(`<h2>Versículos (NVI)</h2>
+    <p class="small muted">Copie o versículo do seu app da Bíblia (versão NVI) e cole na caixa do dia. Salva sozinho quando você sai da caixa. Faltam <b id="faltamV">${faltam}</b>.</p>
+    <div class="chips-l">${areas.map(a => `<button data-av="${a}" class="${a===area?'on':''}">${AREAS[a]} (${porArea[a].filter(d=>!d.versiculo).length})</button>`).join('')}</div>
+    ${lista.map(d => `<div class="card" style="background:var(--p1);padding:12px 14px">
+      <div class="tiny">Dia ${d.dia} · ${esc(d.titulo)}</div><b>${esc(d.referencia||'(sem referência)')}</b>
+      <textarea data-vid="${d.id}" placeholder="Cole aqui o texto da NVI" style="margin-top:8px;min-height:70px">${esc(d.versiculo||'')}</textarea>
+      <div class="tiny" data-ok="${d.id}" style="color:var(--ok);min-height:14px">${d.versiculo ? '✓ salvo' : ''}</div></div>`).join('')}`);
+  $$('[data-av]', m).forEach(b => b.onclick = () => { m.remove(); adminVersiculos(b.dataset.av); });
+  $$('[data-vid]', m).forEach(t => t.onchange = async () => {
+    const v = t.value.trim().replace(/^["“]|["”]$/g, '');
+    const { error } = await sb.from('dv_devocionais').update({ versiculo: v || null }).eq('id', t.dataset.vid);
+    const ok = $(`[data-ok="${t.dataset.vid}"]`, m);
+    if (error) { ok.style.color = 'var(--erro)'; ok.textContent = 'Não salvou, tente de novo'; return; }
+    ok.style.color = 'var(--ok)'; ok.textContent = v ? '✓ salvo' : '';
+  });
 }
 
 /* ================= Modal ================= */
