@@ -843,8 +843,9 @@ async function adminCortesias(){
     </div>
     <div class="secao">Com cortesia (${lista.length})</div>
     <div class="card" style="background:var(--p1)">${lista.length ? lista.map(c => `<div class="linha-adm"><div style="flex:1;min-width:0"><b style="word-break:break-all">${esc(c.nome || c.email)}</b>
-        <div class="tiny">${c.nome ? esc(c.email) + ' · ' : ''}${c.ate ? (new Date(c.ate) < new Date() ? 'venceu em ' : 'até ') + fmt(c.ate) : 'sem prazo'} · ${c.entrou ? 'já entrou' : 'ainda não entrou'}</div></div>
-        ${c.email === (S.estado && S.estado.email) ? '<span class="pill on">Você</span>' : `<button class="btn claro" style="padding:7px 14px" data-tirar="${esc(c.email)}">Tirar</button>`}</div>`).join('') : '<p class="muted" style="margin:0">Ninguém ainda.</p>'}</div>`);
+        <div class="tiny">${c.nome ? esc(c.email) + ' · ' : ''}${c.ate ? (new Date(c.ate) < new Date() ? 'venceu em ' : 'até ') + fmt(c.ate) : 'sem prazo'}</div>
+        <div class="tiny" style="color:${c.ult30 >= 8 ? 'var(--ouro)' : 'var(--tx3)'}">${!c.entrou ? 'Ainda não entrou' : c.feitos ? `${c.feitos} devocional(is) feito(s) · ${c.ult30} nos últimos 30 dias · último em ${fmt(c.ultimo + 'T12:00:00')}` : 'Entrou, mas ainda não fez devocionais'}</div></div>
+        ${c.email === (S.estado && S.estado.email) ? '<span class="pill on">Você</span>' : `<div style="display:flex;flex-direction:column;gap:6px"><button class="btn ouro" style="padding:7px 14px" data-manter="${esc(c.email)}">Manter</button><button class="btn claro" style="padding:7px 14px" data-tirar="${esc(c.email)}">Tirar</button></div>`}</div>`).join('') : '<p class="muted" style="margin:0">Ninguém ainda.</p>'}</div>`);
   $('#cDar', m).onclick = async () => {
     const email = $('#cEmail', m).value.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { toast('Confira o e-mail'); return; }
@@ -860,6 +861,18 @@ async function adminCortesias(){
       m.remove(); adminCortesias();
     } catch { toast('Não consegui liberar'); $('#cDar', m).disabled = false; }
   };
+  $$('[data-manter]', m).forEach(b => b.onclick = () => {
+    const email = b.dataset.manter;
+    const m2 = modal(`<h2>Manter acesso</h2><p class="small muted">${esc(email)}</p>
+      <label class="campo">Novo prazo, contando a partir de hoje</label>
+      <select id="mDias"><option value="30">Mais 30 dias</option><option value="90">Mais 90 dias</option><option value="180">Mais 6 meses</option><option value="365">Mais 1 ano</option><option value="">Sem prazo (permanente)</option></select>
+      <button class="btn ouro largo" id="mOk" style="margin-top:14px">Salvar</button>`);
+    $('#mOk', m2).onclick = async () => {
+      const dias = $('#mDias', m2).value;
+      try { await rpc('dv_dar_cortesia', { p_email: email, p_nome: null, p_dias: dias ? +dias : null }); m2.remove(); m.remove(); toast('Acesso mantido'); adminCortesias(); }
+      catch { toast('Não consegui salvar'); }
+    };
+  });
   $$('[data-tirar]', m).forEach(b => b.onclick = async () => {
     if (!confirm('Tirar o acesso de ' + b.dataset.tirar + '?')) return;
     try { await rpc('dv_tirar_cortesia', { p_email: b.dataset.tirar }); m.remove(); toast('Acesso retirado'); adminCortesias(); }
