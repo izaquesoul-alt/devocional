@@ -150,6 +150,11 @@ nav.menu button[hidden]{display:none}
 .livros-l .lv .au{font-size:13px;color:var(--tx3)}
 .livros-l .lv p{font-size:13.5px;color:var(--tx2);margin:8px 0 12px;line-height:1.45}
 .livros-l .lv .btn{display:block;text-align:center;padding:10px;font-size:14px}
+.bloco textarea.resposta{margin-top:10px;min-height:96px}
+.oracao{margin:18px 0 0;padding:16px 18px;border-radius:16px;background:linear-gradient(160deg,#2a2114,#1c1c1e);box-shadow:inset 0 0 0 1px rgba(228,196,127,.25)}
+.oracao b{display:block;color:var(--ouro);margin-bottom:6px}
+.oracao p{margin:0;font:500 italic 18px/1.5 "Cormorant Garamond",Georgia,serif;color:var(--tx)}
+.lembrete-fe{margin:14px 0 4px;padding:16px;border-radius:16px;background:var(--ouro);color:#1f1606;text-align:center;font-weight:700;font-size:15.5px;line-height:1.45}
 /* modal */
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:50;display:flex;align-items:flex-end;justify-content:center}
 .modal .folha{background:var(--bg);width:100%;max-width:600px;max-height:94vh;overflow:auto;border-radius:24px 24px 0 0;padding:18px 18px calc(24px + env(safe-area-inset-bottom))}
@@ -684,20 +689,23 @@ function devocionalHTML(d, h){
     <div class="texto">${paras(d.texto)}</div>
     ${d.exercicio ? `<div class="bloco"><b>Exercício</b>${esc(d.exercicio)}</div>` : ''}
     ${d.tarefa ? `<div class="bloco"><b>Tarefa do dia</b>${esc(d.tarefa)}
+       <textarea id="resposta" class="resposta" placeholder="É importante escrever o que você sentiu. Escreva aqui, com sinceridade: só você vê.">${esc(h.resposta||'')}</textarea>
        <label class="check"><input type="checkbox" id="tarefa" ${h.tarefa_feita?'checked':''}> Fiz a tarefa</label></div>` : ''}
     ${d.livro ? `<div class="livro"><div class="capa">📚</div><div><div class="tiny">Leitura indicada · Biblioteca Terra do Propósito</div><b>${esc(d.livro.titulo)}</b><div class="small muted">${esc(d.livro.autor||'')}</div>
        <a class="comprar" href="${linkAmazon(d.livro)}" target="_blank" rel="sponsored noopener">Comprar na Amazon</a></div></div>
        <div class="aviso">Como associado da Amazon, ganho com compras qualificadas.</div>` : ''}
     <label class="campo" for="anot">Minhas anotações (só você vê)</label>
     <textarea id="anot" placeholder="O que Deus falou com você hoje?">${esc(h.anotacao||'')}</textarea>
-    ${h.feito ? `<div class="feito">✓ Devocional de hoje concluído</div><button class="btn claro largo" id="salvarAnot">Salvar anotações</button>`
+    ${d.oracao ? `<div class="oracao"><b>🙏 Oração</b><p>${esc(d.oracao)}</p></div>` : ''}
+    <div class="lembrete-fe">Deus sabe, Deus ouve e Deus VÊ.<br>Seja constante, volte amanhã!<br>Deus está trabalhando, mas você precisa fazer a sua parte!</div>
+    ${h.feito ? `<div class="feito">✓ Devocional de hoje concluído</div><button class="btn claro largo" id="salvarAnot">Salvar o que escrevi</button>`
               : `<button class="btn ouro largo" id="concluir" style="margin-top:12px">Concluir o devocional de hoje</button>`}
   </div>${h.feito ? ofertaHTML() : ''}`;
 }
 function ligarDevocional(h, raiz=document){
   if (h.tipo && h.tipo !== 'devocional') return;
   const d = h.devocional;
-  const salvar = async () => rpc('dv_concluir', { p_devocional: d.id, p_tarefa: !!$('#tarefa', raiz)?.checked, p_anotacao: $('#anot', raiz).value.trim() || null });
+  const salvar = async () => rpc('dv_concluir', { p_devocional: d.id, p_tarefa: !!$('#tarefa', raiz)?.checked, p_anotacao: $('#anot', raiz).value.trim() || null, p_resposta: ($('#resposta', raiz)?.value || '').trim() || null });
   const concluir = async () => {
     try { await salvar(); S.estado = await rpc('dv_estado'); toast('Amém! Devocional concluído 🙌'); telaHoje(); }
     catch(e){ toast('Não consegui salvar. Tente de novo.'); }
