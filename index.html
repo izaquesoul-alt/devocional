@@ -1271,7 +1271,7 @@ function devocionalHTML(d, h){
     <div class="texto">${paras(d.texto)}</div>
     ${d.exercicio ? `<div class="bloco"><b>Exercício</b>${esc(d.exercicio)}</div>` : ''}
     ${d.tarefa ? `<div class="bloco"><b>Tarefa do dia</b>${esc(d.tarefa)}
-       <textarea id="resposta" class="resposta" placeholder="É importante escrever o que você sentiu. Escreva aqui, com sinceridade: só você vê.">${esc(h.resposta||'')}</textarea>
+       <textarea id="resposta" class="resposta" placeholder="A consciência é o primeiro Caminho da transformação, não deixe de fazer a tarefa escreva aqui!">${esc(h.resposta||'')}</textarea>
        <label class="check"><input type="checkbox" id="tarefa" ${h.tarefa_feita?'checked':''}> Fiz a tarefa</label></div>` : ''}
     <div id="perfilBox"></div>
     ${d.livro ? `<div class="livro">${capaLivro(d.livro, '', '<div class="capa">📚</div>')}<div><div class="tiny">Leitura indicada · Biblioteca Terra do Propósito</div><b>${esc(d.livro.titulo)}</b><div class="small muted">${esc(d.livro.autor||'')}</div>${pagsLivro(d.livro)}${d.livro.resumo ? `<p class="small" style="margin:8px 0 0;color:var(--tx2)">${esc(d.livro.resumo)}</p>` : ''}
