@@ -540,6 +540,8 @@ const utmGuardada = () => { try { return JSON.parse(sessionStorage.getItem('dv:u
 async function iniciar(){
   guardarUtm();
   const u = new URL(location.href);
+  const cv = u.searchParams.get('convite');
+  if (cv) { try { localStorage.setItem('dv:convite', cv); } catch {} u.searchParams.delete('convite'); history.replaceState(null, '', u.pathname + u.search); }
   const pedido = u.searchParams.get('comecar') ? 'comecar' : u.searchParams.get('planos') ? 'planos' : '';
   const th = u.searchParams.get('token_hash');
   if (th) {
@@ -550,12 +552,22 @@ async function iniciar(){
   }
   const { data:{ session } } = await sb.auth.getSession();
   if (pedido) history.replaceState(null, '', u.pathname);
-  if (!session) { pedido === 'comecar' ? telaCadastro() : pedido === 'planos' ? telaPlanos() : telaLogin(); return; }
+  if (!session) { (pedido === 'comecar' || conviteGuardado()) ? telaCadastro() : pedido === 'planos' ? telaPlanos() : telaLogin(); return; }
   await carregar();
 }
 
+function conviteGuardado(){ try { return localStorage.getItem('dv:convite') || ''; } catch { return ''; } }
+async function resgatarConvite(){
+  const t = conviteGuardado(); if (!t) return;
+  let r; try { r = await rpc('dv_resgatar_convite', { p_token: t }); } catch { return; }
+  try { localStorage.removeItem('dv:convite'); } catch {}
+  if (r === 'ok') toast('Convite aceito! O seu acesso completo está liberado 🙏');
+  else if (r === 'usado') toast('Este link de convite já foi usado por outra pessoa.');
+  else if (r === 'invalido') toast('Este link de convite não é válido.');
+}
 async function carregar(){
   try {
+    await resgatarConvite();
     S.estado = await rpc('dv_estado');
     if (S.estado.ativo) {
       const [{ data: ds }, coach] = await Promise.all([
@@ -669,10 +681,12 @@ function telaLogin(msg){
 
 function telaCadastro(){
   mostrarMenu(false); document.body.classList.remove('couro');
-  const veioDoInsta = utmGuardada().utm_source === 'instagram';   // quem veio do Direct já passou pela trava de seguidor
+  const temConvite = !!conviteGuardado();
+  const veioDoInsta = temConvite || utmGuardada().utm_source === 'instagram';   // quem veio do Direct já passou pela trava de seguidor
   let seguiu = veioDoInsta;
   rastrear('cta_click', { acao: 'comecar_gratis' });
   app.innerHTML = `<div class="topo"><div class="marca">Roda VP<small>${PRODUTO}</small></div></div>
+  ${temConvite ? `<div class="convite"><b>🎁 Você recebeu um convite</b><p class="small muted" style="margin:6px 0 0">Cadastre-se abaixo e o seu acesso completo ao Devocional é liberado, sem pagamento. Se você já tem cadastro, use o mesmo e-mail.</p></div>` : ''}
   <h1>Faça a sua Roda VP grátis</h1>
   <p class="muted">Em uns 4 minutos você dá uma nota para as 12 áreas da sua vida e vê onde está o seu maior desafio. Depois escolhe 3 áreas e recebe o 1º devocional completo, com versículo, reflexão, exercício, tarefa e oração.</p>
   ${veioDoInsta ? '' : `<div class="convite" id="cSiga"><div class="tiny" style="color:var(--ouro);letter-spacing:1.5px;text-transform:uppercase;font-weight:700">Passo 1</div>
@@ -1443,6 +1457,7 @@ async function adminCortesias(){
   const fmt = d => new Date(d).toLocaleDateString('pt-BR');
   const m = modal(`<h2>Acessos de cortesia</h2>
     <p class="small muted">Libere o Devocional sem pagamento para quem vai divulgar. A pessoa entra pela tela inicial em "Já sou assinante · Entrar", com o e-mail que você cadastrar aqui.</p>
+    <button class="btn ouro largo" id="cLinks" style="margin-bottom:12px">🔗 Links de convite (uso único)</button>
     <div class="card" style="background:var(--p1)">
       <label class="campo">E-mail da pessoa</label><input type="email" id="cEmail" placeholder="pessoa@email.com">
       <label class="campo">Nome (opcional)</label><input type="text" id="cNome" placeholder="Nome">
@@ -1456,6 +1471,7 @@ async function adminCortesias(){
         <div class="tiny">${c.nome ? esc(c.email) + ' · ' : ''}${c.ate ? (new Date(c.ate) < new Date() ? 'venceu em ' : 'até ') + fmt(c.ate) : 'sem prazo'}</div>
         <div class="tiny" style="color:${c.ult30 >= 8 ? 'var(--ouro)' : 'var(--tx3)'}">${!c.entrou ? 'Ainda não entrou' : c.feitos ? `${c.feitos} devocional(is) feito(s) · ${c.ult30} nos últimos 30 dias · último em ${fmt(c.ultimo + 'T12:00:00')}` : 'Entrou, mas ainda não fez devocionais'}</div></div>
         ${c.email === (S.estado && S.estado.email) ? '<span class="pill on">Você</span>' : `<div style="display:flex;flex-direction:column;gap:6px"><button class="btn ouro" style="padding:7px 14px" data-manter="${esc(c.email)}">Manter</button><button class="btn claro" style="padding:7px 14px" data-tirar="${esc(c.email)}">Tirar</button></div>`}</div>`).join('') : '<p class="muted" style="margin:0">Ninguém ainda.</p>'}</div>`);
+  $('#cLinks', m).onclick = () => { m.remove(); adminConvites(); };
   $('#cDar', m).onclick = async () => {
     const email = $('#cEmail', m).value.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { toast('Confira o e-mail'); return; }
@@ -1490,6 +1506,40 @@ async function adminCortesias(){
   });
 }
 
+/* ================= Links de convite de uso único (só o Izaque) ================= */
+const linkConvite = t => `${location.origin}/?convite=${t}`;
+async function adminConvites(){
+  let lista = [];
+  try { lista = await rpc('dv_listar_convites'); } catch { toast('Não consegui carregar'); return; }
+  const fmt = d => new Date(d).toLocaleDateString('pt-BR');
+  const livres = lista.filter(c => !c.usado_em && !c.cancelado_em);
+  const m = modal(`<h2>Links de convite</h2>
+    <p class="small muted">Cada link dá <b>acesso completo e sem prazo</b> a uma pessoa. Depois que alguém se cadastra com ele, o link para de funcionar, então não adianta repassar.</p>
+    <div class="card" style="background:var(--p1)">
+      <label class="campo">Quantos links</label><input type="number" id="kQtd" min="1" max="50" value="1">
+      <label class="campo">Anotação (opcional)</label><input type="text" id="kNota" placeholder="Ex.: testadores de dezembro">
+      <button class="btn ouro largo" id="kGerar" style="margin-top:12px">Gerar links</button>
+    </div>
+    <div class="secao">Disponíveis (${livres.length})</div>
+    <div class="card" style="background:var(--p1)">${livres.length ? livres.map(c => `<div class="linha-adm"><div style="flex:1;min-width:0"><div class="tiny" style="word-break:break-all">${esc(linkConvite(c.token))}</div><div class="tiny muted">${c.nota ? esc(c.nota) + ' · ' : ''}criado em ${fmt(c.criado_em)}</div></div>
+      <div style="display:flex;flex-direction:column;gap:6px"><button class="btn ouro" style="padding:7px 14px" data-copiar="${esc(c.token)}">Copiar</button><button class="btn claro" style="padding:7px 14px" data-cancelar="${esc(c.token)}">Cancelar</button></div></div>`).join('') : '<p class="small muted">Nenhum link disponível.</p>'}</div>
+    <div class="secao">Usados</div>
+    <div class="card" style="background:var(--p1)">${lista.filter(c => c.usado_em).map(c => `<div class="linha-adm"><div style="flex:1;min-width:0"><b style="word-break:break-all">${esc(c.usado_email)}</b><div class="tiny">${c.nota ? esc(c.nota) + ' · ' : ''}usado em ${fmt(c.usado_em)}</div></div></div>`).join('') || '<p class="small muted">Nenhum ainda.</p>'}</div>`);
+  $('#kGerar', m).onclick = async () => {
+    const qtd = Math.min(50, Math.max(1, +$('#kQtd', m).value || 1));
+    $('#kGerar', m).disabled = true;
+    try { await rpc('dv_criar_convites', { p_qtd: qtd, p_nota: $('#kNota', m).value.trim() || null }); m.remove(); toast('Links gerados'); adminConvites(); }
+    catch { toast('Não consegui gerar'); $('#kGerar', m).disabled = false; }
+  };
+  $$('[data-copiar]', m).forEach(b => b.onclick = async () => {
+    const l = linkConvite(b.dataset.copiar);
+    try { await navigator.clipboard.writeText(l); toast('Link copiado'); } catch { prompt('Copie o link:', l); }
+  });
+  $$('[data-cancelar]', m).forEach(b => b.onclick = async () => {
+    if (!confirm('Cancelar este link? Ele deixa de funcionar.')) return;
+    try { await rpc('dv_cancelar_convite', { p_token: b.dataset.cancelar }); m.remove(); adminConvites(); } catch { toast('Não consegui cancelar'); }
+  });
+}
 
 /* ================= Instalar na tela inicial ================= */
 let pedidoInstalar = null;
