@@ -180,7 +180,11 @@ label.campo{display:block;font-size:13px;color:var(--tx2);margin:12px 0 5px}
 .desafio .capa *{position:relative;z-index:1}
 .desafio .capa .dias{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;font-weight:600}
 .desafio .capa h2{font-size:28px;margin:4px 0 0}
-.desafio .corpo{padding:16px 20px 20px}
+.desafio .corpo{padding:16px 20px 20px;flex:1;display:flex;flex-direction:column}
+.desafio .corpo .btn{margin-top:auto}
+.carrossel.varios{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding:2px 2px 10px;margin:0 -2px;scrollbar-width:thin}
+.carrossel.varios{align-items:stretch;margin-top:14px}
+.carrossel.varios .desafio{flex:0 0 84%;max-width:420px;scroll-snap-align:start;margin:0;display:flex;flex-direction:column}
 .degu-faixa{display:inline-block;margin:6px 0 10px;padding:5px 12px;border-radius:999px;background:var(--floresta);color:var(--ouro);font-size:12px;font-weight:700;letter-spacing:.5px}
 .planos{margin:18px 0}
 .planos h2{margin:0 0 4px}
@@ -1400,9 +1404,10 @@ function ofertaHTML(){
   if (!S.desafios.length) return '';
   const d = S.desafios[(S.estado.total_feitos || 0) % S.desafios.length];
   return `<div class="oferta"><div class="tiny">Próximo passo</div><h3 style="margin:4px 0 6px">${esc(d.titulo)}</h3>
-    <p class="small muted">${esc(d.subtitulo || `Um desafio de ${d.dias} dias para ir mais longe.`)}</p>
-    <button class="btn ouro" data-desafio="${d.id}" data-origem="fim_devocional">Destravar o desafio de ${d.dias} dias</button></div>`;
+    <p class="small muted">${esc(d.subtitulo || (d.mostrar_dias !== false ? `Um desafio de ${d.dias} dias para ir mais longe.` : 'Um próximo passo para ir mais longe.'))}</p>
+    <button class="btn ouro" data-desafio="${d.id}" data-origem="fim_devocional">${esc(botaoDesafio(d))}</button></div>`;
 }
+function botaoDesafio(d){ return d.texto_botao || (d.mostrar_dias !== false ? `Destravar o desafio de ${d.dias} dias` : 'Quero conhecer'); }
 function ligarOfertas(raiz=document){
   $$('[data-desafio]', raiz).forEach(b => b.onclick = async () => {
     const d = S.desafios.find(x => x.id === b.dataset.desafio); if (!d) return;
@@ -1412,12 +1417,12 @@ function ligarOfertas(raiz=document){
   });
 }
 function telaDesafios(){
-  app.innerHTML = cabecalho() + `<h1>Desafios</h1><p class="muted">Quer ir mais longe? Escolha um desafio e destrave uma nova jornada.</p>
-    ${S.desafios.map(d => `<div class="desafio">
+  app.innerHTML = cabecalho() + `<h1>Desafios</h1><p class="muted">Quer ir mais longe? Escolha um desafio e destrave uma nova jornada.${S.desafios.length > 1 ? ' Deslize para o lado para ver todos.' : ''}</p>
+    <div class="carrossel ${S.desafios.length > 1 ? 'varios' : ''}">${S.desafios.map(d => `<div class="desafio">
       <div class="capa" style="${urlSegura(d.capa_url) ? `background-image:url('${esc(urlSegura(d.capa_url))}')` : `background:linear-gradient(140deg,${esc(d.cor||'#D9A95F')},#351408)`}">
-        <div class="dias">${d.dias} dias</div><h2>${esc(d.titulo)}</h2></div>
+        ${d.mostrar_dias !== false ? `<div class="dias">${d.dias} dias</div>` : ''}<h2>${esc(d.titulo)}</h2></div>
       <div class="corpo">${d.subtitulo ? `<p><b>${esc(d.subtitulo)}</b></p>` : ''}${paras(d.descricao)}
-        <button class="btn ouro largo" data-desafio="${d.id}" data-origem="aba_desafios">Destravar o desafio</button></div></div>`).join('')}`;
+        <button class="btn ouro largo" data-desafio="${d.id}" data-origem="aba_desafios">${esc(d.texto_botao || (d.mostrar_dias !== false ? 'Destravar o desafio' : 'Quero conhecer'))}</button></div></div>`).join('')}</div>`;
   ligarOfertas();
 }
 
@@ -1690,9 +1695,11 @@ function editarDesafio(d){
   const m = modal(`<h2>${d.id ? 'Editar desafio' : 'Novo desafio'}</h2>
     <label class="campo">Nome do desafio</label><input type="text" id="fTit" value="${esc(d.titulo)}" placeholder="Ex.: Desafio 21 dias de oração">
     <label class="campo">Quantos dias</label><input type="number" id="fDias" min="1" max="365" value="${d.dias}">
+    <label class="check" style="font-weight:500;font-size:14px"><input type="checkbox" id="fMostrarDias" ${d.mostrar_dias !== false ? 'checked' : ''}> Mostrar a quantidade de dias (desmarque para clube, curso ou produto sem duração)</label>
     <label class="campo">Frase curta (aparece no fim do devocional)</label><input type="text" id="fSub" value="${esc(d.subtitulo||'')}" placeholder="Ex.: 21 dias para criar o hábito de orar">
     <label class="campo">Descrição</label><textarea id="fDesc" placeholder="O que a pessoa vai viver no desafio">${esc(d.descricao||'')}</textarea>
-    <label class="campo">Link do checkout na Cakto</label><input type="url" id="fLink" value="${esc(d.link_cakto||'')}" placeholder="https://pay.cakto.com.br/...">
+    <label class="campo">Link de compra (Cakto, Eduzz ou outro)</label><input type="url" id="fLink" value="${esc(d.link_cakto||'')}" placeholder="https://...">
+    <label class="campo">Texto do botão (opcional)</label><input type="text" id="fBotao" maxlength="40" value="${esc(d.texto_botao||'')}" placeholder="Ex.: Conhecer o clube">
     <label class="campo">Imagem da capa (link, opcional)</label><input type="url" id="fCapa" value="${esc(d.capa_url||'')}" placeholder="https://...">
     <label class="campo">Cor da capa (se não tiver imagem)</label><input type="color" id="fCor" value="${esc(d.cor||'#c9a45c')}" style="width:70px;height:44px;border:0;background:none">
     <label class="campo">Ordem</label><input type="number" id="fOrdem" value="${d.ordem||0}">
@@ -1702,10 +1709,11 @@ function editarDesafio(d){
   $('#fSalvar', m).onclick = async () => {
     const reg = { titulo: $('#fTit',m).value.trim(), dias: +$('#fDias',m).value || 21, subtitulo: $('#fSub',m).value.trim() || null,
       descricao: $('#fDesc',m).value.trim() || null, link_cakto: $('#fLink',m).value.trim() || null, capa_url: $('#fCapa',m).value.trim() || null,
-      cor: $('#fCor',m).value, ordem: +$('#fOrdem',m).value || 0, publicado: $('#fPub',m).checked, updated_at: new Date().toISOString() };
+      cor: $('#fCor',m).value, ordem: +$('#fOrdem',m).value || 0, publicado: $('#fPub',m).checked, updated_at: new Date().toISOString(),
+      mostrar_dias: $('#fMostrarDias',m).checked, texto_botao: $('#fBotao',m).value.trim() || null };
     if (!reg.titulo) { toast('Dê um nome ao desafio'); return; }
     if (reg.link_cakto && !urlSegura(reg.link_cakto)) { toast('O link precisa começar com https://'); return; }
-    if (reg.publicado && !reg.link_cakto) { toast('Para publicar, coloque o link da Cakto'); return; }
+    if (reg.publicado && !reg.link_cakto) { toast('Para publicar, coloque o link de compra'); return; }
     const q = d.id ? sb.from('dv_desafios').update(reg).eq('id', d.id) : sb.from('dv_desafios').insert(reg);
     const { error } = await q; if (error) { toast('Não consegui salvar'); return; }
     m.remove(); toast('Desafio salvo'); await carregar(); adminDesafios();
