@@ -268,6 +268,29 @@ nav.menu button[hidden]{display:none}
 .comp td{padding:8px 4px;border-bottom:1px solid var(--linha)}
 .comp td.n{text-align:right;font-weight:600;white-space:nowrap}
 .up{color:var(--ok)}.down{color:var(--erro)}
+/* gráfico de evolução */
+.evo{position:relative;margin-top:8px}
+.evo svg{display:block;width:100%;height:auto;overflow:visible;touch-action:pan-y}
+.evo .dica{position:absolute;top:0;pointer-events:none;background:var(--tx);color:var(--couro);border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.5;box-shadow:0 8px 20px rgba(0,0,0,.45);white-space:nowrap;transform:translateX(-50%);z-index:5}
+.evo .dica[hidden]{display:none}
+.evo .dica i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.evo-leg{display:grid;gap:6px;margin:10px 0 0;font-size:13px;color:var(--tx2)}
+.evo-leg div{display:flex;align-items:center;gap:8px}
+.evo-leg div span:last-child{margin-left:auto;font-weight:600;color:var(--tx);white-space:nowrap}
+.evo-leg i{flex:none;width:16px;height:3px;border-radius:2px}
+.evo-leg i.trac{background:repeating-linear-gradient(90deg,#F5E8CF 0 4px,transparent 4px 7px)!important}
+.mini-evo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.mini-evo>div{background:var(--p2);border-radius:12px;padding:8px 9px 6px;font-size:11.5px;color:var(--tx2)}
+.mini-evo b{display:block;color:var(--tx);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-evo svg{width:100%;height:34px;display:block;margin:4px 0 2px;overflow:visible}
+.mini-evo .vv{display:flex;justify-content:space-between}
+/* revisão da semana */
+.rev-lista{margin:8px 0 4px;padding:0;list-style:none}
+.rev-lista li{display:flex;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--linha);font-size:14px}
+.rev-lista li:last-child{border:0}
+.rev-lista .tiny{flex:none;width:64px}
+.rev-pendente{display:flex;align-items:center;gap:12px;background:var(--floresta);border-radius:16px;padding:12px 14px;margin:12px 0;box-shadow:inset 0 0 0 1px rgba(217,169,95,.35)}
+.rev-pendente p{margin:0;flex:1;font-size:14px}
 .carregando{text-align:center;padding:80px 0;color:var(--tx3)}
 .hist-item{border-bottom:1px solid var(--linha);padding:12px 0;cursor:pointer}
 .hist-item:last-child{border:0}
@@ -967,13 +990,19 @@ function telaEscolha(){
 function telaAvisoReavaliar(){
   mostrarMenu(false);
   app.innerHTML = `<div class="topo"><div class="marca">${PRODUTO}</div></div>
-  <div class="hero" style="background:linear-gradient(160deg,#1D6043,#123D2B 65%)"><div class="rotulo">Mais um mês de caminhada</div><h1 style="margin:8px 0">Hora de refazer a sua Roda da Vida</h1>
-  <p style="color:#ffffffd0">Você completou mais um mês de devocional. Vamos ver o quanto você avançou depois dos exercícios que fez?</p>
-  <button class="btn ouro" id="go">Refazer a minha Roda</button></div>`;
+  ${S.estado.reavaliar_area && AREAS[S.estado.reavaliar_area]
+    ? `<div class="hero" style="background:linear-gradient(160deg,#1D6043,#123D2B 65%)"><div class="rotulo">30 dias de ${AREAS[S.estado.reavaliar_area]} concluídos</div><h1 style="margin:8px 0">Antes de continuar, refaça a sua Roda da Vida</h1>
+  <p style="color:#ffffffd0">Você fechou um ciclo de 30 devocionais em ${AREAS[S.estado.reavaliar_area]}. Vamos ver o quanto você evoluiu antes de seguir com o devocional?</p>`
+    : `<div class="hero" style="background:linear-gradient(160deg,#1D6043,#123D2B 65%)"><div class="rotulo">Mais um mês de caminhada</div><h1 style="margin:8px 0">Hora de refazer a sua Roda da Vida</h1>
+  <p style="color:#ffffffd0">Você completou mais um mês de devocional. Vamos ver o quanto você evoluiu depois dos exercícios que fez?</p>`}
+  <button class="btn ouro" id="go">Refazer a minha Roda</button>
+  <p class="tiny" style="margin:12px 0 0;color:#ffffffb0">Leva uns 3 minutos. Depois você vê a sua Roda nova sobre a anterior e o gráfico da sua evolução, e segue para o devocional.</p></div>`;
   $('#go').onclick = () => telaRoda('mensal');
 }
 
-function telaComparacao(antes, depois){
+async function telaComparacao(antes, depois){
+  app.innerHTML = '<div class="carregando">Montando a sua evolução…</div>';
+  const rodas = await rpc('dv_rodas_historico').catch(() => null);
   const foco = S.estado.perfil?.areas || [];
   const soma = o => ORDEM.reduce((s,a)=>s+(o[a]||0),0);
   const dif = soma(depois) - soma(antes);
@@ -985,12 +1014,14 @@ function telaComparacao(antes, depois){
     return `<tr><td>${foco.includes(a)?'⭐ ':''}${AREAS[a]}</td><td class="n">${antes[a]||'–'} → ${depois[a]}</td><td class="n ${d>0?'up':d<0?'down':''}">${d>0?'+':''}${d||'='}</td></tr>`;
   }).join('')}</table>
   <p class="small" style="margin-top:12px">${dif>0?`No total, a sua Roda subiu <b>${dif} pontos</b>. Continue assim!`:dif<0?'Algumas áreas caíram. Isso também é informação valiosa: é sinal de onde olhar com carinho agora.':'A sua Roda ficou estável. Constância também é avanço.'}</p></div>
+  ${rodas ? evolucaoHTML(rodas, foco) : ''}
   ${conviteSessaoHTML('Quer acelerar esse avanço?', 'Agende uma sessão experimental gratuita com o Izaque para olhar a sua Roda junto com o seu perfil e montar os próximos passos.')}
   ${conviteMapaHTML('Conheça o seu perfil', 'Com o Mapa VP, cada devocional passa a trazer uma dica e um exercício feitos para o seu jeito de ser.', false)}
   <button class="btn ouro largo" id="ok">Continuar com as mesmas áreas</button>
   <button class="btn claro largo" style="margin-top:10px" id="trocar">Quero trocar de áreas</button>`;
   window.scrollTo(0,0);
   ligarConvites();
+  if (rodas) ligarEvolucao(rodas, foco);
   $('#ok').onclick = () => { S.tela='hoje'; carregar(); };
   $('#trocar').onclick = async () => { S.estado = await rpc('dv_estado'); telaEscolha(); };
 }
@@ -1203,7 +1234,10 @@ const dataHoje = () => new Date().toLocaleDateString('pt-BR', { weekday:'long', 
 function telaHoje(){
   const e = S.estado, h = e.hoje || {};
   let corpo = '';
-  if (h.tipo === 'devocional') corpo = devocionalHTML(h.devocional, h);
+  const rev = h.revisao, revPendente = rev && !rev.feita && !(h.tipo === 'devocional' && h.feito);
+  const mostrarRev = revPendente && !revAdiadaHoje();
+  if (mostrarRev) corpo = revisaoSemanaHTML(h);
+  else if (h.tipo === 'devocional') corpo = (revPendente ? revPendenteHTML() : '') + devocionalHTML(h.devocional, h);
   else if (h.tipo === 'revisao') corpo = revisaoHTML(h);
   else if (h.tipo === 'fim_nivel') corpo = `<div class="hero" style="background:${grad(h.area)}"><div class="rotulo">${AREAS[h.area]}</div><h1 style="margin:8px 0">Você concluiu o Nível ${h.nivel}! 🎉</h1>
     <p style="color:#ffffffd8">Foram 30 devocionais nesta área. Escolha: continuar aprofundando ou trocar de área.</p>
@@ -1221,11 +1255,12 @@ function telaHoje(){
      <div id="apoiadoresBox"></div>`;
   mostrarApoiadores();
   avisoPremio();
-  ligarDevocional(h);
+  if (mostrarRev) ligarRevisaoSemana(h); else ligarDevocional(h);
+  if ($('#fazerRevAgora')) $('#fazerRevAgora').onclick = () => { adiarRevisao(false); telaHoje(); window.scrollTo(0,0); };
   ligarInstalar();
   $('#trocarAreas').onclick = telaEscolha;
   $$('.tile').forEach(t => t.onclick = () => ir('roda'));
-  if (h.tipo === 'fim_nivel') {
+  if (h.tipo === 'fim_nivel' && !mostrarRev) {
     $('#cont').onclick = async () => { await rpc('dv_continuar_area', { p_area: h.area }); carregar(); };
     $('#trocar').onclick = telaEscolha;
   }
@@ -1375,6 +1410,131 @@ function telaDesafios(){
   ligarOfertas();
 }
 
+/* ================= Revisão da semana (antes do devocional do domingo) ================= */
+const chaveRev = () => 'dv:rev-adiada:' + new Date().toLocaleDateString('sv');
+function revAdiadaHoje(){ try { return localStorage.getItem(chaveRev()) === '1'; } catch { return false; } }
+function adiarRevisao(sim){ try { sim ? localStorage.setItem(chaveRev(), '1') : localStorage.removeItem(chaveRev()); } catch {} }
+function revPendenteHTML(){
+  return `<div class="rev-pendente"><span style="font-size:22px">📝</span><p>A revisão da semana está esperando por você. São 2 minutos.</p><button class="btn ouro" id="fazerRevAgora" style="padding:9px 14px">Fazer agora</button></div>`;
+}
+function revisaoSemanaHTML(h){
+  const areas = S.estado.perfil.areas, dias = h.revisao.dias || [];
+  const dd = s => new Date(s + 'T12:00').toLocaleDateString('pt-BR', { weekday:'short', day:'2-digit' }).replace('.', '');
+  const temDev = h.tipo === 'devocional' && h.devocional;
+  return `<div class="hero" style="background:linear-gradient(160deg,#1D6043,#123D2B 65%)"><div class="rotulo">Revisão da semana · antes do devocional de hoje</div><div class="ref">Salmos 90:12</div>
+    <div class="verso">Ensina-nos a contar os nossos dias, de tal maneira que alcancemos coração sábio.</div></div>
+    <div class="card"><h2 style="margin-top:0">O que você aprendeu nestes 6 dias?</h2>
+    ${dias.length ? `<p class="small muted" style="margin:0">Relembre o que você viveu:</p>
+      <ul class="rev-lista">${dias.map(x => `<li><span class="tiny" style="text-transform:capitalize">${dd(x.feito_em)}</span><span><span style="color:${corDa(x.area)}">●</span> <b>${esc(x.titulo)}</b><br><span class="tiny">${AREAS[x.area] || ''}${x.tarefa_feita ? ' · ✓ tarefa' : ''}</span></span></li>`).join('')}</ul>`
+      : '<p class="small muted">Você não concluiu devocionais nesta semana. Tudo bem: olhe para a semana mesmo assim e recomece hoje.</p>'}
+    <label class="campo" for="rlicao">1. Qual foi a lição mais importante da semana?</label>
+    <textarea id="rlicao" placeholder="O que Deus falou com você nestes dias?"></textarea>
+    <label class="campo" for="rpratica">2. O que você já colocou em prática?</label>
+    <textarea id="rpratica" placeholder="Uma atitude, uma conversa, um hábito novo…"></textarea>
+    <div class="campo" style="margin-top:14px">3. De 1 a 10, como está cada área agora?</div>
+    ${areas.map(a => `<div class="area" style="background:var(--p2)" data-a="${a}"><div class="nome"><i style="background:${corDa(a)}"></i>${AREAS[a]}</div>
+      <div class="notas">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button data-n="${n}">${n}</button>`).join('')}</div></div>`).join('')}
+    <button class="btn ouro largo" id="rsalvar" style="margin-top:12px" disabled>${temDev ? 'Concluir e ir para o devocional' : 'Concluir a revisão'}</button>
+    <button class="link" id="radiar" style="display:block;margin:12px auto 0">Fazer depois${temDev ? ' e ir direto para o devocional' : ''}</button></div>`;
+}
+function ligarRevisaoSemana(h){
+  const notas = {};
+  $$('.card .area').forEach(el => $$('.notas button', el).forEach(b => b.onclick = () => {
+    notas[el.dataset.a] = +b.dataset.n;
+    $$('.notas button', el).forEach(x => { x.classList.toggle('on', x===b); x.style.background = x===b ? corDa(el.dataset.a) : ''; });
+    $('#rsalvar').disabled = Object.keys(notas).length < 3;
+  }));
+  $('#radiar').onclick = () => { adiarRevisao(true); telaHoje(); window.scrollTo(0,0); };
+  $('#rsalvar').onclick = async () => {
+    $('#rsalvar').disabled = true;
+    const l = $('#rlicao').value.trim(), p = $('#rpratica').value.trim();
+    const com = [l && 'Lição da semana: ' + l, p && 'Na prática: ' + p].filter(Boolean).join('\n\n') || null;
+    try { await rpc('dv_salvar_roda', { p_notas: notas, p_tipo: 'semanal', p_comentario: com }); adiarRevisao(false); S.estado = await rpc('dv_estado'); toast('Revisão concluída 🙌 Agora, o devocional de hoje.'); telaHoje(); window.scrollTo(0,0); }
+    catch { toast('Não consegui salvar. Tente de novo.'); $('#rsalvar').disabled = false; }
+  };
+}
+
+/* ================= Gráfico de evolução (nota de cada área, Roda a Roda) ================= */
+// cores das 3 áreas em foco, na ordem das áreas; validadas (contraste e daltonismo) contra o fundo do card #481b0a
+const COR_EVO = ['#4a96ee', '#e87a3a', '#1fb394'];
+const mediaRoda = n => Math.round(ORDEM.reduce((s,a)=>s+(n[a]||0),0)/12*10)/10;
+const fmtN = v => String(v).replace('.', ',');
+const dataCurta = s => { const d = new Date(s); return `${String(d.getDate()).padStart(2,'0')}/${['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'][d.getMonth()]}`; };
+function evolucaoHTML(rodas, foco){
+  if (!rodas || !rodas.length) return '';
+  return `<div class="card"><h3 style="margin:0 0 4px">Sua evolução mês a mês</h3>
+   <p class="small muted" style="margin:0 0 10px">${rodas.length < 2 ? 'Esta é a sua primeira Roda, o seu ponto de partida. A cada nova avaliação a linha cresce e você vê o caminho que percorreu.' : `A nota de cada área em cada Roda, de ${dataCurta(rodas[0].criado_em)} até hoje. Toque no gráfico para ver os números.`}</p>
+   <div class="seg" id="evoSeg"><button data-v="foco" class="on">Minhas 3 áreas</button><button data-v="todas">Todas as 12</button></div>
+   <div id="evoBox"></div></div>`;
+}
+function ligarEvolucao(rodas, foco){
+  const box = $('#evoBox'); if (!box) return;
+  const desenha = v => { if (v === 'todas') box.innerHTML = miniEvoHTML(rodas, foco); else { box.innerHTML = evoGraficoHTML(rodas, foco); ligarDicaEvo(box, rodas, foco); } };
+  $$('#evoSeg button').forEach(b => b.onclick = () => { $$('#evoSeg button').forEach(x => x.classList.toggle('on', x===b)); desenha(b.dataset.v); });
+  desenha('foco');
+}
+function seriesEvo(rodas, foco){
+  return [
+    ...foco.map((a,k) => ({ nome: AREAS[a], cor: COR_EVO[k], vals: rodas.map(r => r.notas[a] || null) })),
+    { nome: 'Média das 12 áreas', cor: '#F5E8CF', trac: true, vals: rodas.map(r => mediaRoda(r.notas)) },
+  ];
+}
+const GEO_EVO = { W:340, H:200, L:24, R:34, T:14, B:26 };
+function xEvo(i, n){ const g = GEO_EVO; return n === 1 ? (g.L + g.W - g.R) / 2 : g.L + i*(g.W - g.L - g.R)/(n-1); }
+function yEvo(v){ const g = GEO_EVO; return g.T + (10 - v)*(g.H - g.T - g.B)/10; }
+function evoGraficoHTML(rodas, foco){
+  const g = GEO_EVO, n = rodas.length, ser = seriesEvo(rodas, foco);
+  let s = `<svg viewBox="0 0 ${g.W} ${g.H}" role="img" aria-label="Gráfico da evolução das notas das suas áreas em cada Roda da Vida">`;
+  [0,5,10].forEach(v => s += `<line x1="${g.L}" x2="${g.W-g.R+6}" y1="${yEvo(v)}" y2="${yEvo(v)}" stroke="#76401f" stroke-width="${v?0.8:1.2}"/><text x="${g.L-8}" y="${yEvo(v)}" font-size="10" fill="#c9a880" text-anchor="end" dominant-baseline="middle">${v}</text>`);
+  const passo = Math.max(1, Math.ceil(n / 6));
+  rodas.forEach((r,i) => { if (i % passo === 0 || i === n-1) s += `<text x="${xEvo(i,n)}" y="${g.H-8}" font-size="10" fill="#c9a880" text-anchor="middle">${dataCurta(r.criado_em)}</text>`; });
+  s += `<line id="evoCursor" x1="0" x2="0" y1="${g.T}" y2="${yEvo(0)}" stroke="#dfc9a6" stroke-width="1" opacity="0"/>`;
+  ser.forEach(se => {
+    const pts = se.vals.map((v,i) => v == null ? null : [xEvo(i,n), yEvo(v)]).filter(Boolean);
+    if (pts.length > 1) s += `<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${se.cor}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" ${se.trac ? 'stroke-dasharray="5 4"' : ''}/>`;
+    pts.forEach(p => s += `<circle cx="${p[0]}" cy="${p[1]}" r="${se.trac ? 3 : 4}" fill="${se.cor}" stroke="#481b0a" stroke-width="2"/>`);
+  });
+  // valor no fim de cada linha, sem sobrepor
+  const fim = ser.map(se => ({ se, v: se.vals[n-1] })).filter(o => o.v != null).map(o => ({ ...o, y: yEvo(o.v) })).sort((a,b) => a.y - b.y);
+  for (let i = 1; i < fim.length; i++) if (fim[i].y - fim[i-1].y < 12) fim[i].y = fim[i-1].y + 12;
+  fim.forEach(o => s += `<text x="${xEvo(n-1,n)+9}" y="${o.y}" font-size="11" font-weight="700" fill="#F5E8CF" dominant-baseline="middle">${fmtN(o.v)}</text>`);
+  // áreas de toque (maiores que os pontos)
+  const larg = n === 1 ? 60 : (g.W - g.L - g.R)/(n-1);
+  rodas.forEach((r,i) => s += `<rect data-i="${i}" x="${xEvo(i,n)-larg/2}" y="0" width="${larg}" height="${g.H}" fill="transparent"/>`);
+  s += '</svg>';
+  const leg = ser.map(se => {
+    const vs = se.vals.filter(v => v != null), a = vs[0], b = vs[vs.length-1], d = Math.round((b - a)*10)/10;
+    return `<div><i class="${se.trac?'trac':''}" style="background:${se.cor}"></i><span>${se.nome}</span><span>${vs.length > 1 ? `${fmtN(a)} → ${fmtN(b)} <span class="${d>0?'up':d<0?'down':''}">(${d>0?'+':''}${d?fmtN(d):'='})</span>` : fmtN(b ?? '–')}</span></div>`;
+  }).join('');
+  return `<div class="evo">${s}<div class="dica" hidden></div></div><div class="evo-leg">${leg}</div>`;
+}
+function ligarDicaEvo(box, rodas, foco){
+  const svg = $('svg', box), dica = $('.dica', box), cur = $('#evoCursor', box), n = rodas.length, ser = seriesEvo(rodas, foco);
+  const mostra = i => {
+    const x = xEvo(i, n), esc_ = svg.getBoundingClientRect().width / GEO_EVO.W;
+    cur.setAttribute('x1', x); cur.setAttribute('x2', x); cur.setAttribute('opacity', .6);
+    dica.innerHTML = `<b>${new Date(rodas[i].criado_em).toLocaleDateString('pt-BR')}</b>` + ser.map(se => `<div><i style="background:${se.cor}"></i>${se.nome}: <b>${se.vals[i] == null ? '–' : fmtN(se.vals[i])}</b></div>`).join('');
+    dica.hidden = false;
+    const w = dica.offsetWidth, px = Math.min(Math.max(x*esc_, w/2), box.clientWidth - w/2);
+    dica.style.left = px + 'px'; dica.style.top = '0px';
+  };
+  const esconde = () => { dica.hidden = true; cur.setAttribute('opacity', 0); };
+  $$('rect[data-i]', svg).forEach(r => { r.addEventListener('pointerenter', () => mostra(+r.dataset.i)); r.addEventListener('click', () => mostra(+r.dataset.i)); });
+  svg.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') esconde(); });
+}
+function miniEvoHTML(rodas, foco){
+  const n = rodas.length, W = 100, H = 30;
+  return `<p class="tiny muted" style="margin:10px 0 0">Cada quadro mostra uma área, de ${dataCurta(rodas[0].criado_em)} (à esquerda) até a Roda mais recente (à direita). ⭐ são as áreas que você está trabalhando.</p><div class="mini-evo">${ORDEM.map(a => {
+    const vs = rodas.map(r => r.notas[a] || 0), x = i => n === 1 ? W/2 : i*W/(n-1), y = v => 2 + (10 - v)*(H-4)/10;
+    const d = vs[n-1] - vs[0];
+    return `<div><b>${foco.includes(a)?'⭐ ':''}${AREAS[a]}</b><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+      <line x1="0" x2="${W}" y1="${y(5)}" y2="${y(5)}" stroke="#76401f" stroke-width=".8" vector-effect="non-scaling-stroke"/>
+      ${n > 1 ? `<polyline points="${vs.map((v,i)=>`${x(i)},${y(v)}`).join(' ')}" fill="none" stroke="#D9A95F" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>` : ''}
+</svg>
+      <div class="vv"><span>${vs[0]}</span><span>${n > 1 ? `${vs[n-1]} <span class="${d>0?'up':d<0?'down':''}">${d>0?'+':''}${d||'='}</span>` : ''}</span></div></div>`;
+  }).join('')}</div>`;
+}
+
 /* ================= Minha Roda ================= */
 async function telaMinhaRoda(){
   app.innerHTML = cabecalho() + '<div class="carregando">Carregando…</div>';
@@ -1383,9 +1543,12 @@ async function telaMinhaRoda(){
   const foco = S.estado.perfil.areas;
   const dt = s => new Date(s).toLocaleDateString('pt-BR');
   const proxima = new Date(new Date(ult.criado_em).getTime() + 30*86400e3);
+  const pri = rodas.length > 2 ? rodas[0] : null;
   app.innerHTML = cabecalho() + `<h1>Minha Roda da Vida</h1>
-    <p class="small muted">Avaliação de ${dt(ult.criado_em)}${ant?` · tracejado: ${dt(ant.criado_em)}`:''}. Próxima reavaliação: ${proxima.toLocaleDateString('pt-BR')}.</p>
-    ${rodaSVG(ult.notas, foco, ant?.notas)}
+    <p class="small muted">Avaliação de ${dt(ult.criado_em)}${ant?` · <span id="tracInfo">tracejado: ${dt(ant.criado_em)}</span>`:''}. Próxima reavaliação: ${proxima.toLocaleDateString('pt-BR')}, ou antes, quando uma das suas áreas completar 30 dias.</p>
+    ${pri ? `<div style="text-align:center"><div class="seg" id="compSeg"><button class="on" data-c="ant">Comparar com a anterior</button><button data-c="pri">Com a primeira</button></div></div>` : ''}
+    <div id="rodaBox">${rodaSVG(ult.notas, foco, ant?.notas)}</div>
+    ${evolucaoHTML(rodas, foco)}
     <div class="secao">Suas áreas</div>${faixasHTML()}
     <div class="card"><table class="comp">${ORDEM.map(a => {
       const d = ant ? (ult.notas[a]||0)-(ant.notas[a]||0) : 0;
@@ -1393,6 +1556,13 @@ async function telaMinhaRoda(){
     }).join('')}</table></div>
     <button class="btn claro largo" id="trocar">Trocar as minhas áreas</button>`;
   $('#trocar').onclick = telaEscolha;
+  ligarEvolucao(rodas, foco);
+  $$('#compSeg button').forEach(b => b.onclick = () => {
+    $$('#compSeg button').forEach(x => x.classList.toggle('on', x === b));
+    const base = b.dataset.c === 'pri' ? pri : ant;
+    $('#rodaBox').innerHTML = rodaSVG(ult.notas, foco, base.notas);
+    $('#tracInfo').textContent = `tracejado: ${dt(base.criado_em)}`;
+  });
 }
 
 /* ================= Histórico ================= */
