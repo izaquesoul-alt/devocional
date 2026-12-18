@@ -261,6 +261,9 @@ nav.menu .rot-lat{display:none}
 .carrossel .slide img,.carrossel .slide .ini{width:72px;height:72px;border-radius:50%;object-fit:cover}
 .carrossel .slide .ini{display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#76381a,#351408);color:#f2d68e;font:700 28px Inter,sans-serif}
 .carrossel .slide b{font-size:16px}
+.carrossel .slide.com-banner{padding:0 0 14px;overflow:hidden;gap:12px}
+.carrossel .slide img.banner{width:100%;height:auto;aspect-ratio:2/1;object-fit:cover;border-radius:16px 16px 0 0}
+.carrossel .slide .clique{padding:9px 20px;font-size:14px}
 .carrossel .slide .acao{margin-top:4px;font-size:13px;font-weight:600;color:var(--ouro)}
 .carrossel .seta{flex:0 0 36px;height:36px;border-radius:50%;border:1px solid var(--linha);background:var(--p2);color:var(--tx);font-size:22px;line-height:1;cursor:pointer;z-index:1}
 .carrossel .seta[hidden]{display:none}
@@ -1935,10 +1938,13 @@ async function mostrarApoiadores(){
     <div class="carrossel"><button class="seta" data-d="-1" aria-label="Anterior">‹</button>
     <div class="janela"><div class="trilho">${data.map(a => {
       const url = linkApoiador(a);
-      const img = a.logo_url && urlSegura(a.logo_url) ? `<img src="${esc(a.logo_url)}" alt="">` : `<div class="ini">${esc(a.nome.trim()[0]||'★')}</div>`;
-      const acao = url ? `<span class="acao">${a.tipo_contato === 'whatsapp' ? '💬 Chamar no WhatsApp' : '📷 Ver no Instagram'}</span>` : '';
-      const corpo = `${img}<b>${esc(a.nome)}</b>${a.descricao ? `<div class="tiny">${esc(a.descricao)}</div>` : ''}${acao}`;
-      return url ? `<a class="slide" href="${url}" target="_blank" rel="noopener">${corpo}</a>` : `<div class="slide">${corpo}</div>`;
+      const banner = a.logo_url && urlSegura(a.logo_url);
+      const icone = a.tipo_contato === 'whatsapp' ? '💬' : '📷';
+      const corpo = banner
+        ? `<img class="banner" src="${esc(banner)}" alt="${esc(a.nome)}">${url ? `<span class="btn ouro clique">${icone} Clique aqui</span>` : ''}`
+        : `<div class="ini">${esc(a.nome.trim()[0]||'★')}</div><b>${esc(a.nome)}</b>${a.descricao ? `<div class="tiny">${esc(a.descricao)}</div>` : ''}${url ? `<span class="btn ouro clique">${icone} Clique aqui</span>` : ''}`;
+      const cls = banner ? 'slide com-banner' : 'slide';
+      return url ? `<a class="${cls}" href="${url}" target="_blank" rel="noopener">${corpo}</a>` : `<div class="${cls}">${corpo}</div>`;
     }).join('')}</div></div>
     <button class="seta" data-d="1" aria-label="Próximo">›</button></div>
     ${data.length > 1 ? `<div class="pontos-c">${data.map((_,i) => `<i data-i="${i}"></i>`).join('')}</div>` : ''}
@@ -1965,7 +1971,8 @@ function editarApoiador(a){
   const m = modal(`<h2>${a.id ? 'Editar apoiador' : 'Novo apoiador'}</h2>
     <label class="campo">Nome (pessoa, igreja ou empresa)</label><input type="text" id="aNome" value="${esc(a.nome)}">
     <label class="campo">Frase curta (opcional)</label><input type="text" id="aDesc" value="${esc(a.descricao||'')}" placeholder="Ex.: Igreja parceira · Rio de Janeiro">
-    <label class="campo">Link da logo ou foto (opcional)</label><input type="url" id="aLogo" value="${esc(a.logo_url||'')}" placeholder="https://...">
+    <label class="campo">Link do banner (imagem de 1200 × 600 px, opcional)</label><input type="url" id="aLogo" value="${esc(a.logo_url||'')}" placeholder="https://...">
+    <p class="tiny muted" style="margin:4px 0 0">Com banner, o cartão mostra só a imagem e o botão "Clique aqui". Sem banner, mostra o nome e a frase.</p>
     <label class="campo">O card leva para</label>
     <div class="seg"><button data-t="instagram" class="${a.tipo_contato!=='whatsapp'?'on':''}">Instagram</button><button data-t="whatsapp" class="${a.tipo_contato==='whatsapp'?'on':''}">WhatsApp</button></div>
     <input type="text" id="aCont" value="${esc(a.contato||'')}" style="margin-top:8px">
