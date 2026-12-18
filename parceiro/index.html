@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Central do Parceiro · Parceiros do Propósito</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#163a2c">
+<link rel="icon" href="/icone-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--verde:#1f4d3a;--verde2:#163a2c;--ouro:#c9a45c;--ouro2:#e4c47f;--off:#f6f2e8;--papel:#fffdf8;--tinta:#1d2b24;--tinta2:#55645b;--linha:#e3dccb;--erro:#b3261e;--ok:#2e7d4f}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--off);color:var(--tinta);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;color:var(--verde2);line-height:1.2;margin:0 0 .5em}
+a{color:var(--verde)}
+.topo{background:linear-gradient(160deg,#2b6650,var(--verde2));color:var(--off);padding:22px 20px 26px}
+.topo .in{max-width:880px;margin:0 auto}
+.topo small{letter-spacing:.16em;text-transform:uppercase;color:var(--ouro2);font-weight:700;font-size:.72rem}
+.topo h1{color:var(--off);font-size:1.7rem;margin:6px 0 0}
+.topo .sair{float:right;color:var(--off);opacity:.75;font-size:.85rem;background:none;border:0;cursor:pointer;font:inherit;text-decoration:underline}
+main{max-width:880px;margin:0 auto;padding:18px 16px 80px}
+.abas{display:flex;gap:6px;overflow-x:auto;padding:4px 0 14px;scrollbar-width:none}
+.abas button{flex:none;border:1px solid var(--linha);background:var(--papel);color:var(--tinta);border-radius:999px;padding:10px 16px;font:inherit;font-weight:600;font-size:.9rem;cursor:pointer}
+.abas button.on{background:var(--verde);color:var(--off);border-color:var(--verde)}
+.card{background:var(--papel);border:1px solid var(--linha);border-radius:18px;padding:22px;margin-bottom:14px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.kpi{background:var(--papel);border:1px solid var(--linha);border-radius:16px;padding:16px}
+.kpi b{display:block;font-family:Fraunces,Georgia,serif;font-size:1.9rem;color:var(--verde2)}
+.kpi span{font-size:.82rem;color:var(--tinta2)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--ouro);color:var(--verde2);font-weight:700;border:0;border-radius:999px;padding:13px 20px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none}
+.btn.sec{background:transparent;border:1.5px solid var(--verde);color:var(--verde)}
+.btn:disabled{opacity:.6}
+input{font:inherit;font-size:16px;padding:12px 14px;border:1.5px solid var(--linha);border-radius:12px;width:100%;background:#fff}
+label{display:grid;gap:6px;font-weight:600;font-size:.92rem;margin-bottom:12px}
+.link{font-family:ui-monospace,Menlo,monospace;font-size:.9rem;background:#fff;border:1px dashed var(--ouro);border-radius:12px;padding:12px;word-break:break-all;margin:10px 0}
+.estado{display:inline-block;border-radius:999px;padding:4px 12px;font-size:.82rem;font-weight:700;background:#e8efe9;color:var(--verde)}
+.nota{font-size:.86rem;color:var(--tinta2)}
+.erro{color:var(--erro);font-size:.9rem}
+.okmsg{color:var(--ok);font-size:.9rem}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--linha)}
+th{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--tinta2)}
+.mat{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--linha)}
+.mat:last-child{border:0}
+.passos{padding-left:20px;margin:0}.passos li{margin-bottom:8px}
+.troca{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0}
+.troca input{width:22px;height:22px;accent-color:var(--verde);flex:none}
+.login{max-width:420px;margin:40px auto}
+@media (max-width:620px){.kpis{grid-template-columns:1fr 1fr}.kpis .kpi:last-child{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header class="topo"><div class="in"><button class="sair" id="sair" hidden>Sair</button><small>Parceiros do Propósito</small><h1 id="ola">Central do Parceiro</h1></div></header>
+<main>
+  <section class="login card" id="telaLogin" hidden>
+    <h2>Entrar</h2>
+    <p class="nota">Use o mesmo e-mail da sua inscrição. Enviamos um link e um código de acesso, sem senha.</p>
+    <form id="fEmail"><label>Seu e-mail<input id="email" type="email" autocomplete="email" inputmode="email" required></label><button class="btn" id="btEmail">Receber acesso</button></form>
+    <form id="fCodigo" hidden><p class="nota" id="enviadoPara"></p><label>Código de 6 dígitos<input id="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="8" style="letter-spacing:6px;text-align:center;font-size:22px"></label><button class="btn" id="btCodigo">Entrar</button> <button class="btn sec" type="button" id="outroEmail">Usar outro e-mail</button></form>
+    <p class="erro" id="erroLogin" role="alert"></p>
+  </section>
+
+  <section id="telaAviso" class="card" hidden><h2 id="avisoTitulo"></h2><p id="avisoTexto"></p><p class="nota">Dúvidas? <a id="avisoZap" target="_blank" rel="noopener">Fale com o suporte no WhatsApp</a>.</p></section>
+
+  <div id="central" hidden>
+    <nav class="abas" id="abas" aria-label="Seções da central">
+      <button data-a="painel" class="on">Meu painel</button><button data-a="link">Meu link</button><button data-a="materiais">Materiais</button>
+      <button data-a="aprenda">Aprenda</button><button data-a="comissoes">Comissões</button><button data-a="suporte">Suporte</button>
+    </nav>
+
+    <section data-s="painel">
+      <div class="card"><p style="margin:0">Situação: <span class="estado" id="estado"></span></p><p class="nota" id="proximo" style="margin:10px 0 0"></p></div>
+      <div class="kpis"><div class="kpi"><b id="kVendas">0</b><span>vendas atribuídas</span></div><div class="kpi"><b id="kEstornos">0</b><span>reembolsos ou chargebacks</span></div><div class="kpi"><b id="kComissao">R$ 0,00</b><span>comissão informada pela Cakto</span></div></div>
+      <p class="nota" style="margin-top:12px">Estes números vêm dos avisos que a Cakto envia a cada venda. O valor oficial das suas comissões e dos seus saques é sempre o do seu <a href="https://app.cakto.com.br" target="_blank" rel="noopener">painel de afiliado na Cakto</a>.</p>
+    </section>
+
+    <section data-s="link" hidden>
+      <div class="card">
+        <h3>Seu link exclusivo</h3>
+        <div id="temLink" hidden><div class="link" id="meuLink"></div><button class="btn" id="copiar">Copiar link</button> <a class="btn sec" id="testar" target="_blank" rel="noopener">Testar abertura</a></div>
+        <p class="nota" id="semLink">Você ainda não cadastrou o seu link da Cakto.</p>
+      </div>
+      <div class="card" id="passosCakto">
+        <h3>Como pegar o seu link</h3>
+        <ol class="passos">
+          <li id="pConvite">Aceite o convite de afiliação do Devocional VP na Cakto, <b>com o e-mail da sua inscrição</b>.</li>
+          <li>No painel da Cakto, entre na área de afiliado e abra o produto Devocional Vida para o Propósito.</li>
+          <li>Copie o seu link exclusivo de divulgação.</li>
+          <li>Cole o link abaixo e salve. Depois toque em "Testar abertura".</li>
+        </ol>
+        <p id="convite" hidden><a class="btn sec" id="btConvite" target="_blank" rel="noopener">Abrir o convite na Cakto</a></p>
+        <form id="fLink"><label>Link exclusivo da Cakto<input id="inLink" type="url" placeholder="https://pay.cakto.com.br/..." required></label>
+          <label>E-mail da sua conta na Cakto <span class="nota">(se for diferente do e-mail da inscrição)</span><input id="inEmailCakto" type="email"></label>
+          <button class="btn">Salvar meu link</button><p class="erro" id="erroLink"></p><p class="okmsg" id="okLink"></p></form>
+      </div>
+    </section>
+
+    <section data-s="materiais" hidden><div class="card"><h3>Materiais de divulgação</h3><div id="listaMat"></div><p class="nota" id="semMat">Os materiais (artes para Stories e Feed, roteiros de Reels e mensagens para WhatsApp) estão sendo preparados e aparecem aqui assim que ficarem prontos.</p></div></section>
+
+    <section data-s="aprenda" hidden>
+      <div class="card"><h3>O Devocional VP em 1 minuto</h3><p>Um devocional diário que leva a Bíblia para as áreas reais da vida. A pessoa começa de graça: faz a sua Roda VP, escolhe 3 das 12 áreas e recebe reflexões, exercícios e tarefas práticas, com acompanhamento mensal e orientações para o seu perfil comportamental.</p><a class="btn sec" href="https://devocional.terradoproposito.com.br" target="_blank" rel="noopener">Conhecer o Devocional VP</a></div>
+      <div class="card"><h3>Como divulgar bem</h3><ul class="passos">
+        <li>Conte a sua experiência de verdade. Se ainda não usou, comece pela Roda VP grátis.</li>
+        <li>Convide para o primeiro passo gratuito (a Roda VP), não para "comprar".</li>
+        <li>Diga que você é parceiro(a) e recebe comissão quando alguém assina pelo seu link.</li>
+        <li>Nunca prometa resultados, renda ou cura, e não use depoimentos inventados.</li>
+        <li>Nada de spam: só mande para quem tem interesse.</li></ul></div>
+      <div class="card"><h3>Regras do programa</h3><p>Comissão de 20% sobre as vendas válidas atribuídas ao seu link, calculada e paga pela Cakto sobre o valor líquido. Nesta primeira turma, vale para a compra aprovada (sem comissão em renovações). Atribuição pelo último clique, janela de 30 dias.</p><a href="/parceiros-do-proposito/#regulamento" target="_blank" rel="noopener">Ler o regulamento completo</a></div>
+    </section>
+
+    <section data-s="comissoes" hidden>
+      <div class="card"><h3>Vendas atribuídas a você</h3><p class="nota">Sem dados de quem comprou, por privacidade. Valores como a Cakto informou.</p>
+        <table><thead><tr><th>Data</th><th>Plano</th><th>Situação</th><th>Comissão (Cakto)</th></tr></thead><tbody id="tbVendas"></tbody></table>
+        <p class="nota" id="semVendas">Ainda não há vendas pelo seu link.</p>
+        <a class="btn sec" href="https://app.cakto.com.br" target="_blank" rel="noopener" style="margin-top:12px">Ver extrato oficial na Cakto</a></div>
+    </section>
+
+    <section data-s="suporte" hidden>
+      <div class="card"><h3>Suporte individual</h3><p>Dúvidas pessoais, financeiras ou sobre o seu cadastro: fale direto com a gente.</p><a class="btn" id="zap" target="_blank" rel="noopener">Falar no WhatsApp</a></div>
+      <div class="card" id="cardGrupo" hidden><h3>Grupo dos parceiros</h3><p>Comunicados, campanhas, materiais e capacitação. A entrada é opcional.</p><a class="btn sec" id="grupo" target="_blank" rel="noopener">Entrar no grupo</a></div>
+      <div class="card"><h3>Suas preferências</h3>
+        <div class="troca"><span>Receber mensagens sobre o programa pelo WhatsApp</span><input type="checkbox" id="cMsg"></div>
+        <div class="troca"><span>Participar do grupo de parceiros no WhatsApp</span><input type="checkbox" id="cGrupo"></div>
+        <p class="nota">Para atualizar ou excluir os seus dados, fale com o suporte.</p></div>
+    </section>
+  </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+  var SB_URL = "https://lrmagkeylspfjkbqdjcb.supabase.co";
+  var ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxybWFna2V5bHNwZmprYnFkamNiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNTMyMTUsImV4cCI6MjExMTgyOTIxNX0.ckeqhsugJEu96lKVwHsKdA706b59HJOWtHisdddUuDY";
+  var API = SB_URL + "/functions/v1/dv-parceiros", ENTRAR = SB_URL + "/functions/v1/dv-entrar";
+  var sb = supabase.createClient(SB_URL, ANON, { auth: { persistSession: true, detectSessionInUrl: false } });
+  var $ = function (id) { return document.getElementById(id); };
+  var D = null, emailPedido = "";
+  var ESTADO = { aprovado: "Aprovado · falta o cadastro na Cakto", cakto_pendente: "Aguardando o cadastro na Cakto", cakto_concluido: "Link cadastrado · em conferência", ativo: "Ativo" };
+  var PLANO = { mensal: "Mensal", anual: "Anual", vitalicio: "Vitalício", trimestral: "Trimestral" };
+  var EVENTO = { purchase_approved: "Venda aprovada", subscription_renewed: "Renovação", refund: "Reembolso", chargeback: "Chargeback", subscription_canceled: "Assinatura cancelada", subscription_cancelled: "Assinatura cancelada" };
+  var reais = function (v) { return (Number(v) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }); };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+
+  function mostrar(t) { ["telaLogin", "telaAviso", "central"].forEach(function (x) { $(x).hidden = x !== t; }); $("sair").hidden = t === "telaLogin"; }
+  function api(corpo) {
+    return sb.auth.getSession().then(function (s) {
+      var tk = s.data.session && s.data.session.access_token;
+      return fetch(API, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tk }, body: JSON.stringify(corpo) })
+        .then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); });
+    });
+  }
+
+  // ---------- login (mesmo login do app do Devocional) ----------
+  $("fEmail").onsubmit = function (e) {
+    e.preventDefault(); $("erroLogin").textContent = "";
+    emailPedido = $("email").value.trim().toLowerCase(); if (!emailPedido) return;
+    $("btEmail").disabled = true;
+    fetch(ENTRAR, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: emailPedido, destino: "parceiro" }) })
+      .then(function () { $("fEmail").hidden = true; $("fCodigo").hidden = false; $("enviadoPara").textContent = "Se " + emailPedido + " for de um parceiro aprovado, chegou um e-mail com o link e o código (veja também o spam)."; $("codigo").focus(); })
+      .catch(function () { $("erroLogin").textContent = "Sem conexão. Tente de novo."; })
+      .finally(function () { $("btEmail").disabled = false; });
+  };
+  $("outroEmail").onclick = function () { $("fCodigo").hidden = true; $("fEmail").hidden = false; };
+  $("fCodigo").onsubmit = function (e) {
+    e.preventDefault(); var token = $("codigo").value.replace(/\D/g, ""); if (token.length < 6) return;
+    $("btCodigo").disabled = true; $("erroLogin").textContent = "";
+    sb.auth.verifyOtp({ email: emailPedido, token: token, type: "email" })
+      .then(function (r) { return r.error ? sb.auth.verifyOtp({ email: emailPedido, token: token, type: "magiclink" }) : r; })
+      .then(function (r) { if (r.error) throw r.error; carregar(); })
+      .catch(function () { $("erroLogin").textContent = "Código inválido ou vencido. Peça um novo."; })
+      .finally(function () { $("btCodigo").disabled = false; });
+  };
+  $("sair").onclick = function () { sb.auth.signOut().then(function () { location.href = location.pathname; }); };
+
+  // ---------- central ----------
+  function carregar() {
+    api({ acao: "central" }).then(function (x) {
+      if (x.s === 401) return mostrar("telaLogin");
+      if (x.s === 403 && !x.j.status) return aviso("Acesso não encontrado", "Este e-mail não está na lista de parceiros. Se você se inscreveu com outro e-mail, saia e entre com ele.", "5521969013920");
+      if (x.s === 403) return aviso(x.j.status === "suspenso" ? "Participação suspensa" : "Inscrição em análise", x.j.error, "5521969013920");
+      if (x.s !== 200) return aviso("Não consegui carregar", "Tente de novo em instantes.", "5521969013920");
+      D = x.j; desenhar(); mostrar("central");
+    }).catch(function () { aviso("Sem conexão", "Confira a internet e tente de novo.", "5521969013920"); });
+  }
+  function aviso(t, txt, zap) { $("avisoTitulo").textContent = t; $("avisoTexto").textContent = txt; $("avisoZap").href = "https://wa.me/" + zap; mostrar("telaAviso"); }
+  function desenhar() {
+    var p = D.parceiro, r = D.resumo || {};
+    $("ola").textContent = "Olá, " + String(p.nome || "").split(" ")[0] + "!";
+    $("estado").textContent = ESTADO[p.status] || p.status;
+    $("proximo").textContent = p.link_afiliado ? "Tudo certo para divulgar. Compartilhe propósito, inspire transformação." : "Próximo passo: aceitar o convite na Cakto e cadastrar o seu link (aba Meu link).";
+    $("kVendas").textContent = r.vendas || 0; $("kEstornos").textContent = r.estornos || 0; $("kComissao").textContent = reais(r.comissao_informada);
+    // link
+    $("temLink").hidden = !p.link_afiliado; $("semLink").hidden = !!p.link_afiliado;
+    if (p.link_afiliado) { $("meuLink").textContent = p.link_afiliado; $("testar").href = p.link_afiliado; $("inLink").value = p.link_afiliado; }
+    if (p.email_cakto && p.email_cakto !== p.email) $("inEmailCakto").value = p.email_cakto;
+    if (D.convite_cakto) { $("convite").hidden = false; $("btConvite").href = D.convite_cakto; }
+    // materiais
+    var m = Array.isArray(D.materiais) ? D.materiais : [];
+    $("semMat").hidden = m.length > 0;
+    $("listaMat").innerHTML = m.map(function (x) { return '<div class="mat"><div><b>' + esc(x.titulo) + '</b><div class="nota">' + esc(x.tipo || "") + '</div></div><a class="btn sec" href="' + esc(x.url) + '" target="_blank" rel="noopener">Abrir</a></div>'; }).join("");
+    // comissões
+    var u = r.ultimas || [];
+    $("semVendas").hidden = u.length > 0;
+    $("tbVendas").innerHTML = u.map(function (v) { return "<tr><td>" + new Date(v.em).toLocaleDateString("pt-BR") + "</td><td>" + esc(PLANO[v.plano] || v.plano || "-") + "</td><td>" + esc(EVENTO[v.evento] || v.evento) + "</td><td>" + (v.comissao_cakto == null ? "-" : reais(v.comissao_cakto)) + "</td></tr>"; }).join("");
+    // suporte
+    $("zap").href = "https://wa.me/" + (D.suporte || "5521969013920") + "?text=" + encodeURIComponent("Olá! Sou " + p.nome + ", parceiro(a) do Parceiros do Propósito, e preciso de ajuda.");
+    $("cardGrupo").hidden = !D.grupo; if (D.grupo) $("grupo").href = D.grupo;
+    var c = D.consentimentos || {}; $("cMsg").checked = !!c.whatsapp_mensagens; $("cGrupo").checked = !!c.grupo_whatsapp;
+  }
+  [].forEach.call(document.querySelectorAll("#abas button"), function (b) {
+    b.onclick = function () {
+      [].forEach.call(document.querySelectorAll("#abas button"), function (x) { x.classList.toggle("on", x === b); });
+      [].forEach.call(document.querySelectorAll("[data-s]"), function (s) { s.hidden = s.getAttribute("data-s") !== b.getAttribute("data-a"); });
+    };
+  });
+  $("copiar").onclick = function () { var t = D.parceiro.link_afiliado; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { $("copiar").textContent = "Copiado!"; setTimeout(function () { $("copiar").textContent = "Copiar link"; }, 1800); }).catch(function () { prompt("Copie o seu link:", t); }); };
+  $("fLink").onsubmit = function (e) {
+    e.preventDefault(); $("erroLink").textContent = ""; $("okLink").textContent = "";
+    api({ acao: "salvar_link", link: $("inLink").value.trim(), email_cakto: $("inEmailCakto").value.trim() || null }).then(function (x) {
+      if (x.s !== 200) { $("erroLink").textContent = x.j.error || "Não consegui salvar."; return; }
+      $("okLink").textContent = "Link salvo! Faça um teste de abertura."; carregar();
+    });
+  };
+  function trocar(tipo, el) { api({ acao: "consentir", tipo: tipo, concedido: el.checked }).then(function (x) { if (x.s !== 200) el.checked = !el.checked; else carregar(); }); }
+  $("cMsg").onchange = function () { trocar("whatsapp_mensagens", this); };
+  $("cGrupo").onchange = function () { trocar("grupo_whatsapp", this); };
+
+  // entrada: link do e-mail (token_hash) ou sessão guardada
+  var u = new URL(location.href), th = u.searchParams.get("token_hash");
+  var pronto = th ? sb.auth.verifyOtp({ token_hash: th, type: u.searchParams.get("type") || "magiclink" }).then(function () { history.replaceState(null, "", location.pathname); }) : Promise.resolve();
+  pronto.then(function () { return sb.auth.getSession(); }).then(function (s) { if (s.data.session) carregar(); else mostrar("telaLogin"); });
+})();
+</script>
+</body>
+</html>
