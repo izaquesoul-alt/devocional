@@ -86,12 +86,12 @@ th{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ti
       <div class="card" id="passosCakto">
         <h3>Como pegar o seu link</h3>
         <ol class="passos">
-          <li id="pConvite">Aceite o convite de afiliação do Devocional VP na Cakto, <b>com o e-mail da sua inscrição</b>.</li>
+          <li id="pConvite">Aceite os 2 convites de afiliação do Devocional VP na Cakto (planos Mensal e Anual, e plano Vitalício), <b>com o e-mail da sua inscrição</b>.</li>
           <li>No painel da Cakto, entre na área de afiliado e abra o produto Devocional Vida para o Propósito.</li>
           <li>Copie o seu link exclusivo de divulgação.</li>
           <li>Cole o link abaixo e salve. Depois toque em "Testar abertura".</li>
         </ol>
-        <p id="convite" hidden><a class="btn sec" id="btConvite" target="_blank" rel="noopener">Abrir o convite na Cakto</a></p>
+        <p id="convite" hidden><a class="btn sec" id="btConvite" target="_blank" rel="noopener">Convite: planos Mensal e Anual</a> <a class="btn sec" id="btConviteVit" target="_blank" rel="noopener" hidden>Convite: plano Vitalício</a></p>
         <form id="fLink"><label>Link exclusivo da Cakto<input id="inLink" type="url" placeholder="https://pay.cakto.com.br/..." required></label>
           <label>E-mail da sua conta na Cakto <span class="nota">(se for diferente do e-mail da inscrição)</span><input id="inEmailCakto" type="email"></label>
           <button class="btn">Salvar meu link</button><p class="erro" id="erroLink"></p><p class="okmsg" id="okLink"></p></form>
@@ -196,6 +196,8 @@ th{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ti
     if (p.link_afiliado) { $("meuLink").textContent = p.link_afiliado; $("testar").href = p.link_afiliado; $("inLink").value = p.link_afiliado; }
     if (p.email_cakto && p.email_cakto !== p.email) $("inEmailCakto").value = p.email_cakto;
     if (D.convite_cakto) { $("convite").hidden = false; $("btConvite").href = D.convite_cakto; }
+    var conviteVit = D.convite_vitalicio || "https://app.cakto.com.br/affiliate/invite/f4c0bda5-1a6c-40d0-81ac-1dd59f52c77c"; // produto Vitalício na Cakto
+    if (conviteVit) { $("convite").hidden = false; $("btConviteVit").hidden = false; $("btConviteVit").href = conviteVit; }
     // materiais
     var m = Array.isArray(D.materiais) ? D.materiais : [];
     $("semMat").hidden = m.length > 0;
