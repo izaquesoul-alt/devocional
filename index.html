@@ -205,6 +205,8 @@ nav.menu button{background:none;border:0;display:flex;flex-direction:column;alig
 nav.menu button span{font-size:20px;line-height:1.1}
 nav.menu button.on{color:var(--ouro);font-weight:600}
 nav.menu button[hidden]{display:none}
+@media (max-width:959px){nav.menu button.so-lateral{display:none}}
+.parc-passos{margin:0;padding-left:20px;line-height:1.7}
 @media (min-width:960px){
   nav.menu{top:0;right:auto;width:240px;border-top:0;border-right:1px solid var(--linha);flex-direction:column;justify-content:flex-start;padding:22px 14px;background:var(--floresta)}
   nav.menu .marca-lat{display:block;font:700 18px/1.15 Fraunces,serif;padding:4px 10px 22px}
@@ -360,6 +362,7 @@ nav.menu{--tx3:#c3cdb4;--linha:#2f6b50}
     <button data-ir="livros"><span>📚</span>Livros</button>
     <button data-ir="jornada"><span>🏅</span>Jornada</button>
     <button data-ir="historico"><span>📖</span>Já feitos</button>
+    <button data-ir="parceiro" class="so-lateral"><span>🤝</span>Seja parceiro</button>
     <button data-ir="conta"><span>⚙︎</span>Conta</button>
   </div>
 </nav>
@@ -1205,7 +1208,7 @@ async function avisoPremio(){
 function ir(t){
   S.tela = t;
   $$('#menu button').forEach(b => b.classList.toggle('on', b.dataset.ir === t));
-  ({ hoje: telaHoje, biblia: () => telaBiblia(), jornada: telaJornada, roda: telaMinhaRoda, desafios: telaDesafios, livros: telaLivros, historico: telaHistorico, conta: telaConta })[t]();
+  ({ hoje: telaHoje, biblia: () => telaBiblia(), jornada: telaJornada, roda: telaMinhaRoda, desafios: telaDesafios, livros: telaLivros, historico: telaHistorico, parceiro: telaParceiro, conta: telaConta })[t]();
   window.scrollTo(0,0);
 }
 $$('#menu button').forEach(b => b.onclick = () => ir(b.dataset.ir));
@@ -1580,6 +1583,25 @@ async function telaHistorico(){
 }
 
 /* ================= Conta ================= */
+function parceiroCardHTML(){
+  return `<div class="card"><h3>🤝 O único devocional que se paga</h3><p class="small muted">Você usa, indica e ganha. Seja um Parceiro do Propósito e receba comissão por cada assinatura feita pelo seu link.</p><button class="btn ouro" onclick="ir('parceiro')">Quero saber mais</button></div>`;
+}
+function telaParceiro(){
+  app.innerHTML = cabecalho() + `<div class="hero" style="background:linear-gradient(160deg,#1D6043,#123D2B 65%)">
+    <div class="rotulo">Parceiros do Propósito</div>
+    <h1 style="margin:8px 0">O único devocional que se paga</h1>
+    <p style="color:#ffffffd8">Você usa, indica e ganha. Estamos empenhados em ver você crescer em todas as áreas da vida, inclusive na financeira.</p></div>
+  <div class="card"><h3>Como funciona</h3>
+    <ol class="parc-passos">
+      <li>Faça a sua inscrição no programa.</li>
+      <li>Depois da aprovação, você recebe o seu link exclusivo de divulgação.</li>
+      <li>Indique o Devocional para quem você ama e receba <b>20% de comissão</b> em cada assinatura feita pelo seu link.</li>
+    </ol>
+    <p class="small muted" style="margin:12px 0 0">Você também recebe materiais prontos para divulgar e acompanha tudo na sua Central do Parceiro. O valor que você ganha depende das vendas feitas pelo seu link.</p></div>
+  <a class="btn ouro largo" href="/parceiros-do-proposito/" target="_blank" rel="noopener">Quero ser parceiro</a>
+  <a class="btn claro largo" href="/parceiro/" target="_blank" rel="noopener" style="margin-top:10px">Já sou parceiro · abrir minha Central</a>
+  <div style="height:20px"></div>`;
+}
 function telaConta(){
   const e = S.estado;
   app.innerHTML = cabecalho() + `<h1>Minha conta</h1>
@@ -1591,6 +1613,7 @@ function telaConta(){
       ? `<div class="card"><h3>Seu perfil no Mapa VP</h3><p class="small muted" style="margin-bottom:0">${PERFIL_NOME[e.perfil.perfil_disc]}. O quadro "Para o seu perfil" está liberado em todos os devocionais.</p></div>` + conviteSessaoHTML('Converse com o Izaque', 'Numa sessão experimental gratuita, vocês olham juntos o seu perfil e a sua Roda da Vida e você sai com um plano de próximos passos.')
       : conviteMapaHTML('Descubra o seu perfil', 'Com o Mapa VP, cada devocional passa a trazer uma dica e um exercício feitos para o seu jeito de ser.', false)}
     ${instalarCardHTML()}
+    ${parceiroCardHTML()}
     ${e.cortesia ? `<div class="card"><h3>Seu acesso de cortesia</h3><p class="small muted" style="margin-bottom:0">O seu acesso funciona em um aparelho por vez. Ao entrar em outro, este sai sozinho. O que você já fez fica guardado.</p></div>` : ''}
     <div class="card"><h3>Trocar a senha</h3><p class="small muted">Você entra com o seu e-mail e a sua senha.</p>
       <input type="password" id="novaSenha" placeholder="Nova senha (mínimo 8 caracteres)" autocomplete="new-password">
