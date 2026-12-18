@@ -392,7 +392,7 @@ footer .assinatura{font-family:Fraunces,Georgia,serif;font-style:italic;color:va
   var rastrear = function (ev, d) { try { window.Funil && window.Funil.track(ev, d || null, { now: true }); } catch (e) {} };
   f.perfil.addEventListener("change", function(){ document.getElementById("lOutro").hidden = f.perfil.value !== "outro"; });
   var comecou = false;
-  f.addEventListener("input", function(){ if (!comecou) { comecou = true; rastrear("parceiro_form_start"); } });
+  f.addEventListener("input", function(){ if (!comecou) { comecou = true; rastrear("cta_click", { rotulo: "parceiro_form_start" }); } });
   // botão fixo no celular: aparece depois do topo e some perto do formulário
   var fixo = document.getElementById("fixo"), insc = document.getElementById("inscricao");
   addEventListener("scroll", function(){ var r = insc.getBoundingClientRect(); fixo.classList.toggle("ver", scrollY > 500 && r.top > innerHeight); }, { passive: true });
@@ -424,7 +424,7 @@ footer .assinatura{font-family:Fraunces,Georgia,serif;font-style:italic;color:va
       .then(function(r){ return r.json().then(function(j){ return { s: r.status, j: j }; }); })
       .then(function(x){
         if (x.s === 200) {
-          rastrear("parceiro_inscricao", { perfil: corpo.perfil });
+          rastrear("cta_click", { rotulo: "parceiro_inscricao", perfil: corpo.perfil });
           f.hidden = true; var ok = document.getElementById("ok");
           if (x.j.ja) ok.querySelector("p").textContent = x.j.mensagem;
           ok.hidden = false; ok.focus(); return;
