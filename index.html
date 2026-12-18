@@ -351,6 +351,15 @@ const PLANOS = [
   { id:'anual', nome:'Anual', preco:'149,90', por:'/ano', url:'https://pay.cakto.com.br/a9zrss6', destaque:'Mais escolhido', mes:'ou 12x de R$ 15,49 no cartão · 3 meses grátis', nota:'Um ano inteiro de devocional, com a Roda refeita todo mês.', bonus:'Mapa VP completo de presente, com a dica personalizada para o seu perfil em todos os devocionais' },
   { id:'vitalicio', nome:'Vitalício', preco:'297,90', por:'uma vez', url:'https://pay.cakto.com.br/q4dzdb4_1494358', ate:'2027-01-06T23:59:59-03:00', destaque:'Oferta de fundador · só até 06/01', mes:'ou 12x de R$ 30,77 no cartão', nota:'Pague uma vez e use para sempre, com tudo o que vier depois.', bonus:'Mapa VP completo de presente, com a dica personalizada para o seu perfil em todos os devocionais' },
 ];
+const WHATS_API = '5521986379967';   // número oficial (API): responde RODA, VIDA, DEVOCIONAL e "Quero o link do meu devocional"
+const GRUPO = '';                      // convite do grupo Terra do Propósito (preencher quando o Izaque mandar)
+const INSTA = 'izaquetrindade_';
+function whatsGrupoHTML(){
+  return `<div class="card"><h3 style="margin-top:0">📲 Receba o link no seu WhatsApp</h3>
+    <p class="small muted">Para abrir o seu devocional de qualquer lugar. Toque, envie a mensagem que já vem escrita, e o link chega na hora.</p>
+    <a class="btn claro largo" href="https://wa.me/${WHATS_API}?text=${encodeURIComponent('Quero o link do meu devocional')}" target="_blank" rel="noopener" data-funil="whatsapp_click">Receber no meu WhatsApp</a>
+    ${GRUPO ? `<a class="btn ouro largo" style="margin-top:10px" href="${GRUPO}" target="_blank" rel="noopener" data-funil="whatsapp_click">Entrar no grupo Terra do Propósito</a>` : ''}</div>`;
+}
 const planosVisiveis = () => PLANOS.filter(p => !p.ate || Date.now() < Date.parse(p.ate));
 const CHECKOUT = PLANOS[1].url;
 const rastrear = (ev, dados) => { try { window.Funil && window.Funil.track(ev, dados || null); } catch {} };
@@ -660,10 +669,17 @@ function telaLogin(msg){
 
 function telaCadastro(){
   mostrarMenu(false); document.body.classList.remove('couro');
+  const veioDoInsta = utmGuardada().utm_source === 'instagram';   // quem veio do Direct já passou pela trava de seguidor
+  let seguiu = veioDoInsta;
   rastrear('cta_click', { acao: 'comecar_gratis' });
   app.innerHTML = `<div class="topo"><div class="marca">Roda VP<small>${PRODUTO}</small></div></div>
   <h1>Faça a sua Roda VP grátis</h1>
   <p class="muted">Em uns 4 minutos você dá uma nota para as 12 áreas da sua vida e vê onde está o seu maior desafio. Depois escolhe 3 áreas e recebe o 1º devocional completo, com versículo, reflexão, exercício, tarefa e oração.</p>
+  ${veioDoInsta ? '' : `<div class="convite" id="cSiga"><div class="tiny" style="color:var(--ouro);letter-spacing:1.5px;text-transform:uppercase;font-weight:700">Passo 1</div>
+    <h3 style="margin:8px 0 6px">Siga @${INSTA} no Instagram</h3>
+    <p class="small muted" style="margin:0 0 12px">A Roda VP e o 1º devocional são um presente para quem caminha com a gente. Seguir ajuda esta palavra a chegar em mais pessoas que precisam dela.</p>
+    <a class="btn ouro" id="cSeguir" href="https://instagram.com/${INSTA}" target="_blank" rel="noopener">Seguir no Instagram</a>
+    <button class="link" id="cJaSigo" style="margin-left:10px">Já sigo</button></div>`}
   <label class="campo" for="cNome">Seu nome</label><input type="text" id="cNome" maxlength="60" autocomplete="name" placeholder="Como você quer ser chamado">
   <label class="campo" for="cEmail">Seu e-mail</label><input type="email" id="cEmail" autocomplete="email" placeholder="seu@email.com">
   <label class="campo" for="cTel">Seu WhatsApp com DDD</label><input type="tel" id="cTel" inputmode="tel" autocomplete="tel" placeholder="(21) 99999-9999">
@@ -679,6 +695,9 @@ function telaCadastro(){
   <button class="link" style="display:block;margin:10px auto 24px" id="cVoltar">Voltar</button>`;
   window.scrollTo(0,0);
   $('#cVoltar').onclick = () => telaLogin();
+  const marcarSeguiu = (como) => { seguiu = true; rastrear('cta_click', { acao: 'seguir_instagram', como }); const c = $('#cSiga'); if (c) c.innerHTML = `<div class="small"><b>✓ Obrigado por seguir @${INSTA}!</b> Agora é só preencher abaixo.</div>`; };
+  if ($('#cSeguir')) $('#cSeguir').onclick = () => setTimeout(() => marcarSeguiu('botao'), 600);
+  if ($('#cJaSigo')) $('#cJaSigo').onclick = () => marcarSeguiu('ja_sigo');
   $('#cCod').onkeydown = ev => { if (ev.key === 'Enter') $('#cEntrar').click(); };
   $('#cEntrar').onclick = async () => {
     const email = $('#cEmail').value.trim().toLowerCase(), token = $('#cCod').value.replace(/\D/g, '');
@@ -696,6 +715,7 @@ function telaCadastro(){
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { toast('Confira o e-mail'); $('#cEmail').focus(); return; }
     if (telefone.length < 10) { toast('Digite o WhatsApp com DDD'); $('#cTel').focus(); return; }
     if (!$('#cAceite').checked) { toast('Marque o aceite para continuar'); return; }
+    if (!seguiu) { toast(`Siga @${INSTA} para liberar a sua Roda 🙏`); $('#cSiga')?.scrollIntoView({ behavior:'smooth', block:'center' }); return; }
     $('#cIr').disabled = true; $('#cIr').textContent = 'Preparando a sua Roda…';
     try {
       const r = await fetch(`${SUPABASE_URL}/functions/v1/dv-degustar`, { method:'POST', headers:{ 'Content-Type':'application/json', apikey: ANON },
@@ -750,7 +770,7 @@ function telaDegustacao(){
   } else { corpo = `<div class="degu-faixa">Degustação · Dia 1 de presente</div>` + devocionalHTML(d, h); titPlanos = 'Quando quiser continuar'; subPlanos = 'Todos os dias liberados nas suas 3 áreas.'; }
   const roda = e.roda?.notas ? `<div class="secao">Sua Roda VP</div><div class="card">${rodaSVG(e.roda.notas, areas)}
     <p class="small muted" style="text-align:center;margin:6px 0 0">Suas áreas: <b>${areas.map(a => AREAS[a]).join(' · ')}</b></p></div>` : '';
-  app.innerHTML = topo + corpo + planosHTML(titPlanos, subPlanos) + roda + '<div style="height:24px"></div>';
+  app.innerHTML = topo + corpo + (h.bloqueado ? '' : whatsGrupoHTML()) + planosHTML(titPlanos, subPlanos) + (h.bloqueado ? whatsGrupoHTML() : '') + roda + '<div style="height:24px"></div>';
   window.scrollTo(0,0);
   if (d && !h.bloqueado && !h.feito) ligarDevocional(h);
   if ($('#reler')) $('#reler').onclick = () => modal(devocionalHTML(d, h), m => ligarDevocional(h, m));
