@@ -348,8 +348,8 @@ const SITE = 'devocional.terradoproposito.com.br';
 // Planos na Cakto. O vitalício só aparece no lançamento (até 06/01/2027, 23h59).
 const PLANOS = [
   { id:'mensal', nome:'Mensal', preco:'16,97', por:'/mês', url:'', nota:'Todos os dias liberados. Cancele quando quiser.' },
-  { id:'anual', nome:'Anual', preco:'149,90', por:'/ano', url:'', destaque:'Mais escolhido', mes:'equivale a R$ 12,49 por mês · 3 meses grátis', nota:'Um ano inteiro de devocional, com a Roda refeita todo mês.', bonus:'Mapa VP completo de presente, com a dica personalizada para o seu perfil em todos os devocionais' },
-  { id:'vitalicio', nome:'Vitalício', preco:'297,90', por:'uma vez', url:'', ate:'2027-01-06T23:59:59-03:00', destaque:'Oferta de fundador · só até 06/01', nota:'Pague uma vez e use para sempre, com tudo o que vier depois.', bonus:'Mapa VP completo de presente, com a dica personalizada para o seu perfil em todos os devocionais' },
+  { id:'anual', nome:'Anual', preco:'149,90', por:'/ano', url:'', destaque:'Mais escolhido', mes:'ou em até 12x no cartão · equivale a R$ 12,49 por mês', nota:'Um ano inteiro de devocional, com a Roda refeita todo mês.', bonus:'Mapa VP completo de presente, com a dica personalizada para o seu perfil em todos os devocionais' },
+  { id:'vitalicio', nome:'Vitalício', preco:'297,90', por:'uma vez', url:'', ate:'2027-01-06T23:59:59-03:00', destaque:'Oferta de fundador · só até 06/01', mes:'ou em até 12x no cartão', nota:'Pague uma vez e use para sempre, com tudo o que vier depois.', bonus:'Mapa VP completo de presente, com a dica personalizada para o seu perfil em todos os devocionais' },
 ];
 const planosVisiveis = () => PLANOS.filter(p => !p.ate || Date.now() < Date.parse(p.ate));
 const CHECKOUT = PLANOS[1].url;
