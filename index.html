@@ -205,7 +205,9 @@ nav.menu button{background:none;border:0;display:flex;flex-direction:column;alig
 nav.menu button span{font-size:20px;line-height:1.1}
 nav.menu button.on{color:var(--ouro);font-weight:600}
 nav.menu button[hidden]{display:none}
-@media (max-width:959px){nav.menu button.so-lateral{display:none}}
+nav.menu button i{font-style:normal}
+nav.menu .rot-lat{display:none}
+@media (min-width:960px){nav.menu .rot-lat{display:inline}nav.menu .rot-mob{display:none}}
 .parc-passos{margin:0;padding-left:20px;line-height:1.7}
 @media (min-width:960px){
   nav.menu{top:0;right:auto;width:240px;border-top:0;border-right:1px solid var(--linha);flex-direction:column;justify-content:flex-start;padding:22px 14px;background:var(--floresta)}
@@ -362,7 +364,7 @@ nav.menu{--tx3:#c3cdb4;--linha:#2f6b50}
     <button data-ir="livros"><span>📚</span>Livros</button>
     <button data-ir="jornada"><span>🏅</span>Jornada</button>
     <button data-ir="historico"><span>📖</span>Já feitos</button>
-    <button data-ir="parceiro" class="so-lateral"><span>🤝</span>Seja parceiro</button>
+    <button data-ir="parceiro"><span>🤝</span><i class="rot-lat">Seja parceiro</i><i class="rot-mob">Parceiro</i></button>
     <button data-ir="conta"><span>⚙︎</span>Conta</button>
   </div>
 </nav>
