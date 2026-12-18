@@ -179,6 +179,18 @@ label.campo{display:block;font-size:13px;color:var(--tx2);margin:12px 0 5px}
 .desafio .capa .dias{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;font-weight:600}
 .desafio .capa h2{font-size:28px;margin:4px 0 0}
 .desafio .corpo{padding:16px 20px 20px}
+.degu-faixa{display:inline-block;margin:6px 0 10px;padding:5px 12px;border-radius:999px;background:#3a3220;color:var(--ouro);font-size:12px;font-weight:700;letter-spacing:.5px}
+.planos{margin:18px 0}
+.planos h2{margin:0 0 4px}
+.plano{position:relative;border-radius:20px;padding:18px;margin:12px 0;background:var(--p1);box-shadow:inset 0 0 0 1px var(--linha)}
+.plano.top{background:linear-gradient(160deg,#2b2414,#1c1c1e 75%);box-shadow:inset 0 0 0 2px var(--ouro)}
+.plano .selo{display:inline-block;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#1a1405;background:var(--ouro);border-radius:999px;padding:3px 10px;margin-bottom:8px}
+.plano .pn{font-weight:700;font-size:15px}
+.plano .pp{font:700 30px Georgia,serif;margin:4px 0 2px}
+.plano .pp small{font:600 14px Inter,sans-serif;color:var(--tx2)}
+.plano .pp span{font:500 14px Inter,sans-serif;color:var(--tx2)}
+.plano .bonus{margin:8px 0 12px;color:var(--ouro);font-weight:600;font-size:14px}
+.perfil-box.degu-bloq{min-height:320px}
 .oferta{border-radius:20px;padding:18px;margin:16px 0;background:linear-gradient(135deg,#3a2f17,#1c1c1e);box-shadow:inset 0 0 0 1px #4d4128}
 .oferta .tiny{color:var(--ouro)}
 /* menu: barra inferior no celular, lateral no computador */
@@ -333,7 +345,14 @@ const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZ
 const PRODUTO = 'Devocional Vida para o Propósito';   // nome do produto: trocar aqui se mudar
 const PRODUTO_CURTO = 'Devocional VP';
 const SITE = 'devocional.terradoproposito.com.br';
-const CHECKOUT = '';
+// Planos na Cakto. O vitalício só aparece no lançamento (até 06/01/2027, 23h59).
+const PLANOS = [
+  { id:'mensal', nome:'Mensal', preco:'16,97', por:'/mês', url:'', nota:'Todos os dias liberados. Cancele quando quiser.' },
+  { id:'anual', nome:'Anual', preco:'149,90', por:'/ano', url:'', destaque:'Mais escolhido', mes:'equivale a R$ 12,49 por mês · 3 meses grátis', nota:'Um ano inteiro de devocional, com a Roda refeita todo mês.', bonus:'Mapa VP completo de presente, com a dica personalizada para o seu perfil em todos os devocionais' },
+  { id:'vitalicio', nome:'Vitalício', preco:'297,90', por:'uma vez', url:'', ate:'2027-01-06T23:59:59-03:00', destaque:'Oferta de fundador · só até 06/01', nota:'Pague uma vez e use para sempre, com tudo o que vier depois.', bonus:'Mapa VP completo de presente, com a dica personalizada para o seu perfil em todos os devocionais' },
+];
+const planosVisiveis = () => PLANOS.filter(p => !p.ate || Date.now() < Date.parse(p.ate));
+const CHECKOUT = PLANOS[1].url;
 const rastrear = (ev, dados) => { try { window.Funil && window.Funil.track(ev, dados || null); } catch {} };
 const PERFIL_NOME = { D: 'Dominância', I: 'Influência', S: 'Estabilidade', C: 'Conformidade' };
 const zapCoach = () => { const p = S.estado?.perfil?.perfil_disc; return `https://wa.me/${WHATS}?text=${encodeURIComponent(`Olá, Izaque! Faço o Devocional Vida para o Propósito${p ? ` e meu perfil no Mapa VP é ${PERFIL_NOME[p]}` : ''}. Quero agendar a sessão experimental gratuita.`)}`; };
@@ -396,6 +415,34 @@ async function carregarPerfil(d, raiz=document){
       <button class="link" style="margin-top:8px" data-liberar-mapa>Já fiz o Mapa, liberar</button></div></div>`;
     ligarConvites(box);
   } else box.remove();
+}
+function linkPlano(p){
+  if (!p.url) return `https://wa.me/${WHATS}?text=${encodeURIComponent(`Olá, Izaque! Quero o plano ${p.nome} do Devocional Vida para o Propósito.`)}`;
+  let u = p.url;
+  try { const x = new URL(u); const em = S.estado?.email; if (em && !x.searchParams.get('email')) x.searchParams.set('email', em); u = x.toString(); } catch {}
+  try { return window.Funil ? window.Funil.checkoutUrl(u) : u; } catch { return u; }
+}
+function planosHTML(titulo, sub){
+  return `<div class="planos" id="planos">${titulo ? `<h2>${titulo}</h2>` : ''}${sub ? `<p class="muted" style="margin:0 0 6px">${sub}</p>` : ''}
+  ${planosVisiveis().map(p => `<div class="plano ${p.id==='anual'?'top':''}">${p.destaque ? `<div class="selo">${p.destaque}</div>` : ''}
+    <div class="pn">${p.nome}</div><div class="pp"><small>R$</small> ${p.preco} <span>${p.por}</span></div>
+    ${p.mes ? `<div class="tiny" style="color:var(--ouro)">${p.mes}</div>` : ''}
+    <p class="small muted" style="margin:8px 0">${p.nota}</p>
+    ${p.bonus ? `<p class="bonus">🎁 ${p.bonus}</p>` : ''}
+    <a class="btn ${p.id==='anual'?'ouro':'claro'} largo" href="${linkPlano(p)}" data-funil="${p.url?'offer_click':'whatsapp_click'}" data-plano="${p.id}" ${p.url?'':'target="_blank" rel="noopener"'}>Quero o ${p.nome.toLowerCase()}</a></div>`).join('')}
+  <p class="tiny muted" style="text-align:center">Pix ou cartão, pagamento seguro pela Cakto. Use o mesmo e-mail do seu cadastro: o acesso é liberado na hora.</p></div>`;
+}
+function ligarPlanos(raiz=document){
+  $$('[data-plano]', raiz).forEach(a => a.addEventListener('click', () => rastrear('cta_click', { acao: 'plano', plano: a.dataset.plano })));
+}
+function telaPlanos(){
+  mostrarMenu(false); document.body.classList.remove('couro');
+  app.innerHTML = `<div class="topo"><div class="marca">${PRODUTO_CURTO}</div></div>` + planosHTML('Escolha o seu plano', 'Roda VP, 3 áreas por vez, um devocional por dia com versículo, reflexão, exercício, tarefa e oração.') +
+    `<button class="btn claro largo" id="gratis">Prefiro começar grátis pela Roda VP</button><button class="link" style="display:block;margin:12px auto" id="voltar">Voltar</button>`;
+  ligarPlanos();
+  $('#gratis').onclick = telaCadastro;
+  $('#voltar').onclick = () => S.estado?.logado ? carregar() : telaLogin();
+  window.scrollTo(0,0);
 }
 const linkCheckout = () => { try { return window.Funil ? window.Funil.checkoutUrl(CHECKOUT) : CHECKOUT; } catch { return CHECKOUT; } };            // link do checkout da Cakto (preencher quando o produto for criado)
 const TAG = 'terradopropos-20'; // afiliado Amazon
@@ -473,8 +520,18 @@ $('#marcaLat').innerHTML = `${PRODUTO}<small>Terra do Propósito</small>`;
 function mostrarMenu(sim){ $('#menu').hidden = !sim; document.body.classList.toggle('com-menu', sim); document.body.classList.remove('couro'); }
 
 /* ================= Entrada ================= */
+function guardarUtm(){
+  try {
+    const u = new URL(location.href), o = {};
+    ['utm_source','utm_medium','utm_campaign','utm_content','utm_term','origem'].forEach(k => { const v = u.searchParams.get(k); if (v) o[k] = v.slice(0,120); });
+    if (Object.keys(o).length) sessionStorage.setItem('dv:utm', JSON.stringify(o));
+  } catch {}
+}
+const utmGuardada = () => { try { return JSON.parse(sessionStorage.getItem('dv:utm') || '{}'); } catch { return {}; } };
 async function iniciar(){
+  guardarUtm();
   const u = new URL(location.href);
+  const pedido = u.searchParams.get('comecar') ? 'comecar' : u.searchParams.get('planos') ? 'planos' : '';
   const th = u.searchParams.get('token_hash');
   if (th) {
     app.innerHTML = '<div class="carregando">Entrando…</div>';
@@ -483,7 +540,8 @@ async function iniciar(){
     if (error) { telaLogin('Esse link já foi usado ou venceu. Peça um novo abaixo.'); return; }
   }
   const { data:{ session } } = await sb.auth.getSession();
-  if (!session) { telaLogin(); return; }
+  if (pedido) history.replaceState(null, '', u.pathname);
+  if (!session) { pedido === 'comecar' ? telaCadastro() : pedido === 'planos' ? telaPlanos() : telaLogin(); return; }
   await carregar();
 }
 
@@ -505,6 +563,7 @@ async function carregar(){
   if (!e.perfil?.nome) return telaNome();
   if (!e.roda) return telaRoda('inicial');
   if ((e.perfil.areas||[]).length !== 3) return telaEscolha();
+  if (e.degustacao) return telaDegustacao();
   if (e.reavaliar) return telaAvisoReavaliar();
   mostrarMenu(true);
   ir(S.tela);
@@ -516,8 +575,7 @@ function telaLogin(msg){
   mostrarMenu(false);
   document.body.classList.add('couro');
   if (!telaLogin.vista) { telaLogin.vista = 1; const v = () => rastrear('page_view', { tela: 'capa', titulo: document.title.slice(0,80), path: location.pathname }); window.Funil ? v() : addEventListener('load', v); }
-  const assinar = CHECKOUT ? linkCheckout() : `https://wa.me/${WHATS}?text=${encodeURIComponent('Olá, Izaque! Quero assinar o Devocional Vida para o Propósito.')}`;
-  app.innerHTML = `<button class="entrar-topo" id="abrirEntrar">Já sou assinante · <b>Entrar</b></button>
+  app.innerHTML = `<button class="entrar-topo" id="abrirEntrar">Já tenho cadastro · <b>Entrar</b></button>
   <div class="capa-couro">
   <h1 class="sr">Devocional Vida para o Propósito</h1>
   <p class="lema">Um passo por dia, em cada área da vida</p>
@@ -528,14 +586,16 @@ function telaLogin(msg){
     <li>Exercícios e tarefas práticas, com indicações de leitura</li>
     <li>A cada mês você refaz a sua Roda e vê o quanto avançou</li>
   </ul>
-  <a class="btn ouro largo" href="${assinar}" data-funil="${CHECKOUT ? 'offer_click' : 'whatsapp_click'}" ${CHECKOUT ? '' : 'target="_blank" rel="noopener"'}>Quero assinar</a>
+  <button class="btn ouro largo" id="comecarGratis" data-funil="cta_click">Fazer minha Roda VP grátis</button>
+  <p class="tiny" style="text-align:center;margin:10px 0 0;color:#c9b493">De presente: a sua Roda, as suas 3 áreas e o 1º devocional completo.</p>
+  <button class="btn claro largo" id="verPlanos" style="margin-top:14px">Ver os planos</button>
   <p class="tiny" style="text-align:center;margin-top:14px;color:#c9b493">Dúvidas? <a href="https://wa.me/${WHATS}" data-funil="whatsapp_click" target="_blank" rel="noopener">Fale com o Izaque no WhatsApp</a></p>
   </div>
   <div class="entrar-modal" id="entrarModal" ${msg || instalado() ? '' : 'hidden'}>
     <div class="card">
       <button class="fechar" id="fecharEntrar" aria-label="Fechar">×</button>
       <h3>Entrar no Devocional</h3>
-      <p class="small muted">Digite o e-mail usado na compra. Enviamos um link de acesso, sem senha.</p>
+      <p class="small muted">Digite o e-mail do seu cadastro ou da compra. Enviamos um link de acesso, sem senha.</p>
       ${msg ? `<div class="aviso">${esc(msg)}</div>` : ''}
       <input type="email" id="email" placeholder="seu@email.com" autocomplete="email">
       <div id="boxSenha" hidden><input type="password" id="senha" placeholder="Sua senha" autocomplete="current-password" style="margin-top:10px"></div>
@@ -549,6 +609,8 @@ function telaLogin(msg){
       <button class="link" id="modoSenha" style="display:block;margin:10px auto 0">Já criei uma senha · entrar com senha</button>
     </div>
   </div>`;
+  $('#comecarGratis').onclick = telaCadastro;
+  $('#verPlanos').onclick = telaPlanos;
   const modal = $('#entrarModal');
   $('#abrirEntrar').onclick = () => { modal.hidden = false; setTimeout(()=>$('#email').focus(), 50); };
   $('#fecharEntrar').onclick = () => { modal.hidden = true; };
@@ -589,11 +651,111 @@ function telaLogin(msg){
     try {
       const r = await fetch(`${SUPABASE_URL}/functions/v1/dv-entrar`, { method:'POST', headers:{ 'Content-Type':'application/json', apikey: ANON }, body: JSON.stringify({ email }) });
       if (!r.ok) throw new Error();
-      $('#okmsg').innerHTML = `Pronto! Se <b>${esc(email)}</b> tiver uma assinatura, o e-mail chega em instantes (confira também o spam). Toque no botão do e-mail ou digite aqui o código que vem nele.`;
+      $('#okmsg').innerHTML = `Pronto! Se <b>${esc(email)}</b> tiver cadastro, o e-mail chega em instantes (confira também o spam). Toque no botão do e-mail ou digite aqui o código que vem nele.`;
       $('#boxCodigo').hidden = false; $('#enviar').textContent = 'Reenviar e-mail';
     } catch { toast('Não consegui enviar. Tente de novo.'); }
     $('#enviar').disabled = false;
   };
+}
+
+function telaCadastro(){
+  mostrarMenu(false); document.body.classList.remove('couro');
+  rastrear('cta_click', { acao: 'comecar_gratis' });
+  app.innerHTML = `<div class="topo"><div class="marca">Roda VP<small>${PRODUTO}</small></div></div>
+  <h1>Faça a sua Roda VP grátis</h1>
+  <p class="muted">Em uns 4 minutos você dá uma nota para as 12 áreas da sua vida e vê onde está o seu maior desafio. Depois escolhe 3 áreas e recebe o 1º devocional completo, com versículo, reflexão, exercício, tarefa e oração.</p>
+  <label class="campo" for="cNome">Seu nome</label><input type="text" id="cNome" maxlength="60" autocomplete="name" placeholder="Como você quer ser chamado">
+  <label class="campo" for="cEmail">Seu e-mail</label><input type="email" id="cEmail" autocomplete="email" placeholder="seu@email.com">
+  <label class="campo" for="cTel">Seu WhatsApp com DDD</label><input type="tel" id="cTel" inputmode="tel" autocomplete="tel" placeholder="(21) 99999-9999">
+  <label class="check" style="font-weight:500;font-size:14px;align-items:flex-start"><input type="checkbox" id="cAceite"> <span>Aceito receber o meu devocional e avisos por e-mail e WhatsApp, e concordo com a <a href="https://terradoproposito.com.br/privacidade.html" target="_blank" rel="noopener">política de privacidade</a>.</span></label>
+  <button class="btn ouro largo" id="cIr" style="margin-top:14px">Começar a minha Roda</button>
+  <p class="small muted" id="cMsg" style="margin:10px 0 0"></p>
+  <div id="cCodigo" hidden>
+    <label class="campo" for="cCod">Código de 6 números que chegou no e-mail</label>
+    <input type="text" id="cCod" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="000000" style="letter-spacing:6px;text-align:center;font-size:22px">
+    <button class="btn ouro largo" id="cEntrar" style="margin-top:10px">Entrar com o código</button>
+  </div>
+  <p class="tiny muted" style="margin-top:16px">🔒 Seus dados ficam com o Izaque e não são repassados. Você pode pedir para apagar quando quiser.</p>
+  <button class="link" style="display:block;margin:10px auto 24px" id="cVoltar">Voltar</button>`;
+  window.scrollTo(0,0);
+  $('#cVoltar').onclick = () => telaLogin();
+  $('#cCod').onkeydown = ev => { if (ev.key === 'Enter') $('#cEntrar').click(); };
+  $('#cEntrar').onclick = async () => {
+    const email = $('#cEmail').value.trim().toLowerCase(), token = $('#cCod').value.replace(/\D/g, '');
+    if (token.length < 6) { toast('Digite o código completo'); return; }
+    $('#cEntrar').disabled = true;
+    let r = await sb.auth.verifyOtp({ email, token, type: 'email' });
+    if (r.error) r = await sb.auth.verifyOtp({ email, token, type: 'magiclink' });
+    $('#cEntrar').disabled = false;
+    if (r.error) { toast('Código errado ou vencido. Tente de novo.'); return; }
+    await carregar();
+  };
+  $('#cIr').onclick = async () => {
+    const nome = $('#cNome').value.trim(), email = $('#cEmail').value.trim().toLowerCase(), telefone = $('#cTel').value.replace(/\D/g, '');
+    if (nome.length < 2) { toast('Digite o seu nome'); $('#cNome').focus(); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { toast('Confira o e-mail'); $('#cEmail').focus(); return; }
+    if (telefone.length < 10) { toast('Digite o WhatsApp com DDD'); $('#cTel').focus(); return; }
+    if (!$('#cAceite').checked) { toast('Marque o aceite para continuar'); return; }
+    $('#cIr').disabled = true; $('#cIr').textContent = 'Preparando a sua Roda…';
+    try {
+      const r = await fetch(`${SUPABASE_URL}/functions/v1/dv-degustar`, { method:'POST', headers:{ 'Content-Type':'application/json', apikey: ANON },
+        body: JSON.stringify({ nome, email, telefone, aceite: true, utm: utmGuardada() }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || 'Não consegui cadastrar agora. Tente de novo.');
+      rastrear('lead', { origem: 'roda_vp' });
+      if (j.modo === 'direto' && j.token_hash) {
+        const { error } = await sb.auth.verifyOtp({ token_hash: j.token_hash, type: 'magiclink' });
+        if (error) throw new Error('Não consegui entrar agora. Tente de novo.');
+        await carregar(); return;
+      }
+      $('#cMsg').innerHTML = `Este e-mail já tem cadastro. Mandamos um link de acesso para <b>${esc(email)}</b> (confira também o spam). Toque no botão do e-mail ou digite aqui o código que vem nele.`;
+      $('#cCodigo').hidden = false; $('#cIr').textContent = 'Reenviar e-mail';
+    } catch(e) { toast(e.message || 'Não consegui cadastrar agora.'); $('#cIr').textContent = 'Começar a minha Roda'; }
+    $('#cIr').disabled = false;
+  };
+}
+
+/* ================= Degustação (dia 1 grátis, dia 2 pela metade) ================= */
+function bloqueadoHTML(d){
+  return `<div class="hero" style="background:linear-gradient(160deg,${CAPA[d.area][1]},#0b0f1a 75%)">
+    <div class="rotulo">Devocional do dia · ${AREAS[d.area]} · Dia ${d.dia} de 30</div>
+    <div class="ref">${esc(d.referencia || d.titulo)}${d.referencia ? ' <span style="font-size:.6em;opacity:.7;letter-spacing:1px">ALMEIDA</span>' : ''}</div>
+    ${d.versiculo ? `<div class="verso">${esc(d.versiculo)}</div>` : ''}</div>
+  <div class="card leitura"><h2>${esc(d.titulo)}</h2><div class="texto">${paras(d.texto)}</div>
+    <div class="perfil-box bloq degu-bloq"><div class="borrado" aria-hidden="true">
+      <div class="bloco"><b>Exercício</b>Um exercício prático para levar esta reflexão para a sua rotina de hoje, passo a passo, com calma.</div>
+      <div class="bloco" style="margin-top:14px"><b>Tarefa do dia</b>Uma tarefa simples para você viver o que leu e escrever o que sentiu ao longo do dia.</div>
+      <div class="oracao" style="margin-top:14px"><b>🙏 Oração</b><p>Uma oração para entregar a Deus esta área da sua vida e pedir direção para o próximo passo.</p></div>
+    </div>
+    <div class="sobre"><div class="tit">Continue o seu devocional</div>
+      <p class="small"><b>O exercício, a tarefa e a oração de hoje</b> são liberados assim que você escolhe um plano. Tudo o que você já fez fica guardado.</p>
+      <a class="btn ouro" href="#planos" id="irPlanos">Liberar o meu dia 2</a></div></div>
+  </div>`;
+}
+function telaDegustacao(){
+  mostrarMenu(false); document.body.classList.remove('couro');
+  const e = S.estado, h = e.hoje || {}, d = h.devocional;
+  const areas = e.perfil?.areas || [];
+  const topo = `<div class="topo"><div class="marca">${PRODUTO_CURTO}<small>Olá, ${esc(primeiroNome(e.perfil?.nome))}</small></div><button class="link" onclick="sair()">Sair</button></div>`;
+  let corpo, titPlanos, subPlanos;
+  if (!d) { corpo = `<div class="card">Não encontrei o seu devocional agora. <button class="link" onclick="carregar()">Tentar de novo</button></div>`; titPlanos = 'Escolha o seu plano'; }
+  else if (h.bloqueado) { corpo = `<div class="degu-faixa">Degustação · Dia 2</div>` + bloqueadoHTML(d); titPlanos = 'Libere o seu dia 2 agora'; subPlanos = 'E siga com as suas 3 áreas, um devocional por dia.'; }
+  else if (h.feito) {
+    corpo = `<div class="degu-faixa">Degustação · Dia 1 concluído ✓</div>
+      <div class="card"><h2 style="margin-top:0">Amém! Você fez o seu 1º devocional 🙌</h2>
+      <p class="muted">Amanhã o seu <b>dia 2</b> estará esperando aqui. Vamos te lembrar por e-mail logo cedo.</p>
+      <p class="muted" style="margin-bottom:14px">Quer seguir sem pausa, com as 3 áreas e todos os dias liberados? Escolha um plano abaixo.</p>
+      <button class="btn claro largo" id="reler">Reler o devocional de hoje</button></div>`;
+    titPlanos = 'Continue a sua caminhada';
+  } else { corpo = `<div class="degu-faixa">Degustação · Dia 1 de presente</div>` + devocionalHTML(d, h); titPlanos = 'Quando quiser continuar'; subPlanos = 'Todos os dias liberados nas suas 3 áreas.'; }
+  const roda = e.roda?.notas ? `<div class="secao">Sua Roda VP</div><div class="card">${rodaSVG(e.roda.notas, areas)}
+    <p class="small muted" style="text-align:center;margin:6px 0 0">Suas áreas: <b>${areas.map(a => AREAS[a]).join(' · ')}</b></p></div>` : '';
+  app.innerHTML = topo + corpo + planosHTML(titPlanos, subPlanos) + roda + '<div style="height:24px"></div>';
+  window.scrollTo(0,0);
+  if (d && !h.bloqueado && !h.feito) ligarDevocional(h);
+  if ($('#reler')) $('#reler').onclick = () => modal(devocionalHTML(d, h), m => ligarDevocional(h, m));
+  if ($('#irPlanos')) $('#irPlanos').onclick = ev => { ev.preventDefault(); rastrear('cta_click', { acao: 'liberar_dia2' }); $('#planos').scrollIntoView({ behavior:'smooth' }); };
+  ligarPlanos();
 }
 
 function telaSemAssinatura(){
@@ -601,8 +763,8 @@ function telaSemAssinatura(){
   app.innerHTML = `<div class="topo"><div class="marca">${PRODUTO}</div></div>
   <div class="card"><h2>Sua assinatura não está ativa</h2>
   <p class="muted">O e-mail <b>${esc(S.estado.email)}</b> não tem uma assinatura ativa agora. Se você assinou com outro e-mail, saia e entre com ele.</p>
-  ${CHECKOUT ? `<a class="btn ouro largo" href="${linkCheckout()}" data-funil="offer_click">Assinar agora</a>` : ''}
-  <button class="btn claro largo" style="margin-top:10px" onclick="sair()">Sair</button></div>`;
+  <button class="btn claro largo" style="margin-top:10px" onclick="sair()">Sair</button></div>` + planosHTML('Volte para o seu devocional', 'Tudo o que você já fez continua guardado.');
+  ligarPlanos();
 }
 
 function telaNome(){
@@ -1045,7 +1207,7 @@ function ligarDevocional(h, raiz=document){
   const d = h.devocional;
   const salvar = async () => rpc('dv_concluir', { p_devocional: d.id, p_tarefa: !!$('#tarefa', raiz)?.checked, p_anotacao: $('#anot', raiz).value.trim() || null, p_resposta: ($('#resposta', raiz)?.value || '').trim() || null });
   const concluir = async () => {
-    try { await salvar(); S.estado = await rpc('dv_estado'); toast('Amém! Devocional concluído 🙌'); telaHoje(); }
+    try { await salvar(); S.estado = await rpc('dv_estado'); toast('Amém! Devocional concluído 🙌'); fecharModais(); S.estado.degustacao ? telaDegustacao() : telaHoje(); }
     catch(e){ toast('Não consegui salvar. Tente de novo.'); }
   };
   if ($('#concluir', raiz)) $('#concluir', raiz).onclick = () => { $('#concluir', raiz).disabled = true; concluir(); };
@@ -1448,6 +1610,7 @@ function editarApoiador(a){
 }
 
 /* ================= Modal ================= */
+function fecharModais(){ document.querySelectorAll('.modal').forEach(m => m.remove()); }
 function modal(html, depois){
   const m = document.createElement('div'); m.className = 'modal';
   m.innerHTML = `<div class="folha"><button class="fechar" aria-label="Fechar">✕</button>${html}</div>`;
