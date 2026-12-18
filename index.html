@@ -588,6 +588,7 @@ async function carregar(){
   } catch(e){ app.innerHTML = `<div class="card">Não consegui carregar agora. <button class="link" onclick="carregar()">Tentar de novo</button></div>`; return; }
   const e = S.estado;
   if (!e.logado) return telaLogin();
+  if (e.bloqueio) return sairPorBloqueio(e.bloqueio);
   if (!e.ativo) return telaSemAssinatura();
   if (!e.perfil?.nome) return telaNome();
   if (!e.roda) return telaRoda('inicial');
@@ -694,19 +695,19 @@ function telaCadastro(){
   let seguiu = veioDoInsta;
   rastrear('cta_click', { acao: 'comecar_gratis' });
   app.innerHTML = `<div class="topo"><div class="marca">Roda VP<small>${PRODUTO}</small></div></div>
-  ${temConvite ? `<div class="convite"><b>🎁 Você recebeu um convite</b><p class="small muted" style="margin:6px 0 0">Cadastre-se abaixo e o seu acesso completo ao Devocional é liberado, sem pagamento. Se você já tem cadastro, use o mesmo e-mail.</p></div>` : ''}
-  <h1>Faça a sua Roda VP grátis</h1>
-  <p class="muted">Em uns 4 minutos você dá uma nota para as 12 áreas da sua vida e vê onde está o seu maior desafio. Depois escolhe 3 áreas e recebe o 1º devocional completo, com versículo, reflexão, exercício, tarefa e oração.</p>
+  ${temConvite ? `<div class="convite"><b>🎁 Você recebeu um convite</b><p class="small muted" style="margin:6px 0 0">Digite o seu e-mail e o seu acesso completo ao Devocional é liberado, sem pagamento e sem senha. O acesso é pessoal e funciona em um aparelho por vez.</p></div>` : ''}
+  <h1>${temConvite ? 'Entre com o seu e-mail' : 'Faça a sua Roda VP grátis'}</h1>
+  <p class="muted" ${temConvite ? 'hidden' : ''}>Em uns 4 minutos você dá uma nota para as 12 áreas da sua vida e vê onde está o seu maior desafio. Depois escolhe 3 áreas e recebe o 1º devocional completo, com versículo, reflexão, exercício, tarefa e oração.</p>
   ${veioDoInsta ? '' : `<div class="convite" id="cSiga"><div class="tiny" style="color:var(--ouro);letter-spacing:1.5px;text-transform:uppercase;font-weight:700">Passo 1</div>
     <h3 style="margin:8px 0 6px">Siga @${INSTA} no Instagram</h3>
     <p class="small muted" style="margin:0 0 12px">A Roda VP e o 1º devocional são um presente para quem caminha com a gente. Seguir ajuda esta palavra a chegar em mais pessoas que precisam dela.</p>
     <a class="btn ouro" id="cSeguir" href="https://instagram.com/${INSTA}" target="_blank" rel="noopener">Seguir no Instagram</a>
     <button class="link" id="cJaSigo" style="margin-left:10px">Já sigo</button></div>`}
-  <label class="campo" for="cNome">Seu nome</label><input type="text" id="cNome" maxlength="60" autocomplete="name" placeholder="Como você quer ser chamado">
+  <div ${temConvite ? 'hidden' : ''}><label class="campo" for="cNome">Seu nome</label><input type="text" id="cNome" maxlength="60" autocomplete="name" placeholder="Como você quer ser chamado"></div>
   <label class="campo" for="cEmail">Seu e-mail</label><input type="email" id="cEmail" autocomplete="email" placeholder="seu@email.com">
-  <label class="campo" for="cTel">Seu WhatsApp com DDD</label><input type="tel" id="cTel" inputmode="tel" autocomplete="tel" placeholder="(21) 99999-9999">
-  <label class="check" style="font-weight:500;font-size:14px;align-items:flex-start"><input type="checkbox" id="cAceite"> <span>Aceito receber o meu devocional e avisos por e-mail e WhatsApp, e concordo com a <a href="https://terradoproposito.com.br/privacidade.html" target="_blank" rel="noopener">política de privacidade</a>.</span></label>
-  <button class="btn ouro largo" id="cIr" style="margin-top:14px">Começar a minha Roda</button>
+  <div ${temConvite ? 'hidden' : ''}><label class="campo" for="cTel">Seu WhatsApp com DDD</label><input type="tel" id="cTel" inputmode="tel" autocomplete="tel" placeholder="(21) 99999-9999"></div>
+  <label class="check" style="font-weight:500;font-size:14px;align-items:flex-start"><input type="checkbox" id="cAceite"> <span>Aceito receber o meu devocional e avisos por e-mail${temConvite ? '' : ' e WhatsApp'}, e concordo com a <a href="https://terradoproposito.com.br/privacidade.html" target="_blank" rel="noopener">política de privacidade</a>.</span></label>
+  <button class="btn ouro largo" id="cIr" style="margin-top:14px">${temConvite ? 'Entrar no Devocional' : 'Começar a minha Roda'}</button>
   <p class="small muted" id="cMsg" style="margin:10px 0 0"></p>
   <div id="cCodigo" hidden>
     <label class="campo" for="cCod">Código de 6 números que chegou no e-mail</label>
@@ -733,16 +734,17 @@ function telaCadastro(){
   };
   $('#cIr').onclick = async () => {
     const nome = $('#cNome').value.trim(), email = $('#cEmail').value.trim().toLowerCase(), telefone = $('#cTel').value.replace(/\D/g, '');
-    if (nome.length < 2) { toast('Digite o seu nome'); $('#cNome').focus(); return; }
+    if (!temConvite && nome.length < 2) { toast('Digite o seu nome'); $('#cNome').focus(); return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { toast('Confira o e-mail'); $('#cEmail').focus(); return; }
-    if (telefone.length < 10) { toast('Digite o WhatsApp com DDD'); $('#cTel').focus(); return; }
+    if (!temConvite && telefone.length < 10) { toast('Digite o WhatsApp com DDD'); $('#cTel').focus(); return; }
     if (!$('#cAceite').checked) { toast('Marque o aceite para continuar'); return; }
     if (!seguiu) { toast(`Siga @${INSTA} para liberar a sua Roda 🙏`); $('#cSiga')?.scrollIntoView({ behavior:'smooth', block:'center' }); return; }
-    $('#cIr').disabled = true; $('#cIr').textContent = 'Preparando a sua Roda…';
+    $('#cIr').disabled = true; $('#cIr').textContent = temConvite ? 'Entrando…' : 'Preparando a sua Roda…';
     try {
       const r = await fetch(`${SUPABASE_URL}/functions/v1/dv-degustar`, { method:'POST', headers:{ 'Content-Type':'application/json', apikey: ANON },
-        body: JSON.stringify({ nome, email, telefone, aceite: true, utm: utmGuardada() }) });
+        body: JSON.stringify({ nome, email, telefone, aceite: true, convite: conviteGuardado() || undefined, utm: utmGuardada() }) });
       const j = await r.json().catch(() => ({}));
+      if (j.convite === 'invalido') { try { localStorage.removeItem('dv:convite'); } catch {} toast(j.error); telaCadastro(); return; }
       if (!r.ok) throw new Error(j.error || 'Não consegui cadastrar agora. Tente de novo.');
       rastrear('lead', { origem: 'roda_vp' });
       if (j.modo === 'direto' && j.token_hash) {
@@ -752,7 +754,7 @@ function telaCadastro(){
       }
       $('#cMsg').innerHTML = `Este e-mail já tem cadastro. Mandamos um link de acesso para <b>${esc(email)}</b> (confira também o spam). Toque no botão do e-mail ou digite aqui o código que vem nele.`;
       $('#cCodigo').hidden = false; $('#cIr').textContent = 'Reenviar e-mail';
-    } catch(e) { toast(e.message || 'Não consegui cadastrar agora.'); $('#cIr').textContent = 'Começar a minha Roda'; }
+    } catch(e) { toast(e.message || 'Não consegui cadastrar agora.'); $('#cIr').textContent = temConvite ? 'Entrar no Devocional' : 'Começar a minha Roda'; }
     $('#cIr').disabled = false;
   };
 }
@@ -1380,10 +1382,10 @@ function telaConta(){
       ? `<div class="card"><h3>Seu perfil no Mapa VP</h3><p class="small muted" style="margin-bottom:0">${PERFIL_NOME[e.perfil.perfil_disc]}. O quadro "Para o seu perfil" está liberado em todos os devocionais.</p></div>` + conviteSessaoHTML('Converse com o Izaque', 'Numa sessão experimental gratuita, vocês olham juntos o seu perfil e a sua Roda da Vida e você sai com um plano de próximos passos.')
       : conviteMapaHTML('Descubra o seu perfil', 'Com o Mapa VP, cada devocional passa a trazer uma dica e um exercício feitos para o seu jeito de ser.', false)}
     ${instalarCardHTML()}
-    <div class="card"><h3>Entrar com senha (opcional)</h3><p class="small muted">Você pode continuar entrando pelo link do e-mail. Se preferir, crie uma senha e use "entrar com senha" na tela inicial.</p>
+    ${e.cortesia ? `<div class="card"><h3>Seu acesso de cortesia</h3><p class="small muted" style="margin-bottom:0">A entrada é só pelo seu e-mail, sem senha, e funciona em um aparelho por vez. Ao entrar em outro, este sai sozinho. O que você já fez fica guardado.</p></div>` : `<div class="card"><h3>Entrar com senha (opcional)</h3><p class="small muted">Você pode continuar entrando pelo link do e-mail. Se preferir, crie uma senha e use "entrar com senha" na tela inicial.</p>
       <input type="password" id="novaSenha" placeholder="Nova senha (mínimo 8 caracteres)" autocomplete="new-password">
       <input type="password" id="novaSenha2" placeholder="Repita a senha" autocomplete="new-password" style="margin-top:8px">
-      <button class="btn claro" id="salvarSenha" style="margin-top:10px">Salvar senha</button></div>
+      <button class="btn claro" id="salvarSenha" style="margin-top:10px">Salvar senha</button></div>`}
     ${S.coach ? `<div class="card" style="box-shadow:inset 0 0 0 1px rgba(217,169,95,.45)"><h3>Área do Izaque</h3><p class="small muted">Só você vê esta parte.</p><button class="btn ouro" id="admDesafios">Gerenciar desafios</button> <button class="btn claro" id="admCortesias" style="margin-top:8px">Acessos de cortesia</button> <button class="btn claro" id="admVersiculos" style="margin-top:8px">Versículos</button> <button class="btn claro" id="admApoiadores" style="margin-top:8px">Apoiadores do projeto</button></div>` : ''}
     <div class="card"><h3>Precisa de ajuda?</h3><p class="small muted">Fale direto com o Izaque.</p><a class="btn claro" href="https://wa.me/${WHATS}" target="_blank" rel="noopener">WhatsApp</a></div>
     <div class="card"><h3>Biblioteca Terra do Propósito</h3><p class="small muted">Livros indicados para cada área da vida.</p><a class="btn claro" href="https://biblioteca.terradoproposito.com.br/" target="_blank" rel="noopener">Abrir a Biblioteca</a></div>
@@ -1396,7 +1398,7 @@ function telaConta(){
   });
   ligarInstalar();
   ligarConvites();
-  $('#salvarSenha').onclick = async () => {
+  if ($('#salvarSenha')) $('#salvarSenha').onclick = async () => {
     const a = $('#novaSenha').value, b = $('#novaSenha2').value;
     if (a.length < 8) { toast('Use pelo menos 8 caracteres'); return; }
     if (a !== b) { toast('As senhas não são iguais'); return; }
@@ -1411,6 +1413,22 @@ function telaConta(){
   if ($('#admVersiculos')) $('#admVersiculos').onclick = () => adminVersiculos();
   if ($('#admApoiadores')) $('#admApoiadores').onclick = adminApoiadores;
 }
+/* Cortesia: um aparelho por vez (vale o último login) e entrada só pelo e-mail */
+const MSG_BLOQUEIO = {
+  outro_aparelho: 'O seu acesso foi aberto em outro aparelho, e a cortesia funciona em um aparelho por vez. Para continuar neste, peça um novo link com o seu e-mail.',
+  so_email: 'O acesso de cortesia é só pelo e-mail, sem senha. Digite o seu e-mail e enviamos o link.',
+};
+async function sairPorBloqueio(motivo){
+  fecharModais();
+  await sb.auth.signOut({ scope: 'local' }).catch(() => {});
+  S.estado = null; S.tela = 'hoje'; telaLogin(MSG_BLOQUEIO[motivo] || MSG_BLOQUEIO.outro_aparelho);
+}
+async function conferirAparelho(){
+  if (!S.estado?.cortesia || document.hidden) return;
+  try { if ((await rpc('dv_aparelho_ok')) === false && S.estado?.cortesia) sairPorBloqueio('outro_aparelho'); } catch {}
+}
+document.addEventListener('visibilitychange', conferirAparelho);
+setInterval(conferirAparelho, 60000);
 async function sair(){ await sb.auth.signOut(); S.estado=null; telaLogin(); }
 
 /* ================= Gerenciar desafios (só o Izaque) ================= */
@@ -1464,7 +1482,7 @@ async function adminCortesias(){
   try { lista = await rpc('dv_cortesias'); } catch { toast('Não consegui carregar'); return; }
   const fmt = d => new Date(d).toLocaleDateString('pt-BR');
   const m = modal(`<h2>Acessos de cortesia</h2>
-    <p class="small muted">Libere o Devocional sem pagamento para quem vai divulgar. A pessoa entra pela tela inicial em "Já sou assinante · Entrar", com o e-mail que você cadastrar aqui.</p>
+    <p class="small muted">Libere o Devocional sem pagamento para quem vai divulgar. A pessoa entra pela tela inicial em "Já tenho cadastro · Entrar", com o e-mail que você cadastrar aqui, sem senha. Cada cortesia funciona em um aparelho por vez.</p>
     <button class="btn ouro largo" id="cLinks" style="margin-bottom:12px">🔗 Links de convite (uso único)</button>
     <div class="card" style="background:var(--p1)">
       <label class="campo">E-mail da pessoa</label><input type="email" id="cEmail" placeholder="pessoa@email.com">
@@ -1522,7 +1540,7 @@ async function adminConvites(){
   const fmt = d => new Date(d).toLocaleDateString('pt-BR');
   const livres = lista.filter(c => !c.usado_em && !c.cancelado_em);
   const m = modal(`<h2>Links de convite</h2>
-    <p class="small muted">Cada link dá <b>acesso completo e sem prazo</b> a uma pessoa. Depois que alguém se cadastra com ele, o link para de funcionar, então não adianta repassar.</p>
+    <p class="small muted">Cada link dá <b>acesso completo e sem prazo</b> a uma pessoa. Depois que alguém se cadastra com ele, o link para de funcionar, então não adianta repassar. A pessoa entra só com o e-mail, sem senha, e o acesso funciona em <b>um aparelho por vez</b>.</p>
     <div class="card" style="background:var(--p1)">
       <label class="campo">Quantos links</label><input type="number" id="kQtd" min="1" max="50" value="1">
       <label class="campo">Anotação (opcional)</label><input type="text" id="kNota" placeholder="Ex.: testadores de dezembro">
