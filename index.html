@@ -180,6 +180,7 @@ label.campo{display:block;font-size:13px;color:var(--tx2);margin:12px 0 5px}
 .desafio .capa *{position:relative;z-index:1}
 .desafio .capa .dias{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;font-weight:600}
 .desafio .capa h2{font-size:28px;margin:4px 0 0}
+.desafio .capa-banner{width:100%;aspect-ratio:2/1;object-fit:cover;display:block}
 .desafio .corpo{padding:16px 20px 20px;flex:1;display:flex;flex-direction:column}
 .desafio .corpo .btn{margin-top:auto}
 .esteira.varios{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding:2px 2px 10px;margin:0 -2px;scrollbar-width:thin}
@@ -219,6 +220,9 @@ nav.menu .rot-lat{display:none}
 .vitrine{display:flex;width:100%;min-width:0;max-width:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:18px;background:var(--p1);box-shadow:inset 0 0 0 1px var(--linha)}
 .vitrine::-webkit-scrollbar{display:none}
 .vit-item{flex:0 0 100%;min-width:0;scroll-snap-align:start;display:flex;align-items:center;gap:12px;padding:12px 14px;box-sizing:border-box}
+.vit-item.vit-banner{flex-direction:column;padding:0 0 12px;gap:10px}
+.vit-banner img{width:100%;aspect-ratio:2/1;object-fit:cover;display:block}
+.vit-banner .btn{padding:8px 18px;font-size:13px}
 .vit-cor{flex:0 0 48px;height:48px;border-radius:12px;background-size:cover;background-position:center}
 .vit-txt{flex:1;min-width:0;font-size:14px;line-height:1.35}
 .vit-txt b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1428,7 +1432,9 @@ function ofertaHTML(){
 /* Vitrine no fim da tela Hoje: desafios e produtos de parceiros. Fica parada; a pessoa desliza com o dedo. (Só os apoiadores trocam sozinhos.) */
 function vitrineHTML(){
   if (!S.desafios.length) return '';
-  const cards = S.desafios.map(d => `<div class="vit-item">
+  const cards = S.desafios.map(d => urlSegura(d.capa_url) ? `<div class="vit-item vit-banner">
+    <img src="${esc(urlSegura(d.capa_url))}" alt="${esc(d.titulo)}" loading="lazy">
+    <button class="btn ouro" data-desafio="${d.id}" data-origem="vitrine_hoje">${esc(d.texto_botao || 'Conhecer')}</button></div>` : `<div class="vit-item">
     <div class="vit-cor" style="${urlSegura(d.capa_url) ? `background-image:url('${esc(urlSegura(d.capa_url))}')` : `background:linear-gradient(140deg,${esc(d.cor||'#D9A95F')},#351408)`}"></div>
     <div class="vit-txt"><b>${esc(d.titulo)}</b>${d.subtitulo ? `<span>${esc(d.subtitulo)}</span>` : ''}</div>
     <button class="btn claro" data-desafio="${d.id}" data-origem="vitrine_hoje">${esc(d.texto_botao || 'Conhecer')}</button></div>`).join('');
@@ -1456,9 +1462,9 @@ function ligarOfertas(raiz=document){
 function telaDesafios(){
   app.innerHTML = cabecalho() + `<h1>Desafios</h1><p class="muted">Quer ir mais longe? Escolha um desafio e destrave uma nova jornada.${S.desafios.length > 1 ? ' Deslize para o lado para ver todos.' : ''}</p>
     <div class="esteira ${S.desafios.length > 1 ? 'varios' : ''}">${S.desafios.map(d => `<div class="desafio">
-      <div class="capa" style="${urlSegura(d.capa_url) ? `background-image:url('${esc(urlSegura(d.capa_url))}')` : `background:linear-gradient(140deg,${esc(d.cor||'#D9A95F')},#351408)`}">
-        ${d.mostrar_dias !== false ? `<div class="dias">${d.dias} dias</div>` : ''}<h2>${esc(d.titulo)}</h2></div>
-      <div class="corpo">${d.subtitulo ? `<p><b>${esc(d.subtitulo)}</b></p>` : ''}${paras(d.descricao)}
+      ${urlSegura(d.capa_url) ? `<img class="capa-banner" src="${esc(urlSegura(d.capa_url))}" alt="${esc(d.titulo)}">` : `<div class="capa" style="background:linear-gradient(140deg,${esc(d.cor||'#D9A95F')},#351408)">
+        ${d.mostrar_dias !== false ? `<div class="dias">${d.dias} dias</div>` : ''}<h2>${esc(d.titulo)}</h2></div>`}
+      <div class="corpo">${urlSegura(d.capa_url) ? `<h3 style="margin:0 0 6px">${esc(d.titulo)}</h3>` : ''}${d.subtitulo ? `<p><b>${esc(d.subtitulo)}</b></p>` : ''}${paras(d.descricao)}
         <button class="btn ouro largo" data-desafio="${d.id}" data-origem="aba_desafios">${esc(d.texto_botao || (d.mostrar_dias !== false ? 'Destravar o desafio' : 'Quero conhecer'))}</button></div></div>`).join('')}</div>`;
   ligarOfertas();
 }
@@ -1737,7 +1743,7 @@ function editarDesafio(d){
     <label class="campo">Descrição</label><textarea id="fDesc" placeholder="O que a pessoa vai viver no desafio">${esc(d.descricao||'')}</textarea>
     <label class="campo">Link de compra (Cakto, Eduzz ou outro)</label><input type="url" id="fLink" value="${esc(d.link_cakto||'')}" placeholder="https://...">
     <label class="campo">Texto do botão (opcional)</label><input type="text" id="fBotao" maxlength="40" value="${esc(d.texto_botao||'')}" placeholder="Ex.: Conhecer o clube">
-    <label class="campo">Imagem da capa (link, opcional)</label><input type="url" id="fCapa" value="${esc(d.capa_url||'')}" placeholder="https://...">
+    <label class="campo">Imagem da capa (link, opcional · 1200 × 600 px)</label><input type="url" id="fCapa" value="${esc(d.capa_url||'')}" placeholder="https://...">
     <label class="campo">Cor da capa (se não tiver imagem)</label><input type="color" id="fCor" value="${esc(d.cor||'#c9a45c')}" style="width:70px;height:44px;border:0;background:none">
     <label class="campo">Ordem</label><input type="number" id="fOrdem" value="${d.ordem||0}">
     <label class="check" style="margin-top:16px"><input type="checkbox" id="fPub" ${d.publicado?'checked':''}> Publicado (os assinantes passam a ver)</label>
