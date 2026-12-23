@@ -650,12 +650,14 @@ async function carregar(){
   if (!e.perfil?.nome) return telaNome();
   if (!e.roda) return telaRoda('inicial');
   if ((e.perfil.areas||[]).length !== 3) return telaEscolha();
-  if (e.degustacao) return telaDegustacao();
+  // degustação: o dia 1 é o aplicativo inteiro; do dia 2 em diante, só a prévia e os planos
+  S.diaCarregado = new Date().toDateString();
+  if (e.degustacao && !(e.hoje?.devocional && !e.hoje.bloqueado)) return telaDegustacao();
   if (e.reavaliar) return telaAvisoReavaliar();
   mostrarMenu(true);
   ir(S.tela);
   const pf = e.perfil, ult = Date.parse(pf.mapa_checado_em || '') || 0;
-  if (!pf.perfil_disc && Date.now() - ult > 60*60*1000) verificarMapa(false);
+  if (!pf.perfil_disc && Date.now() - ult > 60*60*1000) verificarMapa(false).then(j => { if (j?.liberado && S.tela === 'hoje' && S.estado?.hoje?.devocional) carregarPerfil(S.estado.hoje.devocional); });
 }
 
 function telaLogin(msg){
@@ -818,7 +820,7 @@ function telaCadastro(){
   };
 }
 
-/* ================= Degustação (dia 1 grátis, dia 2 pela metade) ================= */
+/* ================= Degustação (dia 1: tela Hoje completa, com tudo liberado; dia 2: pela metade, com os planos) ================= */
 function bloqueadoHTML(d){
   return `<div class="hero" style="background:linear-gradient(160deg,#1D6043,#123D2B 65%)">
     <div class="rotulo">Devocional do dia · ${AREAS[d.area]} · Dia ${d.dia} de 30</div>
@@ -835,6 +837,20 @@ function bloqueadoHTML(d){
       <a class="btn ouro" href="#planos" id="irPlanos">Liberar o meu dia 2</a></div></div>
   </div>`;
 }
+// Na tela Hoje do dia 1: faixa no topo e, no fim, os planos
+function deguTopoHTML(h){
+  if (!S.estado.degustacao) return '';
+  return h.feito ? `<div class="degu-faixa">Degustação · Dia 1 concluído ✓</div>
+    <div class="card"><h2 style="margin-top:0">Amém! Você fez o seu 1º devocional 🙌</h2>
+    <p class="muted">Hoje o aplicativo inteiro continua aberto para você: Bíblia, livros, jornada e o seu devocional para reler e compartilhar.</p>
+    <p class="muted" style="margin-bottom:14px">Amanhã o seu <b>dia 2</b> estará esperando aqui. Vamos te lembrar por e-mail logo cedo.</p>
+    <a class="btn ouro largo" href="#planos" id="irPlanos">Ver os planos para continuar</a></div>`
+    : `<div class="degu-faixa">Degustação · Dia 1 de presente, com tudo liberado</div>`;
+}
+function deguFimHTML(h){
+  if (!S.estado.degustacao) return '';
+  return whatsGrupoHTML() + planosHTML(h.feito ? 'Continue a sua caminhada' : 'Quando quiser continuar', 'Todos os dias liberados nas suas 3 áreas.') + '<div style="height:24px"></div>';
+}
 function telaDegustacao(){
   mostrarMenu(false); document.body.classList.remove('couro');
   const e = S.estado, h = e.hoje || {}, d = h.devocional;
@@ -842,21 +858,11 @@ function telaDegustacao(){
   const topo = `<div class="topo"><div class="marca">${PRODUTO_CURTO}<small>Olá, ${esc(primeiroNome(e.perfil?.nome))}</small></div><button class="link" onclick="sair()">Sair</button></div>`;
   let corpo, titPlanos, subPlanos;
   if (!d) { corpo = `<div class="card">Não encontrei o seu devocional agora. <button class="link" onclick="carregar()">Tentar de novo</button></div>`; titPlanos = 'Escolha o seu plano'; }
-  else if (h.bloqueado) { corpo = `<div class="degu-faixa">Degustação · Dia 2</div>` + bloqueadoHTML(d); titPlanos = 'Libere o seu dia 2 agora'; subPlanos = 'E siga com as suas 3 áreas, um devocional por dia.'; }
-  else if (h.feito) {
-    corpo = `<div class="degu-faixa">Degustação · Dia 1 concluído ✓</div>
-      <div class="card"><h2 style="margin-top:0">Amém! Você fez o seu 1º devocional 🙌</h2>
-      <p class="muted">Amanhã o seu <b>dia 2</b> estará esperando aqui. Vamos te lembrar por e-mail logo cedo.</p>
-      <p class="muted" style="margin-bottom:14px">Quer seguir sem pausa, com as 3 áreas e todos os dias liberados? Escolha um plano abaixo.</p>
-      <button class="btn claro largo" id="reler">Reler o devocional de hoje</button></div>`;
-    titPlanos = 'Continue a sua caminhada';
-  } else { corpo = `<div class="degu-faixa">Degustação · Dia 1 de presente</div>` + devocionalHTML(d, h); titPlanos = 'Quando quiser continuar'; subPlanos = 'Todos os dias liberados nas suas 3 áreas.'; }
+  else { corpo = `<div class="degu-faixa">Degustação · Dia 2</div>` + bloqueadoHTML(d); titPlanos = 'Libere o seu dia 2 agora'; subPlanos = 'E siga com as suas 3 áreas, um devocional por dia.'; }
   const roda = e.roda?.notas ? `<div class="secao">Sua Roda VP</div><div class="card">${rodaSVG(e.roda.notas, areas)}
     <p class="small muted" style="text-align:center;margin:6px 0 0">Suas áreas: <b>${areas.map(a => AREAS[a]).join(' · ')}</b></p></div>` : '';
-  app.innerHTML = topo + corpo + (h.bloqueado ? '' : whatsGrupoHTML()) + planosHTML(titPlanos, subPlanos) + (h.bloqueado ? whatsGrupoHTML() : '') + roda + '<div style="height:24px"></div>';
+  app.innerHTML = topo + corpo + planosHTML(titPlanos, subPlanos) + whatsGrupoHTML() + roda + '<div style="height:24px"></div>';
   window.scrollTo(0,0);
-  if (d && !h.bloqueado && !h.feito) ligarDevocional(h);
-  if ($('#reler')) $('#reler').onclick = () => modal(devocionalHTML(d, h), m => ligarDevocional(h, m));
   if ($('#irPlanos')) $('#irPlanos').onclick = ev => { ev.preventDefault(); rastrear('cta_click', { acao: 'liberar_dia2' }); $('#planos').scrollIntoView({ behavior:'smooth' }); };
   ligarPlanos();
 }
@@ -1234,6 +1240,8 @@ async function avisoPremio(){
 
 /* ================= Navegação ================= */
 function ir(t){
+  // o dia de degustação virou com o app aberto: recarrega para mostrar o dia 2
+  if (S.estado?.degustacao && S.diaCarregado !== new Date().toDateString()) { S.tela = 'hoje'; carregar(); return; }
   S.tela = t;
   $$('#menu button').forEach(b => b.classList.toggle('on', b.dataset.ir === t));
   ({ hoje: telaHoje, biblia: () => telaBiblia(), jornada: telaJornada, roda: telaMinhaRoda, desafios: telaDesafios, livros: telaLivros, historico: telaHistorico, parceiro: telaParceiro, conta: telaConta })[t]();
@@ -1279,12 +1287,16 @@ function telaHoje(){
   const p = e.perfil || {};
   const conviteMapa = (e.total_feitos||0) >= 7 && !p.perfil_disc && !p.convite_mapa_fechado
     ? conviteMapaHTML('Você já fez 7 devocionais! 🎉', 'Que tal receber, em cada devocional, uma dica e um exercício feitos para o seu jeito de ser? Descubra o seu perfil no Mapa VP.', true) : '';
-  app.innerHTML = cabecalho() + bannerInstalarHTML() + `<div class="tiny" style="text-transform:capitalize;margin-top:4px">${dataHoje()}</div><div id="premioBox"></div>` + corpo + conviteMapa +
+  app.innerHTML = cabecalho() + bannerInstalarHTML() + `<div class="tiny" style="text-transform:capitalize;margin-top:4px">${dataHoje()}</div><div id="premioBox"></div>` + deguTopoHTML(h) + corpo + conviteMapa +
     `<div class="secao">Suas áreas</div>${faixasHTML()}
      <div class="card" style="padding:14px 16px"><div class="small muted">Sua semana</div>${semanaHTML()}</div>
      <p class="tiny" style="text-align:center">Quer trabalhar outras áreas? <button class="link" id="trocarAreas">Trocar áreas</button></p>
      <div class="zona-parc">${vitrineHTML()}
-     <div id="apoiadoresBox"></div></div>`;
+     <div id="apoiadoresBox"></div></div>` + deguFimHTML(h);
+  if (e.degustacao) {
+    ligarPlanos();
+    if ($('#irPlanos')) $('#irPlanos').onclick = ev => { ev.preventDefault(); $('#planos').scrollIntoView({ behavior:'smooth' }); };
+  }
   mostrarApoiadores();
   ligarVitrine();
   avisoPremio();
@@ -1358,7 +1370,7 @@ function ligarDevocional(h, raiz=document){
   const d = h.devocional;
   const salvar = async () => rpc('dv_concluir', { p_devocional: d.id, p_tarefa: !!$('#tarefa', raiz)?.checked, p_anotacao: $('#anot', raiz).value.trim() || null, p_resposta: ($('#resposta', raiz)?.value || '').trim() || null });
   const concluir = async () => {
-    try { await salvar(); S.estado = await rpc('dv_estado'); toast('Amém! Devocional concluído 🙌'); fecharModais(); S.estado.degustacao ? telaDegustacao() : telaHoje(); }
+    try { await salvar(); S.estado = await rpc('dv_estado'); toast('Amém! Devocional concluído 🙌'); fecharModais(); telaHoje(); window.scrollTo(0,0); }
     catch(e){ toast('Não consegui salvar. Tente de novo.'); }
   };
   if ($('#concluir', raiz)) $('#concluir', raiz).onclick = () => { $('#concluir', raiz).disabled = true; concluir(); };
@@ -1385,7 +1397,6 @@ async function livroDoDia(d, raiz=document){
     <div class="tiny muted" style="margin-top:8px">Da Biblioteca Terra do Propósito. Como associado da Amazon, ganho com compras qualificadas.</div>${parceiroDiscretoHTML()}</div>`;
 }
 function parceiroDiscretoHTML(){
-  if (S.estado?.degustacao) return '';
   return `<div class="parc-disc">O único devocional que se paga: você usa, indica e ganha comissão como Parceiro do Propósito.<br><button class="btn claro" onclick="fecharModais(); ir('parceiro')">Seja um parceiro afiliado</button></div>`;
 }
 
@@ -1779,7 +1790,7 @@ async function adminCortesias(){
       <label class="campo">E-mail da pessoa</label><input type="email" id="cEmail" placeholder="pessoa@email.com">
       <label class="campo">Nome (opcional)</label><input type="text" id="cNome" placeholder="Nome">
       <label class="campo">Por quanto tempo</label>
-      <select id="cDias"><option value="30">30 dias</option><option value="90">90 dias</option><option value="180">6 meses</option><option value="365">1 ano</option><option value="">Sem prazo</option></select>
+      <select id="cDias"><option value="7">1 semana</option><option value="15">15 dias</option><option value="30" selected>30 dias</option><option value="90">90 dias</option><option value="180">6 meses</option><option value="365">1 ano</option><option value="">Sem prazo</option></select>
       <label class="check" style="margin-top:12px"><input type="checkbox" id="cEnviar" checked> Enviar o link de acesso para a pessoa agora</label>
       <button class="btn ouro largo" id="cDar" style="margin-top:12px">Liberar acesso</button>
     </div>
@@ -1808,7 +1819,7 @@ async function adminCortesias(){
     const email = b.dataset.manter;
     const m2 = modal(`<h2>Manter acesso</h2><p class="small muted">${esc(email)}</p>
       <label class="campo">Novo prazo, contando a partir de hoje</label>
-      <select id="mDias"><option value="30">Mais 30 dias</option><option value="90">Mais 90 dias</option><option value="180">Mais 6 meses</option><option value="365">Mais 1 ano</option><option value="">Sem prazo (permanente)</option></select>
+      <select id="mDias"><option value="7">Mais 1 semana</option><option value="15">Mais 15 dias</option><option value="30" selected>Mais 30 dias</option><option value="90">Mais 90 dias</option><option value="180">Mais 6 meses</option><option value="365">Mais 1 ano</option><option value="">Sem prazo (permanente)</option></select>
       <button class="btn ouro largo" id="mOk" style="margin-top:14px">Salvar</button>`);
     $('#mOk', m2).onclick = async () => {
       const dias = $('#mDias', m2).value;
