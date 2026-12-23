@@ -1282,7 +1282,7 @@ function telaHoje(){
     <p style="color:#ffffffd8">Foram 30 devocionais nesta área. Escolha: continuar aprofundando ou trocar de área.</p>
     <button class="btn" id="cont">${h.proximo_existe?`Continuar no Nível ${h.nivel+1}`:'Continuar nesta área'}</button>
     <button class="btn claro" style="margin-left:6px" id="trocar">Trocar de área</button>
-    ${h.proximo_existe?'':'<p class="tiny" style="margin-top:12px;color:#ffffffb0">O Nível '+(h.nivel+1)+' desta área está sendo preparado. Enquanto isso, você refaz o nível com um novo olhar.</p>'}</div>${conviteSessaoHTML('30 dias de caminhada: que tal dar o próximo passo?', 'Você concluiu 30 dias nesta área. Numa sessão experimental gratuita com o Izaque, você olha para o seu perfil e para a sua Roda e sai com um plano para continuar avançando.')}${ofertaHTML()}`;
+    ${h.proximo_existe?'':'<p class="tiny" style="margin-top:12px;color:#ffffffb0">O Nível '+(h.nivel+1)+' desta área está sendo preparado. Enquanto isso, você refaz o nível com um novo olhar. Tudo o que você escreveu continua guardado em Já feitos.</p>'}</div>${conviteSessaoHTML('30 dias de caminhada: que tal dar o próximo passo?', 'Você concluiu 30 dias nesta área. Numa sessão experimental gratuita com o Izaque, você olha para o seu perfil e para a sua Roda e sai com um plano para continuar avançando.')}${ofertaHTML()}`;
   else if (h.tipo === 'sem_conteudo') corpo = `<div class="hero" style="background:${grad(h.area)}"><div class="rotulo">${AREAS[h.area]}</div><h2 style="margin:8px 0">O devocional de hoje está sendo preparado</h2><p style="color:#ffffffd8">Ele chega em breve. Enquanto isso, que tal reler um devocional que você já fez?</p><button class="btn" onclick="ir('historico')">Ver os já feitos</button></div>`;
   const p = e.perfil || {};
   const conviteMapa = (e.total_feitos||0) >= 7 && !p.perfil_disc && !p.convite_mapa_fechado
@@ -1636,16 +1636,23 @@ async function telaMinhaRoda(){
 }
 
 /* ================= Histórico ================= */
+// devocional de uma volta anterior da área: abre só para reler, sem mexer no registro da volta atual
+function soLeitura(d, m){
+  $$('#resposta, #anot', m).forEach(t => { t.readOnly = true; t.placeholder = 'Você não escreveu nada aqui.'; });
+  if ($('#tarefa', m)) $('#tarefa', m).disabled = true;
+  $$('#salvarAnot, #perfilBox, #acAnotar', m).forEach(x => { x.style.display = 'none'; });
+  $('div.feito', m).textContent = `✓ Concluído em ${new Date(d.feito_em+'T12:00').toLocaleDateString('pt-BR')}, na ${d.volta}ª vez nesta área`;
+}
 async function telaHistorico(){
   app.innerHTML = cabecalho() + '<div class="carregando">Carregando…</div>';
   const lista = await rpc('dv_historico');
   app.innerHTML = cabecalho() + `<h1>Devocionais já feitos</h1>
     <p class="small muted">${S.estado.total_feitos} devocional(is) concluído(s). Toque para reler.</p>
-    <div class="card">${lista.length ? lista.map((d,i) => `<div class="hist-item" data-i="${i}"><div class="tiny"><span style="color:${corDa(d.area)}">●</span> ${AREAS[d.area]} · ${new Date(d.feito_em+'T12:00').toLocaleDateString('pt-BR')} ${d.tarefa_feita?'· ✓ tarefa':''}</div><b class="serif">${esc(d.titulo)}</b></div>`).join('') : '<p class="muted" style="margin:0">Você ainda não concluiu nenhum devocional. Comece pelo de hoje!</p>'}</div>`;
+    <div class="card">${lista.length ? lista.map((d,i) => `<div class="hist-item" data-i="${i}"><div class="tiny"><span style="color:${corDa(d.area)}">●</span> ${AREAS[d.area]} · ${new Date(d.feito_em+'T12:00').toLocaleDateString('pt-BR')} ${d.tarefa_feita?'· ✓ tarefa':''}${d.volta?` · ${d.volta}ª vez nesta área`:''}</div><b class="serif">${esc(d.titulo)}</b></div>`).join('') : '<p class="muted" style="margin:0">Você ainda não concluiu nenhum devocional. Comece pelo de hoje!</p>'}</div>`;
   $$('.hist-item').forEach(el => el.onclick = () => {
     const d = lista[+el.dataset.i];
-    const h = { tipo:'devocional', feito:true, tarefa_feita:d.tarefa_feita, anotacao:d.anotacao, devocional:d };
-    modal(devocionalHTML(d, h).replace(ofertaHTML(), ''), m => ligarDevocional(h, m));
+    const h = { tipo:'devocional', feito:true, tarefa_feita:d.tarefa_feita, anotacao:d.anotacao, resposta:d.resposta, devocional:d };
+    modal(devocionalHTML(d, h).replace(ofertaHTML(), ''), m => { ligarDevocional(h, m); if (d.volta) soLeitura(d, m); });
   });
 }
 
