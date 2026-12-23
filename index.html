@@ -85,7 +85,7 @@ p{margin:0 0 12px}
 .btn.largo{width:100%}
 .btn[disabled]{opacity:.45;pointer-events:none}
 .link{background:none;border:0;color:var(--tx2);text-decoration:underline;cursor:pointer;padding:6px}
-input[type=email],input[type=search],input[type=password],input[type=text],input[type=url],input[type=number],textarea,select{width:100%;padding:13px 15px;border:1px solid var(--linha);border-radius:14px;font:16px Inter,sans-serif;background:var(--p2);color:var(--tx)}
+input[type=email],input[type=tel],input[type=search],input[type=password],input[type=text],input[type=url],input[type=number],textarea,select{width:100%;padding:13px 15px;border:1px solid var(--linha);border-radius:14px;font:16px Inter,sans-serif;background:var(--p2);color:var(--tx)}
 input::placeholder,textarea::placeholder{color:var(--tx3)}
 textarea{min-height:90px;resize:vertical}
 label.campo{display:block;font-size:13px;color:var(--tx2);margin:12px 0 5px}
@@ -412,6 +412,7 @@ const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZ
 const PRODUTO = 'Devocional Vida para o Propósito';   // nome do produto: trocar aqui se mudar
 const PRODUTO_CURTO = 'Devocional VP';
 const SITE = 'devocional.terradoproposito.com.br';
+const PRIVACIDADE = 'https://terradoproposito.com.br/privacidade.html#devocional';
 // Planos na Cakto. O vitalício só aparece no lançamento (até 06/01/2027, 23h59).
 const PLANOS = [
   { id:'mensal', nome:'Mensal', preco:'16,97', por:'/mês', url:'https://pay.cakto.com.br/taqkx46_1441354', nota:'Todos os dias liberados. Cancele quando quiser.' },
@@ -654,6 +655,11 @@ async function carregar(){
   // senha obrigatória (na degustação, só depois da Roda e das 3 áreas)
   const querNova = (() => { try { return localStorage.getItem('dv:nova-senha') === '1'; } catch { return false; } })();
   if (querNova || (!e.tem_senha && (!e.degustacao || (e.perfil?.areas||[]).length === 3))) return telaSenha(querNova);
+  if (e.aceite_sensivel === false) {   // consentimento da LGPD para dados sensíveis: marcado no cadastro ou pedido aqui, antes da Roda
+    let marcou = false; try { marcou = localStorage.getItem('dv:aceite-sensivel') === '1'; } catch {}
+    if (!marcou) return telaAceite();
+    try { await rpc('dv_registrar_aceite'); localStorage.removeItem('dv:aceite-sensivel'); } catch { return telaAceite(); }
+  }
   if (!e.perfil?.nome) return telaNome();
   if (!e.roda) return telaRoda('inicial');
   if ((e.perfil.areas||[]).length !== 3) return telaEscolha();
@@ -775,7 +781,8 @@ function telaCadastro(){
   <div ${temConvite ? 'hidden' : ''}><label class="campo" for="cNome">Seu nome</label><input type="text" id="cNome" maxlength="60" autocomplete="name" placeholder="Como você quer ser chamado"></div>
   <label class="campo" for="cEmail">Seu e-mail</label><input type="email" id="cEmail" autocomplete="email" placeholder="seu@email.com">
   <div ${temConvite ? 'hidden' : ''}><label class="campo" for="cTel">Seu WhatsApp com DDD</label><input type="tel" id="cTel" inputmode="tel" autocomplete="tel" placeholder="(21) 99999-9999"></div>
-  <label class="check" style="font-weight:500;font-size:14px;align-items:flex-start"><input type="checkbox" id="cAceite"> <span>Aceito receber o meu devocional e avisos por e-mail${temConvite ? '' : ' e WhatsApp'}, e concordo com a <a href="https://terradoproposito.com.br/privacidade.html" target="_blank" rel="noopener">política de privacidade</a>.</span></label>
+  <label class="check" style="font-weight:500;font-size:14px;align-items:flex-start"><input type="checkbox" id="cAceite"> <span>Aceito receber o meu devocional e avisos por e-mail${temConvite ? '' : ' e WhatsApp'}, e concordo com a <a href="${PRIVACIDADE}" target="_blank" rel="noopener">política de privacidade</a>.</span></label>
+  ${aceiteSensivelHTML()}
   <button class="btn ouro largo" id="cIr" style="margin-top:14px">${temConvite ? 'Entrar no Devocional' : 'Começar a minha Roda'}</button>
   <p class="small muted" id="cMsg" style="margin:10px 0 0"></p>
   <div id="cCodigo" hidden>
@@ -783,7 +790,7 @@ function telaCadastro(){
     <input type="text" id="cCod" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="000000" style="letter-spacing:6px;text-align:center;font-size:22px">
     <button class="btn ouro largo" id="cEntrar" style="margin-top:10px">Entrar com o código</button>
   </div>
-  <p class="tiny muted" style="margin-top:16px">🔒 Seus dados ficam com o Izaque e não são repassados. Você pode pedir para apagar quando quiser.</p>
+  <p class="tiny muted" style="margin-top:16px">🔒 O que você escreve e a sua Roda só você vê. Você pode pedir para apagar os seus dados quando quiser.</p>
   <button class="link" style="display:block;margin:10px auto 24px" id="cVoltar">Voltar</button>`;
   window.scrollTo(0,0);
   $('#cVoltar').onclick = () => telaLogin();
@@ -807,6 +814,8 @@ function telaCadastro(){
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { toast('Confira o e-mail'); $('#cEmail').focus(); return; }
     if (!temConvite && telefone.length < 10) { toast('Digite o WhatsApp com DDD'); $('#cTel').focus(); return; }
     if (!$('#cAceite').checked) { toast('Marque o aceite para continuar'); return; }
+    if (!$('#cSensivel').checked) { toast('Marque a autorização das suas respostas para continuar'); $('#cSensivel').focus(); return; }
+    try { localStorage.setItem('dv:aceite-sensivel', '1'); } catch {}
     if (!seguiu) { toast(`Siga @${INSTA} para liberar a sua Roda 🙏`); $('#cSiga')?.scrollIntoView({ behavior:'smooth', block:'center' }); return; }
     $('#cIr').disabled = true; $('#cIr').textContent = temConvite ? 'Entrando…' : 'Preparando a sua Roda…';
     try {
@@ -918,6 +927,24 @@ async function salvarSenha(senha){
   return error.code === 'weak_password' ? 'Escolha uma senha mais forte, com letras e números.' : 'Não consegui salvar. Tente de novo.';
 }
 
+const aceiteSensivelHTML = () => `<label class="check" style="font-weight:500;font-size:14px;align-items:flex-start"><input type="checkbox" id="cSensivel"> <span>Autorizo o uso das minhas respostas, que podem revelar minha fé, minhas emoções e minha saúde, para montar o meu devocional.</span></label>`;
+function telaAceite(){
+  mostrarMenu(false); document.body.classList.remove('couro');
+  app.innerHTML = `<div class="topo"><div class="marca">${PRODUTO}</div></div>
+  <h1>A sua privacidade</h1>
+  <p class="muted">Na sua Roda da Vida e no devocional, você conta como está a sua fé, as suas emoções e a sua saúde. Por isso, pedimos a sua autorização antes de continuar.</p>
+  <p class="muted">As suas respostas, as suas anotações e a sua Roda só você vê. Você pode retirar a autorização e pedir para apagar tudo quando quiser. Veja a <a href="${PRIVACIDADE}" target="_blank" rel="noopener">política de privacidade</a>.</p>
+  ${aceiteSensivelHTML()}
+  <button class="btn ouro largo" id="aOk" style="margin-top:12px">Continuar</button>
+  <button class="link" style="display:block;margin:12px auto 24px" onclick="sair()">Sair</button>`;
+  window.scrollTo(0,0);
+  $('#aOk').onclick = async () => {
+    if (!$('#cSensivel').checked) { toast('Marque a autorização para continuar'); return; }
+    $('#aOk').disabled = true;
+    try { await rpc('dv_registrar_aceite'); await carregar(); }
+    catch { toast('Não consegui salvar. Tente de novo.'); $('#aOk').disabled = false; }
+  };
+}
 function telaNome(){
   mostrarMenu(false);
   app.innerHTML = `<div class="topo"><div class="marca">${PRODUTO}</div></div>
@@ -1626,6 +1653,7 @@ async function telaMinhaRoda(){
     <p class="small muted">Avaliação de ${dt(ult.criado_em)}${ant?` · <span id="tracInfo">tracejado: ${dt(ant.criado_em)}</span>`:''}. Próxima reavaliação: ${proxima.toLocaleDateString('pt-BR')}, ou antes, quando uma das suas áreas completar 30 dias.</p>
     ${pri ? `<div style="text-align:center"><div class="seg" id="compSeg"><button class="on" data-c="ant">Comparar com a anterior</button><button data-c="pri">Com a primeira</button></div></div>` : ''}
     <div id="rodaBox">${rodaSVG(ult.notas, foco, ant?.notas)}</div>
+    <button class="btn ouro largo" id="compRoda" style="margin-bottom:14px">Compartilhar minha Roda</button>
     ${evolucaoHTML(rodas, foco)}
     <div class="secao">Suas áreas</div>${faixasHTML()}
     <div class="card"><table class="comp">${ORDEM.map(a => {
@@ -1634,6 +1662,7 @@ async function telaMinhaRoda(){
     }).join('')}</table></div>
     <button class="btn claro largo" id="trocar">Trocar as minhas áreas</button>`;
   $('#trocar').onclick = telaEscolha;
+  $('#compRoda').onclick = () => compartilharRoda(ult);
   ligarEvolucao(rodas, foco);
   $$('#compSeg button').forEach(b => b.onclick = () => {
     $$('#compSeg button').forEach(x => x.classList.toggle('on', x === b));
@@ -2181,7 +2210,45 @@ function abrirCard(d){
     img.src = `fundos/${d.area}-${n}.jpg?v=${FUNDO_AREA_VER}`;
   });
 }
-function baixar(f){ const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = 'devocional.png'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 2000); }
+// Imagem da Roda da Vida: feita no aparelho da pessoa, só com as notas e a data. Nada é enviado para o servidor.
+function compartilharRoda(roda){
+  const m = modal(`<h2>Compartilhar minha Roda</h2>
+    <p class="small muted">A imagem mostra as suas notas e a data. As suas anotações não aparecem. Só recebe quem você escolher.</p>
+    <div class="preview quadrado"><canvas id="cvRoda"></canvas></div>
+    <button class="btn ouro largo" id="rEnviar">Compartilhar</button>
+    <button class="btn claro largo" id="rBaixar" style="margin-top:8px">Baixar imagem</button>`);
+  const cv = $('#cvRoda', m), W = 1080, H = 1350; cv.width = W; cv.height = H;
+  const desenhar = async () => {
+    await document.fonts.ready;
+    const svg = rodaSVG(roda.notas).replace('<svg ', `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${W}" font-family="Arial, sans-serif" `);
+    const img = new Image();
+    await new Promise((ok, erro) => { img.onload = ok; img.onerror = erro; img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
+    const c = cv.getContext('2d'), g = c.createLinearGradient(0, 0, W*.4, H);
+    g.addColorStop(0, '#5A240D'); g.addColorStop(1, '#351408'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    c.textAlign = 'center'; c.fillStyle = '#D9A95F'; c.font = '600 62px Fraunces, Georgia, serif'; c.fillText('Minha Roda da Vida', W/2, 108);
+    c.fillStyle = '#dfc9a6'; c.font = '500 30px Inter, sans-serif'; c.fillText(new Date(roda.criado_em).toLocaleDateString('pt-BR'), W/2, 158);
+    c.drawImage(img, (W-740)/2, 178, 740, 740);
+    c.font = '600 31px Inter, sans-serif';
+    ORDEM.forEach((a, i) => {
+      const x = i < 6 ? 110 : 580, y = 975 + (i % 6) * 45;
+      c.fillStyle = corDa(a); c.beginPath(); c.arc(x, y - 11, 11, 0, 7); c.fill();
+      c.fillStyle = '#F5E8CF'; c.textAlign = 'left'; c.fillText(AREAS[a], x + 28, y);
+      c.fillStyle = '#D9A95F'; c.textAlign = 'right'; c.fillText(roda.notas[a] || '', x + 390, y);
+    });
+    c.textAlign = 'center'; c.fillStyle = '#F5E8CF'; c.font = '600 31px Fraunces, Georgia, serif'; c.fillText(PRODUTO, W/2, H - 74);
+    c.fillStyle = '#c9a880'; c.font = '500 26px Inter, sans-serif'; c.fillText(SITE, W/2, H - 34);
+  };
+  const pronto = desenhar().catch(() => { toast('Não consegui montar a imagem. Tente de novo.'); m.remove(); });
+  const arquivo = async () => { await pronto; return new Promise(r => cv.toBlob(b => r(new File([b], 'minha-roda-da-vida.png', { type:'image/png' })), 'image/png')); };
+  let f = null; arquivo().then(x => { f = x; });   // pronta antes do toque: o iPhone só abre o menu de compartilhar na hora do toque
+  $('#rEnviar', m).onclick = async () => {
+    f = f || await arquivo();
+    if (navigator.canShare && navigator.canShare({ files:[f] })) { try { await navigator.share({ files:[f] }); } catch {} }
+    else { baixar(f); toast('Imagem baixada. Agora é só enviar!'); }
+  };
+  $('#rBaixar', m).onclick = async () => baixar(f || await arquivo());
+}
+function baixar(f){ const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name || 'devocional.png'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 2000); }
 function quebra(c, texto, larg){
   const ps = String(texto).split(/\s+/), out = []; let l = '';
   ps.forEach(p => { const t = l ? l+' '+p : p; if (c.measureText(t).width > larg && l) { out.push(l); l = p; } else l = t; });
