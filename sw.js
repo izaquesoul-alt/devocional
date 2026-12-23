@@ -11,3 +11,15 @@ self.addEventListener('fetch', e => {
     return resp;
   }).catch(() => caches.match(r).then(m => m || caches.match('/'))));
 });
+// Lembrete das 7h
+self.addEventListener('push', e => {
+  let d = {}; try { d = e.data.json(); } catch {}
+  e.waitUntil(self.registration.showNotification(d.title || 'Seu devocional de hoje está pronto', {
+    body: d.body || '', icon: '/icone-192.png', lang: 'pt-BR', tag: 'lembrete', data: { url: d.url || '/?app=1' },
+  }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(js =>
+    js.length ? js[0].focus() : self.clients.openWindow(e.notification.data.url)));
+});

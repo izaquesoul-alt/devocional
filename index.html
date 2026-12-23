@@ -656,6 +656,7 @@ async function carregar(){
   if (e.reavaliar) return telaAvisoReavaliar();
   mostrarMenu(true);
   ir(S.tela);
+  manterPush();
   const pf = e.perfil, ult = Date.parse(pf.mapa_checado_em || '') || 0;
   if (!pf.perfil_disc && Date.now() - ult > 60*60*1000) verificarMapa(false).then(j => { if (j?.liberado && S.tela === 'hoje' && S.estado?.hoje?.devocional) carregarPerfil(S.estado.hoje.devocional); });
 }
@@ -1681,8 +1682,8 @@ function telaConta(){
   app.innerHTML = cabecalho() + `<h1>Minha conta</h1>
     <div class="card"><div class="small muted">Entrou como</div><b>${esc(e.email)}</b></div>
     <div class="card"><h3>Lembrete diário às 7h</h3><p class="small muted">Quer receber um lembrete todo dia às 7h para fazer o seu devocional?</p>
-      <div class="seg"><button data-v="1" class="${e.perfil.aviso_7h===true?'on':''}">Quero receber</button><button data-v="0" class="${e.perfil.aviso_7h===false?'on':''}">Agora não</button></div>
-      <p class="tiny" style="margin:8px 0 0">Em breve o lembrete chega por notificação no celular.</p></div>
+      <div class="seg" id="aviso7h"><button data-v="1" class="${e.perfil.aviso_7h===true?'on':''}">Quero receber</button><button data-v="0" class="${e.perfil.aviso_7h===false?'on':''}">Agora não</button></div>
+      <p class="tiny" id="avisoTxt" style="margin:8px 0 0" aria-live="polite"></p></div>
     ${e.perfil.perfil_disc
       ? `<div class="card"><h3>Seu perfil no Mapa VP</h3><p class="small muted" style="margin-bottom:0">${PERFIL_NOME[e.perfil.perfil_disc]}. O quadro "Para o seu perfil" está liberado em todos os devocionais.</p></div>` + conviteSessaoHTML('Converse com o Izaque', 'Numa sessão experimental gratuita, vocês olham juntos o seu perfil e a sua Roda da Vida e você sai com um plano de próximos passos.')
       : conviteMapaHTML('Descubra o seu perfil', 'Com o Mapa VP, cada devocional passa a trazer uma dica e um exercício feitos para o seu jeito de ser.', false)}
@@ -1699,10 +1700,7 @@ function telaConta(){
     <button class="btn claro largo" onclick="sair()">Sair</button>
     <p class="tiny" style="text-align:center;margin-top:18px">${PRODUTO} · Terra do Propósito</p>
     <p class="tiny muted" style="text-align:center;margin-top:6px">Textos bíblicos: Bíblia Livre, revisão da tradução de João Ferreira de Almeida (1819), por Diego Santos, Mario Sérgio e Marco Teles. Licença Creative Commons Atribuição 3.0 Brasil.</p>`;
-  $$('.seg button').forEach(b => b.onclick = async () => {
-    await rpc('dv_definir_aviso', { p_sim: b.dataset.v === '1' }); e.perfil.aviso_7h = b.dataset.v === '1';
-    $$('.seg button').forEach(x => x.classList.toggle('on', x===b)); toast('Preferência salva');
-  });
+  ligarLembrete();
   ligarInstalar();
   ligarConvites();
   $('#salvarSenha').onclick = async () => {
@@ -1719,6 +1717,52 @@ function telaConta(){
   if ($('#admCortesias')) $('#admCortesias').onclick = adminCortesias;
   if ($('#admVersiculos')) $('#admVersiculos').onclick = () => adminVersiculos();
   if ($('#admApoiadores')) $('#admApoiadores').onclick = adminApoiadores;
+}
+/* Lembrete das 7h: notificação no celular (Web Push), enviada pela função dv-lembrete-7h */
+const PUSH_CHAVE = 'BFlqH1MobSEXMPOTzTmYQzmjh3-RWKXi71C5B5zrq3PDvMSI0Gvq1QMxb542FrtTPDxhSRln_46wlFDmUpM2cW4';
+const temPush = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+async function assinarPush(){
+  const reg = await Promise.race([navigator.serviceWorker.ready, new Promise((_, nao) => setTimeout(() => nao(new Error('sw')), 10000))]);
+  const chave = Uint8Array.from(atob(PUSH_CHAVE.replace(/-/g,'+').replace(/_/g,'/')), c => c.charCodeAt(0));
+  const s = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: chave });
+  const j = s.toJSON();
+  await rpc('dv_push_salvar', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth });
+  return j.endpoint;
+}
+// a cada abertura, mantém o aparelho registrado na conta que está usando
+function manterPush(){
+  if (S.estado?.perfil?.aviso_7h === true && temPush() && Notification.permission === 'granted') assinarPush().catch(() => {});
+}
+function textoLembrete(){
+  if (S.estado.perfil.aviso_7h !== true) return 'O lembrete chega por notificação no celular, às 7h de Brasília.';
+  if (ehIOS() && !instalado()) return 'No iPhone, o lembrete só chega com o Devocional na tela inicial. ' + instrucoesInstalar() + ' Depois, abra por esse ícone, volte aqui em Conta e toque em <b>Quero receber</b>.';
+  if (!temPush()) return 'Este navegador não recebe notificações. Abra o Devocional no Chrome do seu celular e ligue o lembrete por lá.';
+  if (Notification.permission === 'denied') return 'As notificações do Devocional estão bloqueadas neste aparelho. Libere nas configurações do navegador ou do celular e toque de novo em <b>Quero receber</b>.';
+  if (Notification.permission !== 'granted') return 'Falta permitir as notificações neste aparelho. Toque em <b>Quero receber</b> e depois em <b>Permitir</b>.';
+  return 'Ativo neste aparelho. Você recebe às 7h de Brasília, nos dias em que ainda não fez o devocional.';
+}
+function ligarLembrete(){
+  const botoes = $$('#aviso7h button'), txt = $('#avisoTxt'), perfil = S.estado.perfil;
+  const pintar = () => { botoes.forEach(x => x.classList.toggle('on', perfil.aviso_7h === (x.dataset.v === '1'))); txt.innerHTML = textoLembrete(); };
+  pintar();
+  botoes.forEach(b => b.onclick = async () => {
+    const sim = b.dataset.v === '1';
+    botoes.forEach(x => x.disabled = true);
+    try {
+      // a permissão precisa ser pedida logo no toque, antes de qualquer espera
+      const permissao = sim && temPush() && !(ehIOS() && !instalado()) ? await Notification.requestPermission() : null;
+      await rpc('dv_definir_aviso', { p_sim: sim }); perfil.aviso_7h = sim;
+      pintar();
+      if (permissao === 'granted') {
+        txt.textContent = 'Ativando neste aparelho…';
+        const endpoint = await assinarPush();
+        pintar(); toast('Lembrete ativado');
+        sb.functions.invoke('dv-lembrete-7h', { body: { acao: 'confirmar', endpoint } }).catch(() => {});
+      } else if (!sim) toast('Lembrete desligado');
+    } catch {
+      txt.textContent = 'Não consegui salvar agora. Confira a internet e toque de novo.';
+    } finally { botoes.forEach(x => x.disabled = false); }
+  });
 }
 /* Cortesia: um aparelho por vez (vale o último login) */
 const MSG_BLOQUEIO = {
