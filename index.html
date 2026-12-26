@@ -2016,7 +2016,7 @@ function guiaInstalar(titulo){
   const direto = !!pedidoInstalar;
   return modal(`<div style="text-align:center"><img src="icone-192.png" alt="" style="width:64px;height:64px;border-radius:15px">
     <h2 style="margin-top:10px">${titulo || 'Instalar na tela inicial'}</h2>
-    <p class="muted">Coloque o Devocional na tela do seu celular. Amanhã é só tocar no leão.</p></div>
+    <p class="muted">💡 Dica: na tela inicial ele te faz lembrar do devocional, e você só vai precisar de um clique.</p></div>
     ${direto ? '<button class="btn ouro largo btn-instalar-ja">Instalar agora</button>'
              : passosInstalar() + '<p class="small muted" style="text-align:center">Na primeira vez que abrir pelo leão, pode ser preciso entrar de novo com o seu e-mail e senha.</p><button class="btn ouro largo btn-entendi">Entendi</button>'}
     <p style="text-align:center;margin:6px 0 0"><button class="link btn-depois">Agora não</button><button class="link btn-ja-tenho">Já coloquei</button></p>`, m => {
@@ -2063,7 +2063,7 @@ function fimInstalarHTML(){
   return `<div class="card instalar-box instalar-fim" style="text-align:center">
     <img src="icone-192.png" alt="" style="width:52px;height:52px;border-radius:12px">
     <h3 style="margin-top:8px">Tenha o Devocional na tela inicial</h3>
-    <p class="small muted">Abre direto, como um aplicativo.</p>
+    <p class="small muted">💡 Dica: na tela inicial ele te faz lembrar do devocional, e você só vai precisar de um clique.</p>
     <button class="btn ouro largo btn-instalar">Ver como instalar</button>
     <button class="link btn-ja-instalei" style="margin-top:6px">Já coloquei</button></div>`;
 }
