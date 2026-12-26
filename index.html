@@ -1324,12 +1324,12 @@ function telaHoje(){
   const p = e.perfil || {};
   const conviteMapa = (e.total_feitos||0) >= 7 && !p.perfil_disc && !p.convite_mapa_fechado
     ? conviteMapaHTML('Você já fez 7 devocionais! 🎉', 'Que tal receber, em cada devocional, uma dica e um exercício feitos para o seu jeito de ser? Descubra o seu perfil no Mapa VP.', true) : '';
-  app.innerHTML = cabecalho() + bannerInstalarHTML() + `<div class="tiny" style="text-transform:capitalize;margin-top:4px">${dataHoje()}</div><div id="premioBox"></div>` + deguTopoHTML(h) + corpo + conviteMapa +
+  app.innerHTML = cabecalho() + `<div class="tiny" style="text-transform:capitalize;margin-top:4px">${dataHoje()}</div><div id="premioBox"></div>` + deguTopoHTML(h) + corpo + conviteMapa +
     `<div class="secao">Suas áreas</div>${faixasHTML()}
      <div class="card" style="padding:14px 16px"><div class="small muted">Sua semana</div>${semanaHTML()}</div>
      <p class="tiny" style="text-align:center">Quer trabalhar outras áreas? <button class="link" id="trocarAreas">Trocar áreas</button></p>
      <div class="zona-parc">${vitrineHTML()}
-     <div id="apoiadoresBox"></div></div>` + deguFimHTML(h);
+     <div id="apoiadoresBox"></div></div>` + deguFimHTML(h) + fimInstalarHTML();
   if (e.degustacao) {
     ligarPlanos();
     if ($('#irPlanos')) $('#irPlanos').onclick = ev => { ev.preventDefault(); $('#planos').scrollIntoView({ behavior:'smooth' }); };
@@ -2021,12 +2021,12 @@ function guiaInstalar(titulo){
              : passosInstalar() + '<p class="small muted" style="text-align:center">Na primeira vez que abrir pelo leão, pode ser preciso entrar de novo com o seu e-mail e senha.</p><button class="btn ouro largo btn-entendi">Entendi</button>'}
     <p style="text-align:center;margin:6px 0 0"><button class="link btn-depois">Agora não</button><button class="link btn-ja-tenho">Já coloquei</button></p>`, m => {
     m.querySelector('.btn-depois').onclick = () => m.remove();
-    m.querySelector('.btn-ja-tenho').onclick = () => { m.remove(); marcarInstalado(); $$('.instalar-box').forEach(b => b.remove()); };
+    m.querySelector('.btn-ja-tenho').onclick = () => { m.remove(); marcarInstalado(); tirarCartoesInstalar(); };
     const ok = m.querySelector('.btn-entendi'); if (ok) ok.onclick = () => m.remove();
     const ja = m.querySelector('.btn-instalar-ja'); if (ja) ja.onclick = () => { m.remove(); fazerInstalar(); };
   });
 }
-// Convite depois de concluir o devocional, no máximo uma vez por dia, até a pessoa instalar.
+// Convite em janela uma vez, depois de concluir o devocional. O cartão no fim da tela Hoje fica até instalar.
 // A marca fica também na conta: no iPhone o ícone e o navegador não dividem os dados do aparelho.
 async function marcarInstalado(){
   localStorage.setItem('dv_instalado', '1');
@@ -2042,15 +2042,14 @@ async function jaInstalou(){
 }
 function conviteInstalarDia1(){
   if (instalado()) { marcarInstalado(); return; }
-  const dia = new Date().toDateString();
-  const jaViuHoje = () => localStorage.getItem('dv_convite_tela') === dia;
-  if (!ehCelular() || jaViuHoje()) return;
+  const jaViu = () => localStorage.getItem('dv_convite_tela');
+  if (!ehCelular() || jaViu()) return;
   const e = S.estado || {};
   if (!e.hoje?.feito || !e.total_feitos) return;
   setTimeout(async () => {
     if (await jaInstalou()) return;
-    if (!$('#salvarAnot') || $('.modal') || jaViuHoje()) return;
-    localStorage.setItem('dv_convite_tela', dia);
+    if (!$('#salvarAnot') || $('.modal') || jaViu()) return;
+    localStorage.setItem('dv_convite_tela', '1');
     guiaInstalar(e.total_feitos === 1 ? 'Dia 1 concluído! 🙌' : 'Devocional concluído! 🙌');
   }, 1500);
 }
@@ -2059,18 +2058,24 @@ function instalarCardHTML(){
   return `<div class="card instalar-box"><h3>📲 Instalar na tela inicial</h3><p class="small muted">O Devocional vira um ícone no seu celular e abre direto, como um aplicativo.</p>
     <button class="btn ouro btn-instalar">Ver como instalar</button></div>`;
 }
-function bannerInstalarHTML(){
-  if (instalado() || localStorage.getItem('dv_instalado') || localStorage.getItem('dv_sem_banner')) return '';
-  return `<div class="card instalar-box" style="display:flex;gap:12px;align-items:center;padding:12px 14px;margin-top:10px">
-    <img src="icone-192.png" alt="" style="width:44px;height:44px;border-radius:10px">
-    <div style="flex:1"><b style="font-size:14px">Tenha o Devocional na tela inicial</b><div class="tiny">Abre direto, como um app.</div></div>
-    <button class="btn ouro btn-instalar-b" style="padding:8px 14px">Instalar</button>
-    <button class="link fechar-banner" aria-label="Fechar" style="font-size:20px">×</button></div>`;
+function fimInstalarHTML(){
+  if (instalado() || !ehCelular() || localStorage.getItem('dv_instalado')) return '';
+  return `<div class="card instalar-box instalar-fim" style="text-align:center">
+    <img src="icone-192.png" alt="" style="width:52px;height:52px;border-radius:12px">
+    <h3 style="margin-top:8px">Tenha o Devocional na tela inicial</h3>
+    <p class="small muted">Abre direto, como um aplicativo.</p>
+    <button class="btn ouro largo btn-instalar">Ver como instalar</button>
+    <button class="link btn-ja-instalei" style="margin-top:6px">Já coloquei</button></div>`;
+}
+const tirarCartoesInstalar = () => $$('.instalar-box').forEach(b => b.remove());
+// Se a conta já tem a marca (instalou por outro caminho), o cartão do fim sai sozinho
+async function conferirCartaoInstalar(){
+  if ($('.instalar-fim') && await jaInstalou()) { localStorage.setItem('dv_instalado', '1'); tirarCartoesInstalar(); }
 }
 function ligarInstalar(){
   $$('.btn-instalar').forEach(b => b.onclick = fazerInstalar);
-  $$('.btn-instalar-b').forEach(b => b.onclick = fazerInstalar);
-  $$('.fechar-banner').forEach(b => b.onclick = () => { localStorage.setItem('dv_sem_banner', '1'); b.closest('.instalar-box').remove(); });
+  $$('.btn-ja-instalei').forEach(b => b.onclick = () => { marcarInstalado(); tirarCartoesInstalar(); });
+  conferirCartaoInstalar();
 }
 async function fazerInstalar(){
   if (pedidoInstalar) { pedidoInstalar.prompt(); await pedidoInstalar.userChoice.catch(() => null); pedidoInstalar = null; return; }
