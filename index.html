@@ -1719,6 +1719,7 @@ function telaConta(){
   const e = S.estado;
   app.innerHTML = cabecalho() + `<h1>Minha conta</h1>
     <div class="card"><div class="small muted">Entrou como</div><b>${esc(e.email)}</b></div>
+    <div id="assinaturaBox"></div>
     <div class="card"><h3>Lembrete diário às 7h</h3><p class="small muted">Quer receber um lembrete todo dia às 7h para fazer o seu devocional?</p>
       <div class="seg" id="aviso7h"><button data-v="1" class="${e.perfil.aviso_7h===true?'on':''}">Quero receber</button><button data-v="0" class="${e.perfil.aviso_7h===false?'on':''}">Agora não</button></div>
       <p class="tiny" id="avisoTxt" style="margin:8px 0 0" aria-live="polite"></p></div>
@@ -1738,6 +1739,7 @@ function telaConta(){
     <button class="btn claro largo" onclick="sair()">Sair</button>
     <p class="tiny" style="text-align:center;margin-top:18px">${PRODUTO} · Terra do Propósito</p>
     <p class="tiny muted" style="text-align:center;margin-top:6px">Textos bíblicos: Bíblia Livre, revisão da tradução de João Ferreira de Almeida (1819), por Diego Santos, Mario Sérgio e Marco Teles. Licença Creative Commons Atribuição 3.0 Brasil.</p>`;
+  carregarAssinatura();
   ligarLembrete();
   ligarInstalar();
   ligarConvites();
@@ -1755,6 +1757,20 @@ function telaConta(){
   if ($('#admCortesias')) $('#admCortesias').onclick = adminCortesias;
   if ($('#admVersiculos')) $('#admVersiculos').onclick = () => adminVersiculos();
   if ($('#admApoiadores')) $('#admApoiadores').onclick = adminApoiadores;
+}
+/* Como cancelar: só para quem tem um plano que se renova (mensal ou anual). O cancelamento é feito no portal da Cakto. */
+async function carregarAssinatura(){
+  const box = $('#assinaturaBox'); if (!box) return;
+  let plano; try { plano = await rpc('dv_plano_recorrente'); } catch { return; }
+  if (!plano) return;
+  box.innerHTML = `<div class="card"><h3>Sua assinatura</h3><p class="small muted">Você pode cancelar quando quiser, direto na Cakto, a plataforma do pagamento.</p>
+    <ol class="small" style="padding-left:20px;margin:0 0 12px;line-height:1.55">
+      <li style="margin-bottom:6px">Toque em <b>Gerenciar assinatura</b> e entre com o e-mail da compra. Chega um código de 6 dígitos.</li>
+      <li style="margin-bottom:6px">Na assinatura do Devocional, toque em <b>Cancelar assinatura</b>.</li>
+      <li>Confirme digitando o texto que a tela pedir.</li></ol>
+    <p class="small muted">As próximas cobranças param, e o seu acesso aqui continua até o fim do período que você já pagou.</p>
+    <a class="btn claro" href="https://assinatura.cakto.com.br" target="_blank" rel="noopener">Gerenciar assinatura</a>
+    <p class="tiny muted" style="margin:12px 0 0">Comprou há menos de 7 dias? Peça o reembolso em <a href="https://reembolso.cakto.com.br" target="_blank" rel="noopener" style="color:inherit"><b>reembolso.cakto.com.br</b></a>. Com o reembolso, o acesso é encerrado na hora.</p></div>`;
 }
 /* Lembrete das 7h: notificação no celular (Web Push), enviada pela função dv-lembrete-7h */
 const PUSH_CHAVE = 'BFlqH1MobSEXMPOTzTmYQzmjh3-RWKXi71C5B5zrq3PDvMSI0Gvq1QMxb542FrtTPDxhSRln_46wlFDmUpM2cW4';
