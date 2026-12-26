@@ -515,7 +515,8 @@ function ligarPlanos(raiz=document){
 function telaPlanos(){
   mostrarMenu(false); document.body.classList.remove('couro');
   app.innerHTML = `<div class="topo"><div class="marca">${PRODUTO_CURTO}</div></div>` + planosHTML('Escolha o seu plano', 'Roda VP, 3 áreas por vez, um devocional por dia com versículo, reflexão, exercício, tarefa e oração.') +
-    `<button class="btn claro largo" id="gratis">Prefiro começar grátis pela Roda VP</button><button class="link" style="display:block;margin:12px auto" id="voltar">Voltar</button>`;
+    `<button class="btn claro largo" id="gratis">Prefiro começar grátis pela Roda VP</button><button class="link" style="display:block;margin:12px auto" id="voltar">Voltar</button>` +
+    (S.estado?.degustacao ? '' : `<p class="tiny" style="text-align:center;margin:18px 0 24px"><a class="muted" href="/parceiros-do-proposito/" target="_blank" rel="noopener">Seja um parceiro</a></p>`);
   ligarPlanos();
   $('#gratis').onclick = telaCadastro;
   $('#voltar').onclick = () => S.estado?.logado ? carregar() : telaLogin();
@@ -694,6 +695,7 @@ function telaLogin(msg){
   <button class="btn claro largo" id="verPlanos" style="margin-top:14px">Ver os planos</button>
   <p class="tiny" style="text-align:center;margin-top:14px;color:#c9b493">Dúvidas? <a href="https://wa.me/${WHATS}" data-funil="whatsapp_click" target="_blank" rel="noopener">Fale com o Izaque no WhatsApp</a></p>
   </div>
+  <p class="tiny" style="position:relative;z-index:1;text-align:center;margin:14px 0 24px"><a href="/parceiros-do-proposito/" target="_blank" rel="noopener" style="color:#c9b493">Seja um parceiro</a></p>
   <div class="entrar-modal" id="entrarModal" ${msg || instalado() ? '' : 'hidden'}>
     <div class="card">
       <button class="fechar" id="fecharEntrar" aria-label="Fechar">×</button>
