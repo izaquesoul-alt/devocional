@@ -1336,12 +1336,12 @@ function telaHoje(){
   const p = e.perfil || {};
   const conviteMapa = (e.total_feitos||0) >= 7 && !p.perfil_disc && !p.convite_mapa_fechado
     ? conviteMapaHTML('Você já fez 7 devocionais! 🎉', 'Que tal receber, em cada devocional, uma dica e um exercício feitos para o seu jeito de ser? Descubra o seu perfil no Mapa VP.', true) : '';
-  app.innerHTML = cabecalho() + bannerInstalarHTML() + `<div class="tiny" style="text-transform:capitalize;margin-top:4px">${dataHoje()}</div><div id="premioBox"></div>` + deguTopoHTML(h) + corpo + conviteMapa +
+  app.innerHTML = cabecalho() + `<div class="tiny" style="text-transform:capitalize;margin-top:4px">${dataHoje()}</div><div id="premioBox"></div>` + deguTopoHTML(h) + corpo + conviteMapa +
     `<div class="secao">Suas áreas</div>${faixasHTML()}
      <div class="card" style="padding:14px 16px"><div class="small muted">Sua semana</div>${semanaHTML()}</div>
      <p class="tiny" style="text-align:center">Quer trabalhar outras áreas? <button class="link" id="trocarAreas">Trocar áreas</button></p>
      <div class="zona-parc">${vitrineHTML()}
-     <div id="apoiadoresBox"></div></div>` + deguFimHTML(h);
+     <div id="apoiadoresBox"></div></div>` + deguFimHTML(h) + fimInstalarHTML();
   if (e.degustacao) {
     ligarPlanos();
     if ($('#irPlanos')) $('#irPlanos').onclick = ev => { ev.preventDefault(); $('#planos').scrollIntoView({ behavior:'smooth' }); };
@@ -1349,6 +1349,7 @@ function telaHoje(){
   mostrarApoiadores();
   ligarVitrine();
   avisoPremio();
+  conviteInstalarDia1();
   if (mostrarRev) ligarRevisaoSemana(h); else ligarDevocional(h);
   if (!mostrarRev && h.tipo === 'devocional' && h.feito) mostrarAvaliacao(h.devocional);
   if ($('#fazerRevAgora')) $('#fazerRevAgora').onclick = () => { adiarRevisao(false); telaHoje(); window.scrollTo(0,0); };
@@ -2030,36 +2031,107 @@ async function adminConvites(){
 let pedidoInstalar = null;
 const instalado = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const ehIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-addEventListener('beforeinstallprompt', ev => { ev.preventDefault(); pedidoInstalar = ev; $$('.btn-instalar').forEach(b => b.hidden = false); });
-addEventListener('appinstalled', () => { pedidoInstalar = null; $$('.instalar-box').forEach(b => b.remove()); toast('Pronto! O Devocional está na sua tela inicial.'); });
+addEventListener('beforeinstallprompt', ev => { ev.preventDefault(); pedidoInstalar = ev; });
+addEventListener('appinstalled', () => { pedidoInstalar = null; marcarInstalado(); $$('.instalar-box').forEach(b => b.remove()); toast('Pronto! O Devocional está na sua tela inicial.'); });
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 function instrucoesInstalar(){
   return ehIOS()
-    ? 'No iPhone: toque em <b>Compartilhar</b> (o quadrado com a seta para cima) e depois em <b>Adicionar à Tela de Início</b>.'
+    ? 'No iPhone: toque em <b>•••</b> (ou no quadrado com a seta para cima), depois em <b>Compartilhar</b> e em <b>Adicionar à Tela de Início</b>.'
     : 'No Android: toque no menu <b>⋮</b> do navegador e depois em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.';
+}
+// Navegador de dentro do Instagram, Facebook etc.: não deixa adicionar à tela inicial
+const navegadorInterno = () => /Instagram|FBAN|FBAV|FB_IAB|Line\/|; wv\)/i.test(navigator.userAgent);
+const ehCelular = () => ehIOS() || /android/i.test(navigator.userAgent);
+const ICO_PASSO = {
+  mais: '<circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/>',
+  menu: '<circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/>',
+  enviar: '<path d="M12 15V3M8 7l4-4 4 4M7 10H5v11h14V10h-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+  add: '<path d="M4 4h16v16H4zM12 8v8M8 12h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+  abrir: '<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+  ok: '<path d="M5 13l4 4L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
+};
+function passosInstalar(){
+  const passos = ehIOS()
+    ? [['mais', 'Toque em <b>•••</b> na barra do navegador, embaixo ou em cima'],
+       ['enviar', 'Toque em <b>Compartilhar</b> (o quadrado com a seta)'],
+       ['add', 'Role e toque em <b>Adicionar à Tela de Início</b>'],
+       ['ok', 'Toque em <b>Adicionar</b>']]
+    : [['menu', 'Toque no menu <b>⋮</b> do navegador'],
+       ['add', 'Escolha <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>'],
+       ['ok', 'Confirme em <b>Instalar</b> ou <b>Adicionar</b>']];
+  if (navegadorInterno()) passos.unshift(['abrir', `Primeiro, abra o menu no topo e escolha <b>Abrir no ${ehIOS() ? 'Safari' : 'Chrome'}</b>`]);
+  return `<ol style="list-style:none;padding:0;margin:14px 0">${passos.map(([ic, t], i) => `<li style="display:flex;gap:12px;align-items:center;margin:0 0 10px">
+    <span style="flex:none;width:40px;height:40px;border-radius:12px;background:var(--p2);color:var(--ouro);display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">${ICO_PASSO[ic]}</svg></span>
+    <span style="font-size:14.5px;line-height:1.4">${i + 1}. ${t}</span></li>`).join('')}</ol>`;
+}
+function guiaInstalar(titulo){
+  const direto = !!pedidoInstalar;
+  return modal(`<div style="text-align:center"><img src="icone-192.png" alt="" style="width:64px;height:64px;border-radius:15px">
+    <h2 style="margin-top:10px">${titulo || 'Instalar na tela inicial'}</h2>
+    <p class="muted">💡 Dica: na tela inicial ele te faz lembrar do devocional, e você só vai precisar de um clique.</p></div>
+    ${direto ? '<button class="btn ouro largo btn-instalar-ja">Instalar agora</button>'
+             : passosInstalar() + '<p class="small muted" style="text-align:center">Na primeira vez que abrir pelo leão, pode ser preciso entrar de novo com o seu e-mail e senha.</p><button class="btn ouro largo btn-entendi">Entendi</button>'}
+    <p style="text-align:center;margin:6px 0 0"><button class="link btn-depois">Agora não</button><button class="link btn-ja-tenho">Já coloquei</button></p>`, m => {
+    m.querySelector('.btn-depois').onclick = () => m.remove();
+    m.querySelector('.btn-ja-tenho').onclick = () => { m.remove(); marcarInstalado(); tirarCartoesInstalar(); };
+    const ok = m.querySelector('.btn-entendi'); if (ok) ok.onclick = () => m.remove();
+    const ja = m.querySelector('.btn-instalar-ja'); if (ja) ja.onclick = () => { m.remove(); fazerInstalar(); };
+  });
+}
+// Convite em janela uma vez, depois de concluir o devocional. O cartão no fim da tela Hoje fica até instalar.
+// A marca fica também na conta: no iPhone o ícone e o navegador não dividem os dados do aparelho.
+async function marcarInstalado(){
+  localStorage.setItem('dv_instalado', '1');
+  try {
+    const { data } = await sb.auth.getSession();
+    if (data.session && !data.session.user.user_metadata?.dv_instalado) await sb.auth.updateUser({ data: { dv_instalado: true } });
+  } catch {}
+}
+async function jaInstalou(){
+  if (instalado()) { await marcarInstalado(); return true; }
+  if (localStorage.getItem('dv_instalado')) return true;
+  try { const { data } = await sb.auth.getUser(); return !!data.user?.user_metadata?.dv_instalado; } catch { return false; }
+}
+function conviteInstalarDia1(){
+  if (instalado()) { marcarInstalado(); return; }
+  const jaViu = () => localStorage.getItem('dv_convite_tela');
+  if (!ehCelular() || jaViu()) return;
+  const e = S.estado || {};
+  if (!e.hoje?.feito || !e.total_feitos) return;
+  setTimeout(async () => {
+    if (await jaInstalou()) return;
+    if (!$('#salvarAnot') || $('.modal') || jaViu()) return;
+    localStorage.setItem('dv_convite_tela', '1');
+    guiaInstalar(e.total_feitos === 1 ? 'Dia 1 concluído! 🙌' : 'Devocional concluído! 🙌');
+  }, 1500);
 }
 function instalarCardHTML(){
   if (instalado()) return '';
   return `<div class="card instalar-box"><h3>📲 Instalar na tela inicial</h3><p class="small muted">O Devocional vira um ícone no seu celular e abre direto, como um aplicativo.</p>
-    <button class="btn ouro btn-instalar" ${pedidoInstalar ? '' : 'hidden'}>Instalar agora</button>
-    <p class="small" style="margin:8px 0 0">${instrucoesInstalar()}</p></div>`;
+    <button class="btn ouro btn-instalar">Ver como instalar</button></div>`;
 }
-function bannerInstalarHTML(){
-  if (instalado() || localStorage.getItem('dv_sem_banner')) return '';
-  return `<div class="card instalar-box" style="display:flex;gap:12px;align-items:center;padding:12px 14px;margin-top:10px">
-    <img src="icone-192.png" alt="" style="width:44px;height:44px;border-radius:10px">
-    <div style="flex:1"><b style="font-size:14px">Tenha o Devocional na tela inicial</b><div class="tiny">Abre direto, como um app.</div></div>
-    <button class="btn ouro btn-instalar-b" style="padding:8px 14px">Instalar</button>
-    <button class="link fechar-banner" aria-label="Fechar" style="font-size:20px">×</button></div>`;
+function fimInstalarHTML(){
+  if (instalado() || !ehCelular() || localStorage.getItem('dv_instalado')) return '';
+  return `<div class="card instalar-box instalar-fim" style="text-align:center">
+    <img src="icone-192.png" alt="" style="width:52px;height:52px;border-radius:12px">
+    <h3 style="margin-top:8px">Tenha o Devocional na tela inicial</h3>
+    <p class="small muted">💡 Dica: na tela inicial ele te faz lembrar do devocional, e você só vai precisar de um clique.</p>
+    <button class="btn ouro largo btn-instalar">Ver como instalar</button>
+    <button class="link btn-ja-instalei" style="margin-top:6px">Já coloquei</button></div>`;
+}
+const tirarCartoesInstalar = () => $$('.instalar-box').forEach(b => b.remove());
+// Se a conta já tem a marca (instalou por outro caminho), o cartão do fim sai sozinho
+async function conferirCartaoInstalar(){
+  if ($('.instalar-fim') && await jaInstalou()) { localStorage.setItem('dv_instalado', '1'); tirarCartoesInstalar(); }
 }
 function ligarInstalar(){
   $$('.btn-instalar').forEach(b => b.onclick = fazerInstalar);
-  $$('.btn-instalar-b').forEach(b => b.onclick = fazerInstalar);
-  $$('.fechar-banner').forEach(b => b.onclick = () => { localStorage.setItem('dv_sem_banner', '1'); b.closest('.instalar-box').remove(); });
+  $$('.btn-ja-instalei').forEach(b => b.onclick = () => { marcarInstalado(); tirarCartoesInstalar(); });
+  conferirCartaoInstalar();
 }
 async function fazerInstalar(){
   if (pedidoInstalar) { pedidoInstalar.prompt(); await pedidoInstalar.userChoice.catch(() => null); pedidoInstalar = null; return; }
-  modal(`<h2>Instalar na tela inicial</h2><p>${instrucoesInstalar()}</p><p class="small muted">Depois é só abrir pelo ícone com o leão.</p>`);
+  guiaInstalar();
 }
 
 /* ================= Versículos (Almeida / Bíblia Livre), edição pelo Izaque ================= */
