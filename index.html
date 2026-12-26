@@ -383,6 +383,18 @@ body.couro:before{content:"";position:fixed;inset:0;background:rgba(10,5,2,.8)}
 .perfil-box,.convite,.oferta,.oracao{color:var(--tx)}
 .card .seg{background:var(--p2)}
 nav.menu{--tx3:#c3cdb4;--linha:#2f6b50}
+/* "Como foi hoje?": avaliação depois de concluir o devocional */
+.aval{background:var(--floresta);box-shadow:inset 0 0 0 1px rgba(217,169,95,.6);border-radius:16px;padding:12px 16px;margin:10px 0 14px;--tx3:#b9ccb4;--p2:#1a4f39;--linha:#2f7355}
+.aval-l{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 10px}
+.aval-l b{font:700 16px Fraunces,Georgia,serif}
+.estrelas{display:flex}
+.estrelas button{background:none;border:0;padding:2px 3px;font-size:28px;line-height:1;cursor:pointer;color:#ffffff40}
+.estrelas button.on{color:var(--ouro)}
+.aval-c{display:flex;gap:8px;margin-top:10px}
+.aval .aval-c input{padding:9px 13px;border-radius:999px;min-width:0}
+.aval .aval-c .btn{padding:8px 16px;font-size:13px}
+.aval .tiny{margin:8px 0 0}
+.estrelas-adm{color:var(--ouro);letter-spacing:2px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1339,6 +1351,7 @@ function telaHoje(){
   avisoPremio();
   conviteInstalarDia1();
   if (mostrarRev) ligarRevisaoSemana(h); else ligarDevocional(h);
+  if (!mostrarRev && h.tipo === 'devocional' && h.feito) mostrarAvaliacao(h.devocional);
   if ($('#fazerRevAgora')) $('#fazerRevAgora').onclick = () => { adiarRevisao(false); telaHoje(); window.scrollTo(0,0); };
   ligarInstalar();
   $('#trocarAreas').onclick = telaEscolha;
@@ -1401,14 +1414,18 @@ function devocionalHTML(d, h){
     <div class="lembrete-fe">Deus sabe, Deus ouve e Deus VÊ.<br>Seja constante, volte amanhã!<br>Deus está trabalhando, mas você precisa fazer a sua parte!</div>
     ${h.feito ? `<div class="feito">✓ Devocional de hoje concluído</div><button class="btn claro largo" id="salvarAnot">Salvar o que escrevi</button>`
               : `<button class="btn ouro largo" id="concluir" style="margin-top:12px">Concluir o devocional de hoje</button>`}
-  </div>${d.livro ? '' : '<div id="livroDia"></div>'}${h.feito ? ofertaHTML() : ''}`;
+  </div>${h.feito ? '<div class="aval-box"></div>' : ''}${d.livro ? '' : '<div id="livroDia"></div>'}${h.feito ? ofertaHTML() : ''}`;
 }
 function ligarDevocional(h, raiz=document){
   if (h.tipo && h.tipo !== 'devocional') return;
   const d = h.devocional;
   const salvar = async () => rpc('dv_concluir', { p_devocional: d.id, p_tarefa: !!$('#tarefa', raiz)?.checked, p_anotacao: $('#anot', raiz).value.trim() || null, p_resposta: ($('#resposta', raiz)?.value || '').trim() || null });
   const concluir = async () => {
-    try { await salvar(); S.estado = await rpc('dv_estado'); toast('Amém! Devocional concluído 🙌'); fecharModais(); telaHoje(); window.scrollTo(0,0); }
+    try {
+      await salvar(); S.estado = await rpc('dv_estado'); toast('Amém! Devocional concluído 🙌'); fecharModais(); telaHoje(); window.scrollTo(0,0);
+      // leva a pessoa até o "Como foi hoje?" (nos marcos de 30 dias fica no topo, onde aparece o prêmio)
+      if ((S.estado.total_feitos || 0) % 30) $('.aval-box', app)?.scrollIntoView({ block:'center' });
+    }
     catch(e){ toast('Não consegui salvar. Tente de novo.'); }
   };
   if ($('#concluir', raiz)) $('#concluir', raiz).onclick = () => { $('#concluir', raiz).disabled = true; concluir(); };
@@ -1436,6 +1453,40 @@ async function livroDoDia(d, raiz=document){
 }
 function parceiroDiscretoHTML(){
   return `<div class="parc-disc">O único devocional que se paga: você usa, indica e ganha comissão como Parceiro do Propósito.<br><button class="btn claro" onclick="fecharModais(); ir('parceiro')">Seja um parceiro afiliado</button></div>`;
+}
+
+/* ================= "Como foi hoje?" ================= */
+async function mostrarAvaliacao(d){
+  const box = $('.aval-box', app); if (!box) return;
+  // a faixa já ocupa o lugar enquanto a nota de hoje é buscada
+  let nota = 0, texto = '', enviada = false;
+  const desenhar = () => {
+    box.innerHTML = `<div class="aval"><div class="aval-l"><b>${enviada ? 'Obrigado! ✓' : 'Como foi hoje?'}</b>
+      <div class="estrelas" role="group" aria-label="Nota do devocional de hoje">${[1,2,3,4,5].map(n => `<button data-n="${n}" class="${n<=nota?'on':''}" aria-label="${n} de 5" aria-pressed="${n===nota}">★</button>`).join('')}</div></div>
+      ${nota && !enviada ? `<div class="aval-c"><input type="text" maxlength="1000" placeholder="Comentário (opcional)" aria-label="Comentário (opcional)"><button class="btn ouro">Enviar</button></div>
+      <p class="tiny">O Izaque lê a sua nota e o comentário.</p>` : ''}</div>`;
+    $$('.estrelas button', box).forEach(b => b.onclick = () => { texto = $('input', box)?.value ?? texto; nota = +b.dataset.n; enviada = false; desenhar(); });
+    const enviar = $('.aval-c .btn', box); if (!enviar) return;
+    const campo = $('input', box); campo.value = texto;
+    enviar.onclick = async () => {
+      texto = campo.value.trim(); enviar.disabled = true;
+      try { await rpc('dv_avaliar', { p_devocional: d.id, p_estrelas: nota, p_comentario: texto || null }); enviada = true; desenhar(); }
+      catch { enviar.disabled = false; toast('Não consegui enviar. Tente de novo.'); }
+    };
+    campo.onkeydown = ev => { if (ev.key === 'Enter') enviar.click(); };
+  };
+  desenhar();
+  try { const a = await rpc('dv_minha_avaliacao'); if (a && !nota) { nota = a.estrelas; texto = a.comentario || ''; enviada = true; desenhar(); } } catch {}
+}
+async function adminAvaliacoes(dias = 7){
+  let r; try { r = await rpc('dv_avaliacoes_admin', { p_dias: dias }); } catch { toast('Não consegui carregar as avaliações'); return; }
+  const quando = x => new Date(x+'T12:00').toLocaleDateString('pt-BR', { day:'2-digit', month:'2-digit' });
+  const m = modal(`<h2>Avaliações</h2>
+    <div class="jn-topo">${[[r.media == null ? '–' : String(r.media).replace('.', ','), 'média'], [r.total, 'avaliações'], [r.comentarios, 'comentários']].map(x => `<div class="jn-num"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>
+    <div class="seg">${[[7,'7 dias'],[30,'30 dias'],[null,'Tudo']].map(([v,t]) => `<button data-d="${v??''}" style="${v===dias?'background:var(--ouro);color:var(--couro);font-weight:600':''}">${t}</button>`).join('')}</div>
+    <div class="card" style="background:var(--p1)">${r.itens.length ? r.itens.map(i => `<div class="linha-adm" style="display:block"><div class="linha-jn" style="margin:0"><b>${esc(i.nome || 'Sem nome')}</b><span class="estrelas-adm" aria-label="${i.estrelas} de 5">${'★'.repeat(i.estrelas)}${'☆'.repeat(5-i.estrelas)}</span></div>
+      <div class="tiny">${quando(i.dia)}${i.area ? ` · ${AREAS[i.area]}, dia ${i.dia_area}` : ''}</div>${i.comentario ? `<div class="small" style="margin-top:4px;overflow-wrap:anywhere">${esc(i.comentario)}</div>` : ''}</div>`).join('') : '<p class="muted" style="margin:0">Nenhuma avaliação neste período.</p>'}</div>`);
+  $$('[data-d]', m).forEach(b => b.onclick = () => { m.remove(); adminAvaliacoes(b.dataset.d ? +b.dataset.d : null); });
 }
 
 function revisaoHTML(h){
@@ -1734,7 +1785,7 @@ function telaConta(){
       <input type="password" id="novaSenha" placeholder="Nova senha (mínimo 8 caracteres)" autocomplete="new-password">
       <input type="password" id="novaSenha2" placeholder="Repita a senha" autocomplete="new-password" style="margin-top:8px">
       <button class="btn claro" id="salvarSenha" style="margin-top:10px">Salvar senha</button></div>
-    ${S.coach ? `<div class="card" style="box-shadow:inset 0 0 0 1px rgba(217,169,95,.45)"><h3>Área do Izaque</h3><p class="small muted">Só você vê esta parte.</p><button class="btn ouro" id="admDesafios">Gerenciar desafios</button> <button class="btn claro" id="admCortesias" style="margin-top:8px">Acessos de cortesia</button> <button class="btn claro" id="admVersiculos" style="margin-top:8px">Versículos</button> <button class="btn claro" id="admApoiadores" style="margin-top:8px">Apoiadores do projeto</button></div>` : ''}
+    ${S.coach ? `<div class="card" style="box-shadow:inset 0 0 0 1px rgba(217,169,95,.45)"><h3>Área do Izaque</h3><p class="small muted">Só você vê esta parte.</p><button class="btn ouro" id="admDesafios">Gerenciar desafios</button> <button class="btn claro" id="admAvaliacoes" style="margin-top:8px">Avaliações</button> <button class="btn claro" id="admCortesias" style="margin-top:8px">Acessos de cortesia</button> <button class="btn claro" id="admVersiculos" style="margin-top:8px">Versículos</button> <button class="btn claro" id="admApoiadores" style="margin-top:8px">Apoiadores do projeto</button></div>` : ''}
     <div class="card"><h3>Precisa de ajuda?</h3><p class="small muted">Fale direto com o Izaque.</p><a class="btn claro" href="https://wa.me/${WHATS}" target="_blank" rel="noopener">WhatsApp</a></div>
     <div class="card"><h3>Biblioteca Terra do Propósito</h3><p class="small muted">Livros indicados para cada área da vida.</p><a class="btn claro" href="https://biblioteca.terradoproposito.com.br/" target="_blank" rel="noopener">Abrir a Biblioteca</a></div>
     <button class="btn claro largo" onclick="sair()">Sair</button>
@@ -1755,6 +1806,7 @@ function telaConta(){
     $('#novaSenha').value = $('#novaSenha2').value = ''; toast('Senha trocada!');
   };
   if ($('#admDesafios')) $('#admDesafios').onclick = adminDesafios;
+  if ($('#admAvaliacoes')) $('#admAvaliacoes').onclick = () => adminAvaliacoes();
   if ($('#admCortesias')) $('#admCortesias').onclick = adminCortesias;
   if ($('#admVersiculos')) $('#admVersiculos').onclick = () => adminVersiculos();
   if ($('#admApoiadores')) $('#admApoiadores').onclick = adminApoiadores;
