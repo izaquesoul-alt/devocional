@@ -1980,7 +1980,7 @@ let pedidoInstalar = null;
 const instalado = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const ehIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 addEventListener('beforeinstallprompt', ev => { ev.preventDefault(); pedidoInstalar = ev; });
-addEventListener('appinstalled', () => { pedidoInstalar = null; $$('.instalar-box').forEach(b => b.remove()); toast('Pronto! O Devocional está na sua tela inicial.'); });
+addEventListener('appinstalled', () => { pedidoInstalar = null; marcarInstalado(); $$('.instalar-box').forEach(b => b.remove()); toast('Pronto! O Devocional está na sua tela inicial.'); });
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 function instrucoesInstalar(){
   return ehIOS()
@@ -2019,20 +2019,38 @@ function guiaInstalar(titulo){
     <p class="muted">Coloque o Devocional na tela do seu celular. Amanhã é só tocar no leão.</p></div>
     ${direto ? '<button class="btn ouro largo btn-instalar-ja">Instalar agora</button>'
              : passosInstalar() + '<p class="small muted" style="text-align:center">Na primeira vez que abrir pelo leão, pode ser preciso entrar de novo com o seu e-mail e senha.</p><button class="btn ouro largo btn-entendi">Entendi</button>'}
-    <p style="text-align:center;margin:6px 0 0"><button class="link btn-depois">Agora não</button></p>`, m => {
+    <p style="text-align:center;margin:6px 0 0"><button class="link btn-depois">Agora não</button><button class="link btn-ja-tenho">Já coloquei</button></p>`, m => {
     m.querySelector('.btn-depois').onclick = () => m.remove();
+    m.querySelector('.btn-ja-tenho').onclick = () => { m.remove(); marcarInstalado(); $$('.instalar-box').forEach(b => b.remove()); };
     const ok = m.querySelector('.btn-entendi'); if (ok) ok.onclick = () => m.remove();
     const ja = m.querySelector('.btn-instalar-ja'); if (ja) ja.onclick = () => { m.remove(); fazerInstalar(); };
   });
 }
-// Convite único, logo depois do primeiro devocional concluído
+// Convite depois de concluir o devocional, no máximo uma vez por dia, até a pessoa instalar.
+// A marca fica também na conta: no iPhone o ícone e o navegador não dividem os dados do aparelho.
+async function marcarInstalado(){
+  localStorage.setItem('dv_instalado', '1');
+  try {
+    const { data } = await sb.auth.getSession();
+    if (data.session && !data.session.user.user_metadata?.dv_instalado) await sb.auth.updateUser({ data: { dv_instalado: true } });
+  } catch {}
+}
+async function jaInstalou(){
+  if (instalado()) { await marcarInstalado(); return true; }
+  if (localStorage.getItem('dv_instalado')) return true;
+  try { const { data } = await sb.auth.getUser(); return !!data.user?.user_metadata?.dv_instalado; } catch { return false; }
+}
 function conviteInstalarDia1(){
-  if (instalado() || !ehCelular() || localStorage.getItem('dv_convite_tela')) return;
+  if (instalado()) { marcarInstalado(); return; }
+  const dia = new Date().toDateString();
+  const jaViuHoje = () => localStorage.getItem('dv_convite_tela') === dia;
+  if (!ehCelular() || jaViuHoje()) return;
   const e = S.estado || {};
   if (!e.hoje?.feito || !e.total_feitos) return;
-  setTimeout(() => {
-    if (!$('#salvarAnot') || $('.modal') || localStorage.getItem('dv_convite_tela')) return;
-    localStorage.setItem('dv_convite_tela', '1');
+  setTimeout(async () => {
+    if (await jaInstalou()) return;
+    if (!$('#salvarAnot') || $('.modal') || jaViuHoje()) return;
+    localStorage.setItem('dv_convite_tela', dia);
     guiaInstalar(e.total_feitos === 1 ? 'Dia 1 concluído! 🙌' : 'Devocional concluído! 🙌');
   }, 1500);
 }
@@ -2042,7 +2060,7 @@ function instalarCardHTML(){
     <button class="btn ouro btn-instalar">Ver como instalar</button></div>`;
 }
 function bannerInstalarHTML(){
-  if (instalado() || localStorage.getItem('dv_sem_banner')) return '';
+  if (instalado() || localStorage.getItem('dv_instalado') || localStorage.getItem('dv_sem_banner')) return '';
   return `<div class="card instalar-box" style="display:flex;gap:12px;align-items:center;padding:12px 14px;margin-top:10px">
     <img src="icone-192.png" alt="" style="width:44px;height:44px;border-radius:10px">
     <div style="flex:1"><b style="font-size:14px">Tenha o Devocional na tela inicial</b><div class="tiny">Abre direto, como um app.</div></div>
