@@ -519,7 +519,8 @@ function planosHTML(titulo, sub){
     <p class="small muted" style="margin:8px 0">${p.nota}</p>
     ${p.bonus ? `<p class="bonus">🎁 ${p.bonus}</p>` : ''}
     <a class="btn ${p.id==='anual'?'ouro':'claro'} largo" href="${linkPlano(p)}" data-funil="${p.url?'offer_click':'whatsapp_click'}" data-plano="${p.id}" ${p.url?'':'target="_blank" rel="noopener"'}>Quero o ${p.nome.toLowerCase()}</a></div>`).join('')}
-  <p class="tiny muted" style="text-align:center">Pix ou cartão, pagamento seguro pela Cakto. Use o mesmo e-mail do seu cadastro: o acesso é liberado na hora.</p></div>`;
+  <p class="tiny muted" style="text-align:center">Pix ou cartão, pagamento seguro pela Cakto. Use o mesmo e-mail do seu cadastro: o acesso é liberado na hora.</p>
+  <p class="small" style="text-align:center;margin-top:8px"><b>7 dias de garantia:</b> se não for para você, peça o reembolso em <a href="https://reembolso.cakto.com.br" target="_blank" rel="noopener" style="color:inherit">reembolso.cakto.com.br</a>.</p></div>`;
 }
 function ligarPlanos(raiz=document){
   $$('[data-plano]', raiz).forEach(a => a.addEventListener('click', () => rastrear('cta_click', { acao: 'plano', plano: a.dataset.plano })));
@@ -1811,11 +1812,15 @@ function telaConta(){
   if ($('#admVersiculos')) $('#admVersiculos').onclick = () => adminVersiculos();
   if ($('#admApoiadores')) $('#admApoiadores').onclick = adminApoiadores;
 }
-/* Como cancelar: só para quem tem um plano que se renova (mensal ou anual). O cancelamento é feito no portal da Cakto. */
+/* Como cancelar: só para quem tem um plano que se renova (mensal ou anual). O cancelamento é feito no portal da Cakto.
+   Quem não tem plano que se renova (ex.: vitalício) vê só a garantia de 7 dias. */
 async function carregarAssinatura(){
   const box = $('#assinaturaBox'); if (!box) return;
   let plano; try { plano = await rpc('dv_plano_recorrente'); } catch { return; }
-  if (!plano) return;
+  if (!plano) {
+    box.innerHTML = `<div class="card"><h3>Garantia de 7 dias</h3><p class="small muted" style="margin:0">Comprou há menos de 7 dias? Peça o reembolso em <a href="https://reembolso.cakto.com.br" target="_blank" rel="noopener" style="color:inherit"><b>reembolso.cakto.com.br</b></a>. Com o reembolso, o acesso é encerrado na hora.</p></div>`;
+    return;
+  }
   box.innerHTML = `<div class="card"><h3>Sua assinatura</h3><p class="small muted">Você pode cancelar quando quiser, direto na Cakto, a plataforma do pagamento.</p>
     <ol class="small" style="padding-left:20px;margin:0 0 12px;line-height:1.55">
       <li style="margin-bottom:6px">Toque em <b>Gerenciar assinatura</b> e entre com o e-mail da compra. Chega um código de 6 dígitos.</li>
