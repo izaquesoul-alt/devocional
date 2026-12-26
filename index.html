@@ -417,6 +417,8 @@ nav.menu{--tx3:#c3cdb4;--linha:#2f6b50}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <!-- Métricas no admin do Mapa VP (visitas, cliques em assinar). Sem cookies de terceiros; não envia dados pessoais. -->
 <script src="https://terradoproposito.com.br/js/funil.js" data-pagina="devocional" data-sem-pageview defer></script>
+<!-- Pixel da Meta: só com "Aceitar" e só nas telas públicas. -->
+<script src="/medicao.js"></script>
 <script>
 /* ================= Configuração ================= */
 const SUPABASE_URL = 'https://lrmagkeylspfjkbqdjcb.supabase.co';
@@ -509,7 +511,8 @@ function linkPlano(p){
   if (!p.url) return `https://wa.me/${WHATS}?text=${encodeURIComponent(`Olá, Izaque! Quero o plano ${p.nome} do Devocional Vida para o Propósito.`)}`;
   let u = p.url;
   try { const x = new URL(u); const em = S.estado?.email; if (em && !x.searchParams.get('email')) x.searchParams.set('email', em); u = x.toString(); } catch {}
-  try { return window.Funil ? window.Funil.checkoutUrl(u) : u; } catch { return u; }
+  try { u = window.Funil ? window.Funil.checkoutUrl(u) : u; } catch {}
+  return window.Medicao ? window.Medicao.checkout(u) : u;
 }
 function planosHTML(titulo, sub){
   return `<div class="planos" id="planos">${titulo ? `<h2>${titulo}</h2>` : ''}${sub ? `<p class="muted" style="margin:0 0 6px">${sub}</p>` : ''}
@@ -523,7 +526,13 @@ function planosHTML(titulo, sub){
   <p class="small" style="text-align:center;margin-top:8px"><b>7 dias de garantia:</b> se não for para você, peça o reembolso em <a href="https://reembolso.cakto.com.br" target="_blank" rel="noopener" style="color:inherit">reembolso.cakto.com.br</a>.</p></div>`;
 }
 function ligarPlanos(raiz=document){
-  $$('[data-plano]', raiz).forEach(a => a.addEventListener('click', () => rastrear('cta_click', { acao: 'plano', plano: a.dataset.plano })));
+  $$('[data-plano]', raiz).forEach(a => a.addEventListener('click', () => {
+    // completa o link na hora do toque: a origem pode ter carregado, ou o aceite pode ter vindo, depois de a tela ser montada
+    if (a.href.startsWith('https://pay.cakto.com.br/')) {
+      try { if (window.Funil) a.href = window.Funil.checkoutUrl(a.href); if (window.Medicao) a.href = window.Medicao.checkout(a.href); } catch {}
+    }
+    rastrear('cta_click', { acao: 'plano', plano: a.dataset.plano });
+  }));
 }
 function telaPlanos(){
   mostrarMenu(false); document.body.classList.remove('couro');
@@ -635,8 +644,9 @@ async function iniciar(){
     if (error) { telaLogin('Esse link já foi usado ou venceu. Peça um novo abaixo.'); return; }
   }
   const { data:{ session } } = await sb.auth.getSession();
-  if (pedido) history.replaceState(null, '', u.pathname);
-  if (!session) { (pedido === 'comecar' || conviteGuardado()) ? telaCadastro() : pedido === 'planos' ? telaPlanos() : telaLogin(); return; }
+  // tira só o que já foi usado: a origem do anúncio (utm, fbclid) fica no endereço para as métricas e o checkout
+  if (pedido) { ['comecar','planos','token_hash','type'].forEach(k => u.searchParams.delete(k)); history.replaceState(null, '', u.pathname + u.search); }
+  if (!session) { if (!conviteGuardado()) window.Medicao?.iniciar(); (pedido === 'comecar' || conviteGuardado()) ? telaCadastro() : pedido === 'planos' ? telaPlanos() : telaLogin(); return; }
   await carregar();
 }
 
@@ -708,7 +718,7 @@ function telaLogin(msg){
   <button class="btn claro largo" id="verPlanos" style="margin-top:14px">Ver os planos</button>
   <p class="tiny" style="text-align:center;margin-top:14px;color:#c9b493">Dúvidas? <a href="https://wa.me/${WHATS}" data-funil="whatsapp_click" target="_blank" rel="noopener">Fale com o Izaque no WhatsApp</a></p>
   </div>
-  <p class="tiny" style="position:relative;z-index:1;text-align:center;margin:14px 0 24px"><a href="/parceiros-do-proposito/" target="_blank" rel="noopener" style="color:#c9b493">Seja um parceiro</a></p>
+  <p class="tiny" style="position:relative;z-index:1;text-align:center;margin:14px 0 24px"><a href="/parceiros-do-proposito/" target="_blank" rel="noopener" style="color:#c9b493">Seja um parceiro</a> · <button class="link" id="verCookies" style="color:#c9b493">Cookies</button></p>
   <div class="entrar-modal" id="entrarModal" ${msg || instalado() ? '' : 'hidden'}>
     <div class="card">
       <button class="fechar" id="fecharEntrar" aria-label="Fechar">×</button>
@@ -729,6 +739,7 @@ function telaLogin(msg){
   </div>`;
   $('#comecarGratis').onclick = telaCadastro;
   $('#verPlanos').onclick = telaPlanos;
+  $('#verCookies').onclick = () => window.Medicao?.rever();
   const modal = $('#entrarModal');
   $('#abrirEntrar').onclick = () => { modal.hidden = false; setTimeout(()=>$('#email').focus(), 50); };
   $('#fecharEntrar').onclick = () => { modal.hidden = true; };
@@ -781,7 +792,7 @@ function telaLogin(msg){
 function telaCadastro(){
   mostrarMenu(false); document.body.classList.remove('couro');
   const temConvite = !!conviteGuardado();
-  const veioDoInsta = temConvite || utmGuardada().utm_source === 'instagram';   // quem veio do Direct já passou pela trava de seguidor
+  const veioDoInsta = temConvite || ['instagram', 'meta'].includes(utmGuardada().utm_source);   // Direct já passou pela trava de seguidor; anúncio (meta) entra sem esse passo
   let seguiu = veioDoInsta;
   rastrear('cta_click', { acao: 'comecar_gratis' });
   app.innerHTML = `<div class="topo"><div class="marca">Roda VP<small>${PRODUTO}</small></div></div>
@@ -840,6 +851,7 @@ function telaCadastro(){
       if (j.convite === 'invalido') { try { localStorage.removeItem('dv:convite'); } catch {} toast(j.error); telaCadastro(); return; }
       if (!r.ok) throw new Error(j.error || 'Não consegui cadastrar agora. Tente de novo.');
       rastrear('lead', { origem: 'roda_vp' });
+      if (j.modo === 'direto' && !temConvite) window.Medicao?.lead();
       if (j.modo === 'direto' && j.token_hash) {
         const { error } = await sb.auth.verifyOtp({ token_hash: j.token_hash, type: 'magiclink' });
         if (error) throw new Error('Não consegui entrar agora. Tente de novo.');
