@@ -1337,6 +1337,7 @@ function telaHoje(){
   mostrarApoiadores();
   ligarVitrine();
   avisoPremio();
+  conviteInstalarDia1();
   if (mostrarRev) ligarRevisaoSemana(h); else ligarDevocional(h);
   if ($('#fazerRevAgora')) $('#fazerRevAgora').onclick = () => { adiarRevisao(false); telaHoje(); window.scrollTo(0,0); };
   ligarInstalar();
@@ -1978,19 +1979,67 @@ async function adminConvites(){
 let pedidoInstalar = null;
 const instalado = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const ehIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-addEventListener('beforeinstallprompt', ev => { ev.preventDefault(); pedidoInstalar = ev; $$('.btn-instalar').forEach(b => b.hidden = false); });
+addEventListener('beforeinstallprompt', ev => { ev.preventDefault(); pedidoInstalar = ev; });
 addEventListener('appinstalled', () => { pedidoInstalar = null; $$('.instalar-box').forEach(b => b.remove()); toast('Pronto! O Devocional está na sua tela inicial.'); });
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 function instrucoesInstalar(){
   return ehIOS()
-    ? 'No iPhone: toque em <b>Compartilhar</b> (o quadrado com a seta para cima) e depois em <b>Adicionar à Tela de Início</b>.'
+    ? 'No iPhone: toque em <b>•••</b> (ou no quadrado com a seta para cima), depois em <b>Compartilhar</b> e em <b>Adicionar à Tela de Início</b>.'
     : 'No Android: toque no menu <b>⋮</b> do navegador e depois em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.';
+}
+// Navegador de dentro do Instagram, Facebook etc.: não deixa adicionar à tela inicial
+const navegadorInterno = () => /Instagram|FBAN|FBAV|FB_IAB|Line\/|; wv\)/i.test(navigator.userAgent);
+const ehCelular = () => ehIOS() || /android/i.test(navigator.userAgent);
+const ICO_PASSO = {
+  mais: '<circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/>',
+  menu: '<circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/>',
+  enviar: '<path d="M12 15V3M8 7l4-4 4 4M7 10H5v11h14V10h-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+  add: '<path d="M4 4h16v16H4zM12 8v8M8 12h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+  abrir: '<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+  ok: '<path d="M5 13l4 4L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
+};
+function passosInstalar(){
+  const passos = ehIOS()
+    ? [['mais', 'Toque em <b>•••</b> na barra do navegador, embaixo ou em cima'],
+       ['enviar', 'Toque em <b>Compartilhar</b> (o quadrado com a seta)'],
+       ['add', 'Role e toque em <b>Adicionar à Tela de Início</b>'],
+       ['ok', 'Toque em <b>Adicionar</b>']]
+    : [['menu', 'Toque no menu <b>⋮</b> do navegador'],
+       ['add', 'Escolha <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>'],
+       ['ok', 'Confirme em <b>Instalar</b> ou <b>Adicionar</b>']];
+  if (navegadorInterno()) passos.unshift(['abrir', `Primeiro, abra o menu no topo e escolha <b>Abrir no ${ehIOS() ? 'Safari' : 'Chrome'}</b>`]);
+  return `<ol style="list-style:none;padding:0;margin:14px 0">${passos.map(([ic, t], i) => `<li style="display:flex;gap:12px;align-items:center;margin:0 0 10px">
+    <span style="flex:none;width:40px;height:40px;border-radius:12px;background:var(--p2);color:var(--ouro);display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">${ICO_PASSO[ic]}</svg></span>
+    <span style="font-size:14.5px;line-height:1.4">${i + 1}. ${t}</span></li>`).join('')}</ol>`;
+}
+function guiaInstalar(titulo){
+  const direto = !!pedidoInstalar;
+  return modal(`<div style="text-align:center"><img src="icone-192.png" alt="" style="width:64px;height:64px;border-radius:15px">
+    <h2 style="margin-top:10px">${titulo || 'Instalar na tela inicial'}</h2>
+    <p class="muted">Coloque o Devocional na tela do seu celular. Amanhã é só tocar no leão.</p></div>
+    ${direto ? '<button class="btn ouro largo btn-instalar-ja">Instalar agora</button>'
+             : passosInstalar() + '<p class="small muted" style="text-align:center">Na primeira vez que abrir pelo leão, pode ser preciso entrar de novo com o seu e-mail e senha.</p><button class="btn ouro largo btn-entendi">Entendi</button>'}
+    <p style="text-align:center;margin:6px 0 0"><button class="link btn-depois">Agora não</button></p>`, m => {
+    m.querySelector('.btn-depois').onclick = () => m.remove();
+    const ok = m.querySelector('.btn-entendi'); if (ok) ok.onclick = () => m.remove();
+    const ja = m.querySelector('.btn-instalar-ja'); if (ja) ja.onclick = () => { m.remove(); fazerInstalar(); };
+  });
+}
+// Convite único, logo depois do primeiro devocional concluído
+function conviteInstalarDia1(){
+  if (instalado() || !ehCelular() || localStorage.getItem('dv_convite_tela')) return;
+  const e = S.estado || {};
+  if (!e.hoje?.feito || !e.total_feitos) return;
+  setTimeout(() => {
+    if (!$('#salvarAnot') || $('.modal') || localStorage.getItem('dv_convite_tela')) return;
+    localStorage.setItem('dv_convite_tela', '1');
+    guiaInstalar(e.total_feitos === 1 ? 'Dia 1 concluído! 🙌' : 'Devocional concluído! 🙌');
+  }, 1500);
 }
 function instalarCardHTML(){
   if (instalado()) return '';
   return `<div class="card instalar-box"><h3>📲 Instalar na tela inicial</h3><p class="small muted">O Devocional vira um ícone no seu celular e abre direto, como um aplicativo.</p>
-    <button class="btn ouro btn-instalar" ${pedidoInstalar ? '' : 'hidden'}>Instalar agora</button>
-    <p class="small" style="margin:8px 0 0">${instrucoesInstalar()}</p></div>`;
+    <button class="btn ouro btn-instalar">Ver como instalar</button></div>`;
 }
 function bannerInstalarHTML(){
   if (instalado() || localStorage.getItem('dv_sem_banner')) return '';
@@ -2007,7 +2056,7 @@ function ligarInstalar(){
 }
 async function fazerInstalar(){
   if (pedidoInstalar) { pedidoInstalar.prompt(); await pedidoInstalar.userChoice.catch(() => null); pedidoInstalar = null; return; }
-  modal(`<h2>Instalar na tela inicial</h2><p>${instrucoesInstalar()}</p><p class="small muted">Depois é só abrir pelo ícone com o leão.</p>`);
+  guiaInstalar();
 }
 
 /* ================= Versículos (Almeida / Bíblia Livre), edição pelo Izaque ================= */
