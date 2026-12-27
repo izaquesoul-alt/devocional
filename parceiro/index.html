@@ -195,7 +195,9 @@ th{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ti
     $("temLink").hidden = !p.link_afiliado; $("semLink").hidden = !!p.link_afiliado;
     if (p.link_afiliado) { $("meuLink").textContent = p.link_afiliado; $("testar").href = p.link_afiliado; $("inLink").value = p.link_afiliado; }
     if (p.email_cakto && p.email_cakto !== p.email) $("inEmailCakto").value = p.email_cakto;
-    if (D.convite_cakto) { $("convite").hidden = false; $("btConvite").href = D.convite_cakto; }
+    // o convite do painel pode ser a página com os 2 convites (usada no e-mail); aqui cada botão abre o seu
+    var conviteMensal = /\/affiliate\/invite\//.test(D.convite_cakto || "") ? D.convite_cakto : "https://app.cakto.com.br/affiliate/invite/04c40390-8719-420c-9f40-723eceab8666";
+    $("convite").hidden = false; $("btConvite").href = conviteMensal;
     var conviteVit = D.convite_vitalicio || "https://app.cakto.com.br/affiliate/invite/f4c0bda5-1a6c-40d0-81ac-1dd59f52c77c"; // produto Vitalício na Cakto
     if (conviteVit) { $("convite").hidden = false; $("btConviteVit").hidden = false; $("btConviteVit").href = conviteVit; }
     // materiais
