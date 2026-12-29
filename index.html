@@ -292,6 +292,11 @@ nav.menu .rot-lat{display:none}
 #anot,#rResumo,.bloco textarea.resposta{background:#F9E7CF url(/papel.jpg) center/cover;color:#2E1F12;border:1px solid rgba(58,40,22,.30)}
 #anot::placeholder,#rResumo::placeholder,.bloco textarea.resposta::placeholder{color:#7A6047}
 #anot:focus,#rResumo:focus,.bloco textarea.resposta:focus{outline:2px solid rgba(217,169,95,.7);outline-offset:1px}
+/* a linha que pisca: marrom escuro no creme; e, na caixa vazia, uma linha piscando como convite a escrever */
+#anot,#rResumo,.bloco textarea.resposta{caret-color:#2E1F12}
+#anot:placeholder-shown:not(:focus),#rResumo:placeholder-shown:not(:focus),.bloco textarea.resposta:placeholder-shown:not(:focus){background:linear-gradient(#2E1F12,#2E1F12) no-repeat 14px 16px/1.5px 20px,#F9E7CF url(/papel.jpg) center/cover;animation:dv-cursor 1.1s steps(1) infinite}
+@keyframes dv-cursor{50%{background-position:-20px 16px,center}}
+@media (prefers-reduced-motion:reduce){#anot,#rResumo,.bloco textarea.resposta{animation:none!important}}
 .bloco.desafio-dia .check{color:#2E1F12}
 .oracao{margin:18px 0 0;padding:16px 18px 16px 20px;border-radius:16px;background:#F9E7CF url(/papel.jpg) center/cover;box-shadow:inset 3px 0 0 var(--ouro)}
 .oracao b{display:block;color:#8A5E22;margin-bottom:6px}
