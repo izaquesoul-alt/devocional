@@ -168,6 +168,11 @@ label.campo{display:block;font-size:13px;color:var(--tx2);margin:12px 0 5px}
 .perfil-box .sobre{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:18px;background:rgba(18,61,43,.6)}
 .perfil-box .sobre p{max-width:420px;color:var(--tx)}
 .convite{border-radius:20px;padding:18px 20px;margin:14px 0;background:linear-gradient(160deg,#1D6043,#123D2B 75%);box-shadow:inset 0 0 0 1px rgba(217,169,95,.45);position:relative}
+.dica-mapa{display:flex;align-items:center;gap:12px;margin:10px 0 4px;padding:8px 14px 8px 8px;border-radius:14px;background:#123D2B;box-shadow:inset 0 0 0 1px rgba(217,169,95,.45);text-decoration:none;color:#F4EFE4}
+.dica-mapa img{width:46px;height:46px;border-radius:9px;flex:none;display:block}
+.dica-mapa span{flex:1;min-width:0;font-size:13px;line-height:1.35}
+.dica-mapa b{color:var(--ouro);font-weight:700}
+.dica-mapa i{font-style:normal;color:var(--ouro);font-size:18px;flex:none}
 .convite .x{position:absolute;top:8px;right:12px;background:none;border:0;color:var(--tx3);font-size:22px;cursor:pointer}
 .bloco b{display:block;font-size:12px;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px;color:var(--ouro)}
 .check{display:flex;gap:10px;align-items:center;margin-top:10px;font-weight:600;cursor:pointer}
@@ -474,6 +479,12 @@ function conviteMapaHTML(titulo, texto, fechar){
     <button class="btn claro" style="margin-top:8px" data-liberar-mapa>Já fiz, liberar</button>
     <p class="tiny muted" style="margin:10px 0 0">Use o mesmo e-mail do Devocional (${esc(S.estado?.email||'')}) para liberar aqui.</p></div>`;
 }
+// faixa pequena no topo de Hoje, para quem ainda não fez o Mapa VP
+function dicaMapaHTML(){
+  const p = S.estado?.perfil || {};
+  if (p.perfil_disc || p.mapa_fez) return '';
+  return `<a class="dica-mapa" href="${linkMapa()}" target="_blank" rel="noopener"><img src="/mapa-vp-capa.jpg" alt="Mapa VP" width="46" height="46"><span><b>Dica:</b> descubra o seu perfil no Mapa VP e receba, em cada devocional, uma dica feita para o seu jeito de ser.</span><i>›</i></a>`;
+}
 async function verificarMapa(manual){
   try {
     const { data: { session } } = await sb.auth.getSession();
@@ -496,7 +507,7 @@ function ligarConvites(raiz=document){
 async function carregarPerfil(d, raiz=document){
   const box = $('#perfilBox', raiz); if (!box) return;
   let r; try { r = await rpc('dv_dica_perfil', { p_devocional: d.id }); } catch { box.remove(); return; }
-  if (r.link) S.mapaLink = r.link;
+  if (r.link) { S.mapaLink = r.link; $$('.dica-mapa').forEach(a => a.href = r.link); }
   if (r.liberado && r.dica) {
     box.innerHTML = `<div class="perfil-box"><div class="tit">Para o seu perfil · ${PERFIL_NOME[r.perfil]}</div>
       <p><b>Dica:</b> ${esc(r.dica)}</p><p><b>Exercício:</b> ${esc(r.exercicio)}</p>
@@ -1395,7 +1406,7 @@ function telaHoje(){
   const p = e.perfil || {};
   const conviteMapa = (e.total_feitos||0) >= 7 && !p.perfil_disc && !p.convite_mapa_fechado
     ? conviteMapaHTML('Você já fez 7 devocionais! 🎉', 'Que tal receber, em cada devocional, uma dica e um exercício feitos para o seu jeito de ser? Descubra o seu perfil no Mapa VP.', true) : '';
-  app.innerHTML = cabecalho() + `<div class="tiny" style="text-transform:capitalize;margin-top:4px">${dataHoje()}</div><div id="premioBox"></div>` + deguTopoHTML(h) + corpo + conviteMapa +
+  app.innerHTML = cabecalho() + `<div class="tiny" style="text-transform:capitalize;margin-top:4px">${dataHoje()}</div><div id="premioBox"></div>` + deguTopoHTML(h) + dicaMapaHTML() + corpo + conviteMapa +
     `<div class="secao">Suas áreas</div>${faixasHTML()}
      <div class="card" style="padding:14px 16px"><div class="small muted">Sua semana</div>${semanaHTML()}</div>
      <p class="tiny" style="text-align:center">Quer trabalhar outras áreas? <button class="link" id="trocarAreas">Trocar áreas</button></p>
