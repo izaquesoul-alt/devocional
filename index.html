@@ -250,17 +250,18 @@ nav.menu .rot-lat{display:none}
 .zona-parc:has(.vitrine,.carrossel){margin-top:34px;padding-top:6px;border-top:1px solid var(--linha)}
 .secao-peq{font-size:12px;letter-spacing:1.4px;text-transform:uppercase;font-weight:600;color:var(--tx3);margin:22px 0 10px}
 .secao-peq .sub{text-transform:none;letter-spacing:0;font-weight:500;font-size:13px;color:var(--tx2)}
-.vitrine{display:flex;width:100%;min-width:0;max-width:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:18px;background:var(--p1);box-shadow:inset 0 0 0 1px var(--linha)}
+.vitrine{display:flex;gap:12px;width:100%;min-width:0;max-width:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 .vitrine::-webkit-scrollbar{display:none}
-.vit-item{flex:0 0 100%;min-width:0;scroll-snap-align:start;display:flex;align-items:center;gap:12px;padding:12px 14px;box-sizing:border-box}
-.vit-item.vit-banner{flex-direction:column;padding:0 0 12px;gap:10px}
-.vit-banner img{width:100%;aspect-ratio:2/1;object-fit:cover;display:block}
-.vit-banner .btn{padding:8px 18px;font-size:13px}
-.vit-cor{flex:0 0 48px;height:48px;border-radius:12px;background-size:cover;background-position:center}
-.vit-txt{flex:1;min-width:0;font-size:14px;line-height:1.35}
-.vit-txt b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.vit-txt span{display:block;font-size:12.5px;color:var(--tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.vit-item .btn{padding:8px 14px;font-size:13px;flex:0 0 auto}
+.vit-item{flex:0 0 60%;min-width:0;scroll-snap-align:start;display:flex;flex-direction:column;background:var(--p1);border-radius:16px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--linha)}
+.vit-item img,.vit-item .vit-cor{width:100%;aspect-ratio:1/1;object-fit:cover;object-position:left center;display:block;flex:none}
+.vit-corpo{display:flex;flex-direction:column;gap:8px;padding:10px 12px 12px;flex:1;min-width:0}
+.vit-txt{font-size:14px;line-height:1.35;min-width:0}
+.vit-txt b{display:block;color:var(--tx)}
+.vit-txt span{display:block;font-size:12.5px;color:var(--tx3);margin-top:2px}
+.vit-item .btn{margin-top:auto;padding:8px 14px;font-size:13px;align-self:flex-start}
+/* um desafio só: cartão deitado, com a capa quadrada à esquerda */
+.vitrine:not(.varios) .vit-item{flex:0 0 100%;flex-direction:row}
+.vitrine:not(.varios) .vit-item img,.vitrine:not(.varios) .vit-item .vit-cor{width:132px}
 .vit-dots{display:flex;justify-content:center;gap:6px;margin:8px 0 4px}
 .vit-dots i{width:6px;height:6px;border-radius:50%;background:var(--linha)}
 .vit-dots i.on{background:var(--ouro)}
@@ -1717,15 +1718,17 @@ function ofertaHTML(){
 /* Vitrine no fim da tela Hoje: os desafios publicados. Com mais de um, passa sozinha a cada 3 segundos, e a pessoa também desliza com o dedo. */
 function vitrineHTML(){
   if (!S.desafios.length) return '';
-  const cards = S.desafios.map(d => urlSegura(d.capa_url) ? `<div class="vit-item vit-banner">
-    <img src="${esc(urlSegura(d.capa_url))}" alt="${esc(d.titulo)}" loading="lazy">
-    <button class="btn ouro" data-desafio="${d.id}" data-origem="vitrine_hoje">${esc(d.texto_botao || 'Conhecer')}</button></div>` : `<div class="vit-item">
-    <div class="vit-cor" style="${urlSegura(d.capa_url) ? `background-image:url('${esc(urlSegura(d.capa_url))}')` : `background:linear-gradient(140deg,${esc(d.cor||'#D9A95F')},#351408)`}"></div>
-    <div class="vit-txt"><b>${esc(d.titulo)}</b>${d.subtitulo ? `<span>${esc(d.subtitulo)}</span>` : ''}</div>
-    <button class="btn claro" data-desafio="${d.id}" data-origem="vitrine_hoje">${esc(d.texto_botao || 'Conhecer')}</button></div>`).join('');
-  const dots = S.desafios.length > 1 ? `<div class="vit-dots">${S.desafios.map((_,i) => `<i class="${i?'':'on'}"></i>`).join('')}</div>` : '';
-  const deslize = S.desafios.length > 1 ? '<p class="tiny muted" style="text-align:center;margin:6px 0 0">Deslize para o lado para ver todos.</p>' : '';
-  return `<div class="secao-peq">Para ir mais longe <span class="sub">— Novos desafios para participar e agregar no seu devocional!</span></div><div class="vitrine" id="vitrine">${cards}</div>${dots}${deslize}`;
+  // cartões quadrados, um pouco mais da metade da largura, para a pessoa ver que tem mais ao lado
+  const cards = S.desafios.map(d => {
+    const capa = urlSegura(d.capa_url);
+    const img = capa ? `<img src="${esc(capa)}" alt="${esc(d.titulo)}" loading="lazy">`
+                     : `<div class="vit-cor" style="background:linear-gradient(140deg,${esc(d.cor||'#D9A95F')},#351408)"></div>`;
+    return `<div class="vit-item">${img}<div class="vit-corpo"><div class="vit-txt"><b>${esc(d.titulo)}</b>${d.subtitulo ? `<span>${esc(d.subtitulo)}</span>` : ''}</div>
+      <button class="btn ouro" data-desafio="${d.id}" data-origem="vitrine_hoje">${esc(d.texto_botao || 'Conhecer')}</button></div></div>`;
+  }).join('');
+  const varios = S.desafios.length > 1;
+  const dots = varios ? `<div class="vit-dots">${S.desafios.map((_,i) => `<i class="${i?'':'on'}"></i>`).join('')}</div>` : '';
+  return `<div class="secao-peq">Para ir mais longe <span class="sub">— Novos desafios para participar e agregar no seu devocional!</span></div><div class="vitrine${varios ? ' varios' : ''}" id="vitrine">${cards}</div>${dots}`;
 }
 let vitTimer = null;
 function ligarVitrine(){
@@ -1733,7 +1736,8 @@ function ligarVitrine(){
   const v = $('#vitrine'); if (!v) return;
   ligarOfertas(v);
   const n = v.children.length, dots = $$('.vit-dots i');
-  const atual = () => Math.round(v.scrollLeft / v.clientWidth);
+  const passo = () => { const a = v.children[0], b = v.children[1]; return b ? b.offsetLeft - a.offsetLeft : v.clientWidth; };
+  const atual = () => Math.min(n - 1, Math.round(v.scrollLeft / passo()));
   v.onscroll = () => dots.forEach((d,i) => d.classList.toggle('on', i === atual()));
   if (n < 2) return;
   // passa sozinho a cada 3 segundos; para enquanto a pessoa toca ou arrasta, e volta a passar depois
@@ -1743,7 +1747,8 @@ function ligarVitrine(){
   vitTimer = setInterval(() => {
     if (!document.body.contains(v)) { clearInterval(vitTimer); return; }
     if (Date.now() < parado || document.visibilityState !== 'visible') return;
-    v.scrollTo({ left: ((atual() + 1) % n) * v.clientWidth, behavior: 'smooth' });
+    const fim = v.scrollLeft + v.clientWidth >= v.scrollWidth - 4;
+    v.scrollTo({ left: fim ? 0 : (atual() + 1) * passo(), behavior: 'smooth' });
   }, 3000);
 }
 function botaoDesafio(d){ return d.texto_botao || (d.mostrar_dias !== false ? `Destravar o desafio de ${d.dias} dias` : 'Quero conhecer'); }
