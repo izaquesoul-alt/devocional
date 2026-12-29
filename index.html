@@ -307,7 +307,7 @@ nav.menu .rot-lat{display:none}
 .lembrete-fe{margin:12px 6px 4px;text-align:center;font-size:13.5px;line-height:1.5;font-weight:500;color:var(--tx2)}
 .livro-dia .cp-l{flex:0 0 54px;height:76px;border-radius:6px;background:linear-gradient(160deg,#76381a,#351408);box-shadow:inset 0 0 0 1px rgba(217,169,95,.4);display:flex;align-items:center;justify-content:center;font-size:22px}
 .carrossel{display:flex;align-items:center;gap:6px}
-.carrossel .janela{flex:1;min-width:0;overflow:hidden;border-radius:16px}
+.carrossel .janela{flex:1;min-width:0;overflow:hidden;border-radius:16px;touch-action:pan-y}
 .carrossel .trilho{display:flex;transition:transform .5s ease}
 .carrossel .slide{flex:0 0 100%;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;background:var(--p1);border-radius:16px;padding:18px 14px;color:var(--tx);text-decoration:none;box-shadow:inset 0 0 0 1px rgba(217,169,95,.18)}
 .carrossel .slide img,.carrossel .slide .ini{width:72px;height:72px;border-radius:50%;object-fit:cover}
@@ -1714,7 +1714,7 @@ function ofertaHTML(){
     <button class="btn ouro" data-desafio="${d.id}" data-origem="fim_devocional">${esc(botaoDesafio(d))}</button>
     ${S.desafios.length > 1 ? `<button class="link" style="display:block;margin-top:10px" onclick="ir('desafios')">Ver todos os ${S.desafios.length} desafios</button>` : ''}</div>`;
 }
-/* Vitrine no fim da tela Hoje: desafios e produtos de parceiros. Fica parada; a pessoa desliza com o dedo. (Só os apoiadores trocam sozinhos.) */
+/* Vitrine no fim da tela Hoje: os desafios publicados. Com mais de um, passa sozinha a cada 3 segundos, e a pessoa também desliza com o dedo. */
 function vitrineHTML(){
   if (!S.desafios.length) return '';
   const cards = S.desafios.map(d => urlSegura(d.capa_url) ? `<div class="vit-item vit-banner">
@@ -1735,6 +1735,16 @@ function ligarVitrine(){
   const n = v.children.length, dots = $$('.vit-dots i');
   const atual = () => Math.round(v.scrollLeft / v.clientWidth);
   v.onscroll = () => dots.forEach((d,i) => d.classList.toggle('on', i === atual()));
+  if (n < 2) return;
+  // passa sozinho a cada 3 segundos; para enquanto a pessoa toca ou arrasta, e volta a passar depois
+  let parado = 0;
+  const pausa = () => { parado = Date.now() + 5000; };
+  ['pointerdown', 'touchstart', 'wheel'].forEach(ev => v.addEventListener(ev, pausa, { passive: true }));
+  vitTimer = setInterval(() => {
+    if (!document.body.contains(v)) { clearInterval(vitTimer); return; }
+    if (Date.now() < parado || document.visibilityState !== 'visible') return;
+    v.scrollTo({ left: ((atual() + 1) % n) * v.clientWidth, behavior: 'smooth' });
+  }, 3000);
 }
 function botaoDesafio(d){ return d.texto_botao || (d.mostrar_dias !== false ? `Destravar o desafio de ${d.dias} dias` : 'Quero conhecer'); }
 function ligarOfertas(raiz=document){
@@ -2410,9 +2420,19 @@ async function mostrarApoiadores(){
   const ir_ = k => { i = (k + n) % n; trilho.style.transform = `translateX(-${i*100}%)`; $$('.pontos-c i', box).forEach((p,j) => p.classList.toggle('on', j===i)); };
   ir_(0);
   if (n < 2) { $$('.seta', box).forEach(b => b.hidden = true); return; }
-  timerApoio = setInterval(() => { if (!document.body.contains(trilho)) { clearInterval(timerApoio); return; } ir_(i+1); }, 3000);
-  $$('.seta', box).forEach(b => b.onclick = () => { clearInterval(timerApoio); ir_(i + +b.dataset.d); });
-  $$('.pontos-c i', box).forEach(p => p.onclick = () => { clearInterval(timerApoio); ir_(+p.dataset.i); });
+  // passa sozinho a cada 3 segundos; para enquanto a pessoa toca, arrasta ou usa as setas, e volta a passar depois
+  let parado = 0;
+  const pausa = () => { parado = Date.now() + 5000; };
+  timerApoio = setInterval(() => { if (!document.body.contains(trilho)) { clearInterval(timerApoio); return; } if (Date.now() > parado) ir_(i+1); }, 3000);
+  $$('.seta', box).forEach(b => b.onclick = () => { pausa(); ir_(i + +b.dataset.d); });
+  $$('.pontos-c i', box).forEach(p => p.onclick = () => { pausa(); ir_(+p.dataset.i); });
+  // arrastar para o lado
+  const jan = $('.janela', box); let x0 = null;
+  jan.addEventListener('pointerdown', e => { x0 = e.clientX; pausa(); });
+  let arrastou = false;
+  jan.addEventListener('pointerup', e => { if (x0 == null) return; const dx = e.clientX - x0; x0 = null; pausa(); arrastou = Math.abs(dx) > 10; if (Math.abs(dx) > 40) ir_(i + (dx < 0 ? 1 : -1)); });
+  jan.addEventListener('click', e => { if (arrastou) { e.preventDefault(); arrastou = false; } }, true);
+  jan.addEventListener('pointercancel', () => { x0 = null; });
 }
 async function adminApoiadores(){
   const { data: ds } = await sb.from('dv_apoiadores').select('*').order('ordem').order('created_at');
