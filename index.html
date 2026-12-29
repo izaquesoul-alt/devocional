@@ -308,6 +308,15 @@ nav.menu .rot-lat{display:none}
 .lembrete-fe{margin:12px 6px 4px;text-align:center;font-size:13.5px;line-height:1.5;font-weight:500;color:var(--tx2)}
 .livro-dia .cp-l{flex:0 0 54px;height:76px;border-radius:6px;background:linear-gradient(160deg,#76381a,#351408);box-shadow:inset 0 0 0 1px rgba(217,169,95,.4);display:flex;align-items:center;justify-content:center;font-size:22px}
 .carrossel{display:flex;align-items:center;gap:6px}
+.apoio-btn{padding:8px 16px;font-size:13px}
+.tutorial{position:relative;border-radius:18px;padding:16px 16px 14px;margin:10px 0 4px;background:var(--p1);box-shadow:inset 0 0 0 1px rgba(217,169,95,.45)}
+.tutorial .tit{font-size:12px;letter-spacing:1.4px;text-transform:uppercase;font-weight:700;color:var(--ouro);margin-bottom:4px;padding-right:26px}
+.tutorial p{margin:0 0 10px;color:var(--tx2)}
+.tutorial .x{position:absolute;top:6px;right:10px;background:none;border:0;color:var(--tx3);font-size:24px;line-height:1;cursor:pointer;padding:4px}
+.tut-video{border-radius:14px;overflow:hidden;background:#000;max-width:340px;margin:0 auto}
+.tut-video video{display:block;width:100%;max-height:62vh;background:#000}
+.tut-video.yt{aspect-ratio:9/16;max-height:62vh}
+.tut-video.yt iframe{width:100%;height:100%;border:0;display:block}
 .carrossel .janela{flex:1;min-width:0;overflow:hidden;border-radius:16px;touch-action:pan-y}
 .carrossel .trilho{display:flex;transition:transform .5s ease}
 .carrossel .slide{flex:0 0 100%;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;background:var(--p1);border-radius:16px;padding:18px 14px;color:var(--tx);text-decoration:none;box-shadow:inset 0 0 0 1px rgba(217,169,95,.18)}
@@ -1440,6 +1449,34 @@ function faixasHTML(){
 }
 const dataHoje = () => new Date().toLocaleDateString('pt-BR', { weekday:'long', day:'numeric', month:'long' });
 
+/* ================= Tutorial do devocional =================
+   O Izaque grava o vídeo. Para pôr no ar, basta preencher TUTORIAL_VIDEO com o arquivo
+   (ex.: '/tutorial/tutorial.mp4') ou com um link do YouTube. Vazio, nada aparece. */
+const TUTORIAL_VIDEO = '';
+const TUTORIAL_CHAVE = 'dv:tutorial-fechado';
+function tutorialFechado(){ try { return localStorage.getItem(TUTORIAL_CHAVE) === '1'; } catch { return false; } }
+function tutorialPlayer(){
+  const u = TUTORIAL_VIDEO;
+  const yt = u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/))([\w-]{6,})/);
+  if (yt) return `<div class="tut-video yt"><iframe src="https://www.youtube-nocookie.com/embed/${yt[1]}?rel=0&playsinline=1" title="Tutorial do devocional" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>`;
+  return `<div class="tut-video"><video src="${esc(u)}" controls playsinline preload="metadata"></video></div>`;
+}
+function tutorialHTML(){
+  if (!TUTORIAL_VIDEO || tutorialFechado()) return '';
+  return `<div class="tutorial" id="tutorialBox"><button class="x" id="fecharTutorial" aria-label="Fechar o tutorial">×</button>
+    <div class="tit">Tutorial do devocional · 1 minuto</div>
+    <p class="small">Veja como aproveitar cada parte do seu devocional, do versículo ao desafio do dia.</p>
+    ${tutorialPlayer()}</div>`;
+}
+function verTutorialHTML(){
+  return TUTORIAL_VIDEO && tutorialFechado() ? `<p class="tiny" style="text-align:center"><button class="link" data-ver-tutorial>Ver o tutorial do devocional</button></p>` : '';
+}
+function ligarTutorial(raiz=document){
+  const x = $('#fecharTutorial', raiz);
+  if (x) x.onclick = () => { try { localStorage.setItem(TUTORIAL_CHAVE, '1'); } catch {} $('#tutorialBox', raiz)?.remove(); };
+  $$('[data-ver-tutorial]', raiz).forEach(b => b.onclick = () => modal(`<h2>Tutorial do devocional</h2>${tutorialPlayer()}`));
+}
+
 /* ================= Hoje ================= */
 function telaHoje(){
   const e = S.estado, h = e.hoje || {};
@@ -1458,18 +1495,19 @@ function telaHoje(){
   const p = e.perfil || {};
   const conviteMapa = (e.total_feitos||0) >= 7 && !p.perfil_disc && !p.convite_mapa_fechado
     ? conviteMapaHTML('Você já fez 7 devocionais! 🎉', 'Que tal receber, em cada devocional, uma dica e um exercício feitos para o seu jeito de ser? Descubra o seu perfil no Mapa VP.', true) : '';
-  app.innerHTML = cabecalho() + `<div class="tiny" style="text-transform:capitalize;margin-top:4px">${dataHoje()}</div><div id="premioBox"></div>` + deguTopoHTML(h) + dicaMapaHTML() + corpo + conviteMapa +
+  app.innerHTML = cabecalho() + `<div class="tiny" style="text-transform:capitalize;margin-top:4px">${dataHoje()}</div><div id="premioBox"></div>` + deguTopoHTML(h) + tutorialHTML() + dicaMapaHTML() + corpo + conviteMapa +
     `<div class="secao">Suas áreas</div>${faixasHTML()}
      <div class="card" style="padding:14px 16px"><div class="small muted">Sua semana</div>${semanaHTML()}</div>
      <p class="tiny" style="text-align:center">Quer trabalhar outras áreas? <button class="link" id="trocarAreas">Trocar áreas</button></p>
      <div class="zona-parc">${vitrineHTML()}
-     <div id="apoiadoresBox"></div></div>` + deguFimHTML(h) + fimInstalarHTML();
+     <div id="apoiadoresBox"></div></div>` + verTutorialHTML() + deguFimHTML(h) + fimInstalarHTML();
   if (e.degustacao) {
     ligarPlanos();
     if ($('#irPlanos')) $('#irPlanos').onclick = ev => { ev.preventDefault(); $('#planos').scrollIntoView({ behavior:'smooth' }); };
   }
   mostrarApoiadores();
   ligarVitrine();
+  ligarTutorial();
   avisoPremio();
   conviteInstalarDia1();
   if (mostrarRev) ligarRevisaoSemana(h); else ligarDevocional(h);
@@ -2004,6 +2042,7 @@ function telaConta(){
     ${e.perfil.perfil_disc
       ? `<div class="card"><h3>Seu perfil no Mapa VP</h3><p class="small muted" style="margin-bottom:0">${PERFIL_NOME[e.perfil.perfil_disc]}. O quadro "Para o seu perfil" está liberado em todos os devocionais.</p></div>` + conviteSessaoHTML('Converse com o Izaque', 'Numa sessão experimental gratuita, vocês olham juntos o seu perfil e a sua Roda da Vida e você sai com um plano de próximos passos.')
       : conviteMapaHTML('Descubra o seu perfil', 'Com o Mapa VP, cada devocional passa a trazer uma dica e um exercício feitos para o seu jeito de ser.', false)}
+    ${TUTORIAL_VIDEO ? `<div class="card"><h3>Tutorial do devocional</h3><p class="small muted">Um vídeo de 1 minuto mostrando cada parte do devocional.</p><button class="btn claro" data-ver-tutorial>Ver o tutorial</button></div>` : ''}
     ${instalarCardHTML()}
     ${parceiroCardHTML()}
     ${e.cortesia ? `<div class="card"><h3>Seu acesso de cortesia</h3><p class="small muted" style="margin-bottom:0">O seu acesso funciona em um aparelho por vez. Ao entrar em outro, este sai sozinho. O que você já fez fica guardado.</p></div>` : ''}
@@ -2036,6 +2075,7 @@ function telaConta(){
   if ($('#admCortesias')) $('#admCortesias').onclick = adminCortesias;
   if ($('#admVersiculos')) $('#admVersiculos').onclick = () => adminVersiculos();
   if ($('#admApoiadores')) $('#admApoiadores').onclick = adminApoiadores;
+  ligarTutorial();
 }
 /* Como cancelar: só para quem tem um plano que se renova (mensal ou anual). O cancelamento é feito no portal da Cakto.
    Quem não tem plano que se renova (ex.: vitalício) vê só a garantia de 7 dias. */
@@ -2401,6 +2441,11 @@ function linkApoiador(a){
   return /^[\w.]{1,30}$/.test(h) ? `https://instagram.com/${h}` : '';
 }
 let timerApoio = null;
+// convite para ser apoiador semente: abre o WhatsApp do Izaque com a mensagem pronta
+function sejaApoiadorHTML(){
+  const txt = encodeURIComponent('Olá, Izaque! Quero saber como ser apoiador semente do Devocional Vida para o Propósito.');
+  return `<p style="text-align:center;margin:6px 0 0"><a class="btn claro apoio-btn" href="https://wa.me/${WHATS}?text=${txt}" target="_blank" rel="noopener" data-funil="whatsapp_click">💬 Seja um apoiador</a></p>`;
+}
 async function mostrarApoiadores(){
   clearInterval(timerApoio);
   const box = $('#apoiadoresBox'); if (!box) return;
@@ -2420,7 +2465,8 @@ async function mostrarApoiadores(){
     }).join('')}</div></div>
     <button class="seta" data-d="1" aria-label="Próximo">›</button></div>
     ${data.length > 1 ? `<div class="pontos-c">${data.map((_,i) => `<i data-i="${i}"></i>`).join('')}</div>` : ''}
-    <p class="tiny muted" style="text-align:center">Obrigado a quem caminha com a gente 🙏</p>`;
+    <p class="tiny muted" style="text-align:center">Obrigado a quem caminha com a gente 🙏</p>
+    ${sejaApoiadorHTML()}`;
   const trilho = $('.trilho', box), n = data.length; let i = 0;
   const ir_ = k => { i = (k + n) % n; trilho.style.transform = `translateX(-${i*100}%)`; $$('.pontos-c i', box).forEach((p,j) => p.classList.toggle('on', j===i)); };
   ir_(0);
