@@ -1706,10 +1706,12 @@ function ligarRevisao(h){
 // O Izaque cadastra os desafios em Conta › Gerenciar desafios. Só aparecem para os assinantes depois de publicados.
 function ofertaHTML(){
   if (!S.desafios.length) return '';
-  const d = S.desafios[(S.estado.total_feitos || 0) % S.desafios.length];
-  return `<div class="oferta"><div class="tiny">Próximo passo</div><h3 style="margin:4px 0 6px">${esc(d.titulo)}</h3>
+  // o desafio mais novo fica em destaque; os outros estão em Desafios e no fim da tela Hoje
+  const d = S.desafios.reduce((a, b) => (Date.parse(b.created_at) || 0) > (Date.parse(a.created_at) || 0) ? b : a);
+  return `<div class="oferta"><div class="tiny">Novos desafios</div><h3 style="margin:4px 0 6px">${esc(d.titulo)}</h3>
     <p class="small muted">${esc(d.subtitulo || (d.mostrar_dias !== false ? `Um desafio de ${d.dias} dias para ir mais longe.` : 'Um próximo passo para ir mais longe.'))}</p>
-    <button class="btn ouro" data-desafio="${d.id}" data-origem="fim_devocional">${esc(botaoDesafio(d))}</button></div>`;
+    <button class="btn ouro" data-desafio="${d.id}" data-origem="fim_devocional">${esc(botaoDesafio(d))}</button>
+    ${S.desafios.length > 1 ? `<button class="link" style="display:block;margin-top:10px" onclick="ir('desafios')">Ver todos os ${S.desafios.length} desafios</button>` : ''}</div>`;
 }
 /* Vitrine no fim da tela Hoje: desafios e produtos de parceiros. Fica parada; a pessoa desliza com o dedo. (Só os apoiadores trocam sozinhos.) */
 function vitrineHTML(){
@@ -1721,7 +1723,8 @@ function vitrineHTML(){
     <div class="vit-txt"><b>${esc(d.titulo)}</b>${d.subtitulo ? `<span>${esc(d.subtitulo)}</span>` : ''}</div>
     <button class="btn claro" data-desafio="${d.id}" data-origem="vitrine_hoje">${esc(d.texto_botao || 'Conhecer')}</button></div>`).join('');
   const dots = S.desafios.length > 1 ? `<div class="vit-dots">${S.desafios.map((_,i) => `<i class="${i?'':'on'}"></i>`).join('')}</div>` : '';
-  return `<div class="secao-peq">Para ir mais longe <span class="sub">— Novos desafios para participar e agregar no seu devocional!</span></div><div class="vitrine" id="vitrine">${cards}</div>${dots}`;
+  const deslize = S.desafios.length > 1 ? '<p class="tiny muted" style="text-align:center;margin:6px 0 0">Deslize para o lado para ver todos.</p>' : '';
+  return `<div class="secao-peq">Para ir mais longe <span class="sub">— Novos desafios para participar e agregar no seu devocional!</span></div><div class="vitrine" id="vitrine">${cards}</div>${dots}${deslize}`;
 }
 let vitTimer = null;
 function ligarVitrine(){
@@ -1992,7 +1995,7 @@ function telaConta(){
       <input type="password" id="novaSenha" placeholder="Nova senha (mínimo 8 caracteres)" autocomplete="new-password">
       <input type="password" id="novaSenha2" placeholder="Repita a senha" autocomplete="new-password" style="margin-top:8px">
       <button class="btn claro" id="salvarSenha" style="margin-top:10px">Salvar senha</button></div>
-    ${S.coach ? `<div class="card" style="box-shadow:inset 0 0 0 1px rgba(217,169,95,.45)"><h3>Área do Izaque</h3><p class="small muted">Só você vê esta parte.</p><button class="btn ouro" id="admDesafios">Gerenciar desafios</button> <button class="btn claro" id="admAvaliacoes" style="margin-top:8px">Avaliações</button> <button class="btn claro" id="admCortesias" style="margin-top:8px">Acessos de cortesia</button> <button class="btn claro" id="admVersiculos" style="margin-top:8px">Versículos</button> <button class="btn claro" id="admApoiadores" style="margin-top:8px">Apoiadores do projeto</button></div>` : ''}
+    ${S.coach ? `<div class="card" style="box-shadow:inset 0 0 0 1px rgba(217,169,95,.45)"><h3>Área do Izaque</h3><p class="small muted">Só você vê esta parte.</p><button class="btn ouro" id="admDesafios">Gerenciar desafios</button> <button class="btn claro" id="admAvaliacoes" style="margin-top:8px">Avaliações</button> <button class="btn claro" id="admCortesias" style="margin-top:8px">Acessos de cortesia</button> <button class="btn claro" id="admVersiculos" style="margin-top:8px">Versículos</button> <button class="btn claro" id="admApoiadores" style="margin-top:8px">Apoiadores do devocional</button></div>` : ''}
     <div class="card"><h3>Precisa de ajuda?</h3><p class="small muted">Fale direto com o Izaque.</p><a class="btn claro" href="https://wa.me/${WHATS}" target="_blank" rel="noopener">WhatsApp</a></div>
     <div class="card"><h3>Biblioteca Terra do Propósito</h3><p class="small muted">Livros indicados para cada área da vida.</p><a class="btn claro" href="https://biblioteca.terradoproposito.com.br/" target="_blank" rel="noopener">Abrir a Biblioteca</a></div>
     <button class="btn claro largo" onclick="sair()">Sair</button>
@@ -2385,7 +2388,7 @@ async function mostrarApoiadores(){
   const box = $('#apoiadoresBox'); if (!box) return;
   const { data } = await sb.from('dv_apoiadores').select('*').eq('publicado', true).order('ordem').order('created_at');
   if (!data || !data.length || !$('#apoiadoresBox')) return;
-  box.innerHTML = `<div class="secao-peq">Apoiadores do projeto</div>
+  box.innerHTML = `<div class="secao-peq">Apoiadores do devocional</div>
     <div class="carrossel"><button class="seta" data-d="-1" aria-label="Anterior">‹</button>
     <div class="janela"><div class="trilho">${data.map(a => {
       const url = linkApoiador(a);
@@ -2410,7 +2413,7 @@ async function mostrarApoiadores(){
 }
 async function adminApoiadores(){
   const { data: ds } = await sb.from('dv_apoiadores').select('*').order('ordem').order('created_at');
-  const m = modal(`<h2>Apoiadores do projeto</h2>
+  const m = modal(`<h2>Apoiadores do devocional</h2>
     <p class="small muted">Aparecem no fim da tela Hoje, passando um a cada 3 segundos, só depois que você marcar <b>Publicado</b>. Cada card leva para o Instagram ou para o WhatsApp do apoiador.</p>
     <div class="card" style="background:var(--p1)">${(ds||[]).length ? ds.map(a => `<div class="linha-adm"><div style="flex:1"><b>${esc(a.nome)}</b><div class="tiny">${a.tipo_contato === 'whatsapp' ? 'WhatsApp' : 'Instagram'} · ${esc(a.contato||'sem contato')}</div></div><span class="pill ${a.publicado?'on':''}">${a.publicado?'Publicado':'Rascunho'}</span><button class="btn claro" style="padding:7px 14px" data-ea="${a.id}">Editar</button></div>`).join('') : '<p class="muted" style="margin:0">Nenhum apoiador ainda.</p>'}</div>
     <button class="btn ouro largo" id="novoAp">+ Novo apoiador</button>`);
