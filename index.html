@@ -384,7 +384,7 @@ body.couro:before{content:"";position:fixed;inset:0;background:rgba(10,5,2,.8)}
 .card .seg{background:var(--p2)}
 /* Imagens para postar nas redes (fim de cada dia) */
 .redes h3{margin:0 0 4px}
-.redes .preview canvas{background:#fbecd4}
+.redes .preview canvas,.redes .preview.quadrado canvas{width:100%;max-width:440px;background:#fbecd4;border-radius:16px}
 #rResumo{width:100%;min-height:76px;resize:vertical}
 .resumo-l{display:flex;justify-content:space-between;align-items:center;margin:2px 0 4px}
 .link-parc{word-break:break-all;background:var(--p2);border-radius:12px;padding:10px 12px;font-size:13.5px;margin:10px 0}
@@ -425,8 +425,8 @@ nav.menu{--tx3:#c3cdb4;--linha:#2f6b50}
 <script src="https://terradoproposito.com.br/js/funil.js" data-pagina="devocional" data-sem-pageview defer></script>
 <!-- Pixel da Meta: só com "Aceitar" e só nas telas públicas. -->
 <script src="/medicao.js"></script>
-<script src="/compartilhar/qrcode.js?v=1" defer></script>
-<script src="/compartilhar/arte.js?v=1" defer></script>
+<script src="/compartilhar/qrcode.js?v=1"></script>
+<script src="/compartilhar/arte.js?v=1"></script>
 <script>
 /* ================= Configuração ================= */
 const SUPABASE_URL = 'https://lrmagkeylspfjkbqdjcb.supabase.co';
@@ -1471,7 +1471,7 @@ function devocionalHTML(d, h){
     <div class="lembrete-fe">Deus sabe, Deus ouve e Deus VÊ.<br>Seja constante, volte amanhã!<br>Deus está trabalhando, mas você precisa fazer a sua parte!</div>
     ${h.feito ? `<div class="feito">✓ Devocional de hoje concluído</div><button class="btn claro largo" id="salvarAnot">Salvar o que escrevi</button>`
               : `<button class="btn ouro largo" id="concluir" style="margin-top:12px">Concluir o devocional de hoje</button>`}
-  </div>${redesHTML()}${h.feito ? '<div class="aval-box"></div>' : ''}${d.livro ? '' : '<div id="livroDia"></div>'}${h.feito ? ofertaHTML() : ''}`;
+  </div>${h.feito ? '<div class="aval-box"></div>' : ''}${d.livro ? '' : '<div id="livroDia"></div>'}${redesHTML()}${h.feito ? ofertaHTML() : ''}`;
 }
 function ligarDevocional(h, raiz=document){
   if (h.tipo && h.tipo !== 'devocional') return;
@@ -2325,12 +2325,12 @@ const FUNDOS_REDES = {};
 function redesHTML(){
   return `<div class="card redes" id="redes">
     <h3>Imagens para postar nas suas redes sociais</h3>
-    <p class="small muted">O resumo do seu dia, pronto para Stories e feed.</p>
+    <p class="small muted">O resumo do seu dia já está pronto. Poste nos Stories ou no feed.</p>
     <div class="seg" id="rFmt"><button data-f="stories" class="on">Stories</button><button data-f="feed">Feed</button></div>
+    <div class="preview" id="rPrev"><canvas id="rCv" width="1080" height="1920" aria-label="Imagem para postar com o resumo do seu dia"></canvas></div>
     <label class="campo" for="rResumo">Seu resumo do exercício (aparece na imagem)</label>
     <textarea id="rResumo" maxlength="${RESUMO_MAX}" rows="3" placeholder="Escreva em poucas palavras o que você fez no exercício de hoje"></textarea>
     <div class="resumo-l"><span class="tiny" id="rConta"></span><button class="link" id="rOriginal" type="button">Voltar ao original</button></div>
-    <div class="preview" id="rPrev"><canvas id="rCv" aria-label="Prévia da imagem para postar"></canvas></div>
     <button class="btn ouro largo" id="rParc">Compartilhar com seu link de parceiro</button>
     <button class="btn claro largo" id="rSo" style="margin-top:8px">Só compartilhar</button>
     <p class="tiny" style="margin:10px 0 0">No Stories, deixe a faixa de baixo livre para a figurinha de link.</p></div>`;
