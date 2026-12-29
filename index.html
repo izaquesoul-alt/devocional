@@ -231,6 +231,7 @@ label.campo{display:block;font-size:13px;color:var(--tx2);margin:12px 0 5px}
 .perfil-box.degu-bloq{min-height:320px}
 .oferta{border-radius:20px;padding:18px;margin:16px 0;background:var(--p1);box-shadow:inset 0 0 0 1px rgba(217,169,95,.45)}
 .oferta .tiny{color:var(--ouro)}
+.oferta .tiny .sub{display:block;color:var(--tx3)}
 /* menu: barra inferior no celular, lateral no computador */
 nav.menu{position:fixed;left:0;right:0;bottom:0;background:var(--floresta);border-top:1px solid var(--linha);display:flex;justify-content:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:20}
 nav.menu[hidden]{display:none}
@@ -249,17 +250,18 @@ nav.menu .rot-lat{display:none}
 .zona-parc:has(.vitrine,.carrossel){margin-top:34px;padding-top:6px;border-top:1px solid var(--linha)}
 .secao-peq{font-size:12px;letter-spacing:1.4px;text-transform:uppercase;font-weight:600;color:var(--tx3);margin:22px 0 10px}
 .secao-peq .sub{text-transform:none;letter-spacing:0;font-weight:500;font-size:13px;color:var(--tx2)}
-.vitrine{display:flex;width:100%;min-width:0;max-width:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:18px;background:var(--p1);box-shadow:inset 0 0 0 1px var(--linha)}
+.vitrine{display:flex;gap:12px;width:100%;min-width:0;max-width:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 .vitrine::-webkit-scrollbar{display:none}
-.vit-item{flex:0 0 100%;min-width:0;scroll-snap-align:start;display:flex;align-items:center;gap:12px;padding:12px 14px;box-sizing:border-box}
-.vit-item.vit-banner{flex-direction:column;padding:0 0 12px;gap:10px}
-.vit-banner img{width:100%;aspect-ratio:2/1;object-fit:cover;display:block}
-.vit-banner .btn{padding:8px 18px;font-size:13px}
-.vit-cor{flex:0 0 48px;height:48px;border-radius:12px;background-size:cover;background-position:center}
-.vit-txt{flex:1;min-width:0;font-size:14px;line-height:1.35}
-.vit-txt b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.vit-txt span{display:block;font-size:12.5px;color:var(--tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.vit-item .btn{padding:8px 14px;font-size:13px;flex:0 0 auto}
+.vit-item{flex:0 0 60%;min-width:0;scroll-snap-align:start;display:flex;flex-direction:column;background:var(--p1);border-radius:16px;overflow:hidden;box-shadow:inset 0 0 0 1px var(--linha)}
+.vit-item img,.vit-item .vit-cor{width:100%;aspect-ratio:1/1;object-fit:cover;object-position:left center;display:block;flex:none}
+.vit-corpo{display:flex;flex-direction:column;gap:8px;padding:10px 12px 12px;flex:1;min-width:0}
+.vit-txt{font-size:14px;line-height:1.35;min-width:0}
+.vit-txt b{display:block;color:var(--tx)}
+.vit-txt span{display:block;font-size:12.5px;color:var(--tx3);margin-top:2px}
+.vit-item .btn{margin-top:auto;padding:8px 14px;font-size:13px;align-self:flex-start}
+/* um desafio só: cartão deitado, com a capa quadrada à esquerda */
+.vitrine:not(.varios) .vit-item{flex:0 0 100%;flex-direction:row}
+.vitrine:not(.varios) .vit-item img,.vitrine:not(.varios) .vit-item .vit-cor{width:132px}
 .vit-dots{display:flex;justify-content:center;gap:6px;margin:8px 0 4px}
 .vit-dots i{width:6px;height:6px;border-radius:50%;background:var(--linha)}
 .vit-dots i.on{background:var(--ouro)}
@@ -306,7 +308,7 @@ nav.menu .rot-lat{display:none}
 .lembrete-fe{margin:12px 6px 4px;text-align:center;font-size:13.5px;line-height:1.5;font-weight:500;color:var(--tx2)}
 .livro-dia .cp-l{flex:0 0 54px;height:76px;border-radius:6px;background:linear-gradient(160deg,#76381a,#351408);box-shadow:inset 0 0 0 1px rgba(217,169,95,.4);display:flex;align-items:center;justify-content:center;font-size:22px}
 .carrossel{display:flex;align-items:center;gap:6px}
-.carrossel .janela{flex:1;min-width:0;overflow:hidden;border-radius:16px}
+.carrossel .janela{flex:1;min-width:0;overflow:hidden;border-radius:16px;touch-action:pan-y}
 .carrossel .trilho{display:flex;transition:transform .5s ease}
 .carrossel .slide{flex:0 0 100%;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;background:var(--p1);border-radius:16px;padding:18px 14px;color:var(--tx);text-decoration:none;box-shadow:inset 0 0 0 1px rgba(217,169,95,.18)}
 .carrossel .slide img,.carrossel .slide .ini{width:72px;height:72px;border-radius:50%;object-fit:cover}
@@ -1706,22 +1708,27 @@ function ligarRevisao(h){
 // O Izaque cadastra os desafios em Conta › Gerenciar desafios. Só aparecem para os assinantes depois de publicados.
 function ofertaHTML(){
   if (!S.desafios.length) return '';
-  const d = S.desafios[(S.estado.total_feitos || 0) % S.desafios.length];
-  return `<div class="oferta"><div class="tiny">Próximo passo</div><h3 style="margin:4px 0 6px">${esc(d.titulo)}</h3>
+  // o desafio mais novo fica em destaque; os outros estão em Desafios e no fim da tela Hoje
+  const d = S.desafios.reduce((a, b) => (Date.parse(b.created_at) || 0) > (Date.parse(a.created_at) || 0) ? b : a);
+  return `<div class="oferta"><div class="tiny">Próximo passo <span class="sub">Um desafio para agregar ao seu devocional</span></div><h3 style="margin:4px 0 6px">${esc(d.titulo)}</h3>
     <p class="small muted">${esc(d.subtitulo || (d.mostrar_dias !== false ? `Um desafio de ${d.dias} dias para ir mais longe.` : 'Um próximo passo para ir mais longe.'))}</p>
-    <button class="btn ouro" data-desafio="${d.id}" data-origem="fim_devocional">${esc(botaoDesafio(d))}</button></div>`;
+    <button class="btn ouro" data-desafio="${d.id}" data-origem="fim_devocional">${esc(botaoDesafio(d))}</button>
+    ${S.desafios.length > 1 ? `<button class="link" style="display:block;margin-top:10px" onclick="ir('desafios')">Ver todos os ${S.desafios.length} desafios</button>` : ''}</div>`;
 }
-/* Vitrine no fim da tela Hoje: desafios e produtos de parceiros. Fica parada; a pessoa desliza com o dedo. (Só os apoiadores trocam sozinhos.) */
+/* Vitrine no fim da tela Hoje: os desafios publicados. Com mais de um, passa sozinha a cada 3 segundos, e a pessoa também desliza com o dedo. */
 function vitrineHTML(){
   if (!S.desafios.length) return '';
-  const cards = S.desafios.map(d => urlSegura(d.capa_url) ? `<div class="vit-item vit-banner">
-    <img src="${esc(urlSegura(d.capa_url))}" alt="${esc(d.titulo)}" loading="lazy">
-    <button class="btn ouro" data-desafio="${d.id}" data-origem="vitrine_hoje">${esc(d.texto_botao || 'Conhecer')}</button></div>` : `<div class="vit-item">
-    <div class="vit-cor" style="${urlSegura(d.capa_url) ? `background-image:url('${esc(urlSegura(d.capa_url))}')` : `background:linear-gradient(140deg,${esc(d.cor||'#D9A95F')},#351408)`}"></div>
-    <div class="vit-txt"><b>${esc(d.titulo)}</b>${d.subtitulo ? `<span>${esc(d.subtitulo)}</span>` : ''}</div>
-    <button class="btn claro" data-desafio="${d.id}" data-origem="vitrine_hoje">${esc(d.texto_botao || 'Conhecer')}</button></div>`).join('');
-  const dots = S.desafios.length > 1 ? `<div class="vit-dots">${S.desafios.map((_,i) => `<i class="${i?'':'on'}"></i>`).join('')}</div>` : '';
-  return `<div class="secao-peq">Para ir mais longe <span class="sub">— Novos desafios para participar e agregar no seu devocional!</span></div><div class="vitrine" id="vitrine">${cards}</div>${dots}`;
+  // cartões quadrados, um pouco mais da metade da largura, para a pessoa ver que tem mais ao lado
+  const cards = S.desafios.map(d => {
+    const capa = urlSegura(d.capa_url);
+    const img = capa ? `<img src="${esc(capa)}" alt="${esc(d.titulo)}" loading="lazy">`
+                     : `<div class="vit-cor" style="background:linear-gradient(140deg,${esc(d.cor||'#D9A95F')},#351408)"></div>`;
+    return `<div class="vit-item">${img}<div class="vit-corpo"><div class="vit-txt"><b>${esc(d.titulo)}</b>${d.subtitulo ? `<span>${esc(d.subtitulo)}</span>` : ''}</div>
+      <button class="btn ouro" data-desafio="${d.id}" data-origem="vitrine_hoje">${esc(d.texto_botao || 'Conhecer')}</button></div></div>`;
+  }).join('');
+  const varios = S.desafios.length > 1;
+  const dots = varios ? `<div class="vit-dots">${S.desafios.map((_,i) => `<i class="${i?'':'on'}"></i>`).join('')}</div>` : '';
+  return `<div class="secao-peq">Para ir mais longe <span class="sub">— Novos desafios para participar e agregar no seu devocional!</span></div><div class="vitrine${varios ? ' varios' : ''}" id="vitrine">${cards}</div>${dots}`;
 }
 let vitTimer = null;
 function ligarVitrine(){
@@ -1729,8 +1736,20 @@ function ligarVitrine(){
   const v = $('#vitrine'); if (!v) return;
   ligarOfertas(v);
   const n = v.children.length, dots = $$('.vit-dots i');
-  const atual = () => Math.round(v.scrollLeft / v.clientWidth);
+  const passo = () => { const a = v.children[0], b = v.children[1]; return b ? b.offsetLeft - a.offsetLeft : v.clientWidth; };
+  const atual = () => Math.min(n - 1, Math.round(v.scrollLeft / passo()));
   v.onscroll = () => dots.forEach((d,i) => d.classList.toggle('on', i === atual()));
+  if (n < 2) return;
+  // passa sozinho a cada 3 segundos; para enquanto a pessoa toca ou arrasta, e volta a passar depois
+  let parado = 0;
+  const pausa = () => { parado = Date.now() + 5000; };
+  ['pointerdown', 'touchstart', 'wheel'].forEach(ev => v.addEventListener(ev, pausa, { passive: true }));
+  vitTimer = setInterval(() => {
+    if (!document.body.contains(v)) { clearInterval(vitTimer); return; }
+    if (Date.now() < parado || document.visibilityState !== 'visible') return;
+    const fim = v.scrollLeft + v.clientWidth >= v.scrollWidth - 4;
+    v.scrollTo({ left: fim ? 0 : (atual() + 1) * passo(), behavior: 'smooth' });
+  }, 3000);
 }
 function botaoDesafio(d){ return d.texto_botao || (d.mostrar_dias !== false ? `Destravar o desafio de ${d.dias} dias` : 'Quero conhecer'); }
 function ligarOfertas(raiz=document){
@@ -1992,7 +2011,7 @@ function telaConta(){
       <input type="password" id="novaSenha" placeholder="Nova senha (mínimo 8 caracteres)" autocomplete="new-password">
       <input type="password" id="novaSenha2" placeholder="Repita a senha" autocomplete="new-password" style="margin-top:8px">
       <button class="btn claro" id="salvarSenha" style="margin-top:10px">Salvar senha</button></div>
-    ${S.coach ? `<div class="card" style="box-shadow:inset 0 0 0 1px rgba(217,169,95,.45)"><h3>Área do Izaque</h3><p class="small muted">Só você vê esta parte.</p><button class="btn ouro" id="admDesafios">Gerenciar desafios</button> <button class="btn claro" id="admAvaliacoes" style="margin-top:8px">Avaliações</button> <button class="btn claro" id="admCortesias" style="margin-top:8px">Acessos de cortesia</button> <button class="btn claro" id="admVersiculos" style="margin-top:8px">Versículos</button> <button class="btn claro" id="admApoiadores" style="margin-top:8px">Apoiadores do projeto</button></div>` : ''}
+    ${S.coach ? `<div class="card" style="box-shadow:inset 0 0 0 1px rgba(217,169,95,.45)"><h3>Área do Izaque</h3><p class="small muted">Só você vê esta parte.</p><button class="btn ouro" id="admDesafios">Gerenciar desafios</button> <button class="btn claro" id="admAvaliacoes" style="margin-top:8px">Avaliações</button> <button class="btn claro" id="admCortesias" style="margin-top:8px">Acessos de cortesia</button> <button class="btn claro" id="admVersiculos" style="margin-top:8px">Versículos</button> <button class="btn claro" id="admApoiadores" style="margin-top:8px">Apoiadores do devocional</button></div>` : ''}
     <div class="card"><h3>Precisa de ajuda?</h3><p class="small muted">Fale direto com o Izaque.</p><a class="btn claro" href="https://wa.me/${WHATS}" target="_blank" rel="noopener">WhatsApp</a></div>
     <div class="card"><h3>Biblioteca Terra do Propósito</h3><p class="small muted">Livros indicados para cada área da vida.</p><a class="btn claro" href="https://biblioteca.terradoproposito.com.br/" target="_blank" rel="noopener">Abrir a Biblioteca</a></div>
     <button class="btn claro largo" onclick="sair()">Sair</button>
@@ -2373,6 +2392,8 @@ async function adminVersiculos(area){
 
 /* ================= Apoiadores do projeto (carrossel) ================= */
 function linkApoiador(a){
+  // um link de site ou de página de compra tem prioridade sobre o Instagram e o WhatsApp
+  if (a.link && urlSegura(a.link)) return urlSegura(a.link);
   const c = String(a.contato||'').trim();
   if (!c) return '';
   if (a.tipo_contato === 'whatsapp') { const n = c.replace(/\D/g,''); return n.length >= 10 ? `https://wa.me/${n.length <= 11 ? '55' + n : n}` : ''; }
@@ -2385,12 +2406,12 @@ async function mostrarApoiadores(){
   const box = $('#apoiadoresBox'); if (!box) return;
   const { data } = await sb.from('dv_apoiadores').select('*').eq('publicado', true).order('ordem').order('created_at');
   if (!data || !data.length || !$('#apoiadoresBox')) return;
-  box.innerHTML = `<div class="secao-peq">Apoiadores do projeto</div>
+  box.innerHTML = `<div class="secao-peq">Apoiadores do devocional</div>
     <div class="carrossel"><button class="seta" data-d="-1" aria-label="Anterior">‹</button>
     <div class="janela"><div class="trilho">${data.map(a => {
       const url = linkApoiador(a);
       const banner = a.logo_url && urlSegura(a.logo_url);
-      const icone = a.tipo_contato === 'whatsapp' ? '💬' : '📷';
+      const icone = a.link && urlSegura(a.link) ? '👉' : a.tipo_contato === 'whatsapp' ? '💬' : '📷';
       const corpo = banner
         ? `<img class="banner" src="${esc(banner)}" alt="${esc(a.nome)}">${url ? `<span class="btn ouro clique">${icone} Clique aqui</span>` : ''}`
         : `<div class="ini">${esc(a.nome.trim()[0]||'★')}</div><b>${esc(a.nome)}</b>${a.descricao ? `<div class="tiny">${esc(a.descricao)}</div>` : ''}${url ? `<span class="btn ouro clique">${icone} Clique aqui</span>` : ''}`;
@@ -2404,15 +2425,25 @@ async function mostrarApoiadores(){
   const ir_ = k => { i = (k + n) % n; trilho.style.transform = `translateX(-${i*100}%)`; $$('.pontos-c i', box).forEach((p,j) => p.classList.toggle('on', j===i)); };
   ir_(0);
   if (n < 2) { $$('.seta', box).forEach(b => b.hidden = true); return; }
-  timerApoio = setInterval(() => { if (!document.body.contains(trilho)) { clearInterval(timerApoio); return; } ir_(i+1); }, 3000);
-  $$('.seta', box).forEach(b => b.onclick = () => { clearInterval(timerApoio); ir_(i + +b.dataset.d); });
-  $$('.pontos-c i', box).forEach(p => p.onclick = () => { clearInterval(timerApoio); ir_(+p.dataset.i); });
+  // passa sozinho a cada 3 segundos; para enquanto a pessoa toca, arrasta ou usa as setas, e volta a passar depois
+  let parado = 0;
+  const pausa = () => { parado = Date.now() + 5000; };
+  timerApoio = setInterval(() => { if (!document.body.contains(trilho)) { clearInterval(timerApoio); return; } if (Date.now() > parado) ir_(i+1); }, 3000);
+  $$('.seta', box).forEach(b => b.onclick = () => { pausa(); ir_(i + +b.dataset.d); });
+  $$('.pontos-c i', box).forEach(p => p.onclick = () => { pausa(); ir_(+p.dataset.i); });
+  // arrastar para o lado
+  const jan = $('.janela', box); let x0 = null;
+  jan.addEventListener('pointerdown', e => { x0 = e.clientX; pausa(); });
+  let arrastou = false;
+  jan.addEventListener('pointerup', e => { if (x0 == null) return; const dx = e.clientX - x0; x0 = null; pausa(); arrastou = Math.abs(dx) > 10; if (Math.abs(dx) > 40) ir_(i + (dx < 0 ? 1 : -1)); });
+  jan.addEventListener('click', e => { if (arrastou) { e.preventDefault(); arrastou = false; } }, true);
+  jan.addEventListener('pointercancel', () => { x0 = null; });
 }
 async function adminApoiadores(){
   const { data: ds } = await sb.from('dv_apoiadores').select('*').order('ordem').order('created_at');
-  const m = modal(`<h2>Apoiadores do projeto</h2>
-    <p class="small muted">Aparecem no fim da tela Hoje, passando um a cada 3 segundos, só depois que você marcar <b>Publicado</b>. Cada card leva para o Instagram ou para o WhatsApp do apoiador.</p>
-    <div class="card" style="background:var(--p1)">${(ds||[]).length ? ds.map(a => `<div class="linha-adm"><div style="flex:1"><b>${esc(a.nome)}</b><div class="tiny">${a.tipo_contato === 'whatsapp' ? 'WhatsApp' : 'Instagram'} · ${esc(a.contato||'sem contato')}</div></div><span class="pill ${a.publicado?'on':''}">${a.publicado?'Publicado':'Rascunho'}</span><button class="btn claro" style="padding:7px 14px" data-ea="${a.id}">Editar</button></div>`).join('') : '<p class="muted" style="margin:0">Nenhum apoiador ainda.</p>'}</div>
+  const m = modal(`<h2>Apoiadores do devocional</h2>
+    <p class="small muted">Aparecem no fim da tela Hoje, passando um a cada 3 segundos, só depois que você marcar <b>Publicado</b>. Cada card leva para o link do apoiador, ou para o Instagram ou o WhatsApp dele.</p>
+    <div class="card" style="background:var(--p1)">${(ds||[]).length ? ds.map(a => `<div class="linha-adm"><div style="flex:1"><b>${esc(a.nome)}</b><div class="tiny">${a.link ? 'Link · ' + esc(a.link) : `${a.tipo_contato === 'whatsapp' ? 'WhatsApp' : 'Instagram'} · ${esc(a.contato||'sem contato')}`}</div></div><span class="pill ${a.publicado?'on':''}">${a.publicado?'Publicado':'Rascunho'}</span><button class="btn claro" style="padding:7px 14px" data-ea="${a.id}">Editar</button></div>`).join('') : '<p class="muted" style="margin:0">Nenhum apoiador ainda.</p>'}</div>
     <button class="btn ouro largo" id="novoAp">+ Novo apoiador</button>`);
   $('#novoAp', m).onclick = () => { m.remove(); editarApoiador(null); };
   $$('[data-ea]', m).forEach(b => b.onclick = () => { m.remove(); editarApoiador(ds.find(x => x.id === b.dataset.ea)); });
@@ -2424,6 +2455,8 @@ function editarApoiador(a){
     <label class="campo">Frase curta (opcional)</label><input type="text" id="aDesc" value="${esc(a.descricao||'')}" placeholder="Ex.: Igreja parceira · Rio de Janeiro">
     <label class="campo">Link do banner (imagem de 1200 × 600 px, opcional)</label><input type="url" id="aLogo" value="${esc(a.logo_url||'')}" placeholder="https://...">
     <p class="tiny muted" style="margin:4px 0 0">Com banner, o cartão mostra só a imagem e o botão "Clique aqui". Sem banner, mostra o nome e a frase.</p>
+    <label class="campo">Link do site ou da página de compra (opcional)</label><input type="url" id="aLink" value="${esc(a.link||'')}" placeholder="https://...">
+    <p class="tiny muted" style="margin:4px 0 0">Com link, o botão leva para ele. Sem link, leva para o Instagram ou o WhatsApp abaixo.</p>
     <label class="campo">O card leva para</label>
     <div class="seg"><button data-t="instagram" class="${a.tipo_contato!=='whatsapp'?'on':''}">Instagram</button><button data-t="whatsapp" class="${a.tipo_contato==='whatsapp'?'on':''}">WhatsApp</button></div>
     <input type="text" id="aCont" value="${esc(a.contato||'')}" style="margin-top:8px">
@@ -2437,10 +2470,12 @@ function editarApoiador(a){
   $$('.seg button', m).forEach(b => b.onclick = () => { tipo = b.dataset.t; $$('.seg button', m).forEach(x => x.classList.toggle('on', x===b)); ph(); });
   $('#aSalvar', m).onclick = async () => {
     const reg = { nome: $('#aNome',m).value.trim(), descricao: $('#aDesc',m).value.trim() || null, logo_url: $('#aLogo',m).value.trim() || null,
-      tipo_contato: tipo, contato: $('#aCont',m).value.trim() || null, ordem: +$('#aOrdem',m).value || 0, publicado: $('#aPub',m).checked };
+      tipo_contato: tipo, contato: $('#aCont',m).value.trim() || null, ordem: +$('#aOrdem',m).value || 0, publicado: $('#aPub',m).checked,
+      link: $('#aLink',m).value.trim() || null };
     if (!reg.nome) { toast('Coloque o nome'); return; }
+    if (reg.link && !urlSegura(reg.link)) { toast('O link precisa começar com https://'); return; }
     if (reg.logo_url && !urlSegura(reg.logo_url)) { toast('O link da logo precisa começar com https://'); return; }
-    if (reg.contato && !linkApoiador(reg)) { toast(tipo === 'whatsapp' ? 'Confira o número com DDD' : 'Confira o @ do Instagram'); return; }
+    if (reg.contato && !linkApoiador({ ...reg, link: null })) { toast(tipo === 'whatsapp' ? 'Confira o número com DDD' : 'Confira o @ do Instagram'); return; }
     const q = a.id ? sb.from('dv_apoiadores').update(reg).eq('id', a.id) : sb.from('dv_apoiadores').insert(reg);
     const { error } = await q; if (error) { toast('Não consegui salvar'); return; }
     m.remove(); toast('Apoiador salvo'); adminApoiadores();
