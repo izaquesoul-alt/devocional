@@ -385,6 +385,8 @@ body.couro:before{content:"";position:fixed;inset:0;background:rgba(10,5,2,.8)}
 /* Imagens para postar nas redes (fim de cada dia) */
 .redes h3{margin:0 0 4px}
 .redes .preview canvas{background:#fbecd4}
+#rResumo{width:100%;min-height:76px;resize:vertical}
+.resumo-l{display:flex;justify-content:space-between;align-items:center;margin:2px 0 4px}
 .link-parc{word-break:break-all;background:var(--p2);border-radius:12px;padding:10px 12px;font-size:13.5px;margin:10px 0}
 nav.menu{--tx3:#c3cdb4;--linha:#2f6b50}
 /* "Como foi hoje?": avaliação depois de concluir o devocional */
@@ -2318,22 +2320,30 @@ const ARTE_VER = 1;
 const LINK_COMPARTILHAR = `https://${SITE}/?utm_source=compartilhar&utm_medium=imagem&utm_campaign=devocional-do-dia`;
 const QR_URL = 'HTTPS://DEVOCIONAL.TERRADOPROPOSITO.COM.BR/QR';   // abre /QR/, que leva a LINK_COMPARTILHAR (em maiúsculas o QR fica menor)
 let RESUMOS = null, QR_MATRIZ = null;
+const RESUMO_MAX = 140;   // cabe em até 3 linhas na arte
 const FUNDOS_REDES = {};
 function redesHTML(){
   return `<div class="card redes" id="redes">
     <h3>Imagens para postar nas suas redes sociais</h3>
     <p class="small muted">O resumo do seu dia, pronto para Stories e feed.</p>
     <div class="seg" id="rFmt"><button data-f="stories" class="on">Stories</button><button data-f="feed">Feed</button></div>
+    <label class="campo" for="rResumo">Seu resumo do exercício (aparece na imagem)</label>
+    <textarea id="rResumo" maxlength="${RESUMO_MAX}" rows="3" placeholder="Escreva em poucas palavras o que você fez no exercício de hoje"></textarea>
+    <div class="resumo-l"><span class="tiny" id="rConta"></span><button class="link" id="rOriginal" type="button">Voltar ao original</button></div>
     <div class="preview" id="rPrev"><canvas id="rCv" aria-label="Prévia da imagem para postar"></canvas></div>
     <button class="btn ouro largo" id="rParc">Compartilhar com seu link de parceiro</button>
     <button class="btn claro largo" id="rSo" style="margin-top:8px">Só compartilhar</button>
     <p class="tiny" style="margin:10px 0 0">No Stories, deixe a faixa de baixo livre para a figurinha de link.</p></div>`;
 }
-async function dadosRedes(d){
+async function resumoOriginal(d){
   if (!RESUMOS) { try { RESUMOS = await (await fetch(`/compartilhar/resumos.json?v=${ARTE_VER}`)).json(); } catch { RESUMOS = {}; } }
-  const r = RESUMOS[d.id] || {};
+  return RESUMOS[d.id] || {};
+}
+// exercicio: o texto que a pessoa deixou no campo (o pronto ou o que ela escreveu)
+async function dadosRedes(d, exercicio){
+  const r = await resumoOriginal(d);
   return { area: d.area, areaNome: AREAS[d.area] || '', dia: d.dia, frase: d.frase || d.titulo || '', destaque: r.d || '',
-           exercicio: r.e || '', versiculo: d.versiculo || '', referencia: d.referencia || '' };
+           exercicio: (exercicio || '').trim().slice(0, RESUMO_MAX), versiculo: d.versiculo || '', referencia: d.referencia || '' };
 }
 function fundoRedes(area){
   if (!FUNDOS_REDES[area]) FUNDOS_REDES[area] = new Promise((ok, erro) => {
@@ -2373,9 +2383,10 @@ function ligarRedes(d, raiz=document){
   const box = $('#redes', raiz);
   if (!box) return;
   if (!window.ArteDevocional) { box.hidden = true; return; }
-  const st = { formato:'stories', arquivos:{} };
+  const st = { formato:'stories', arquivos:{}, resumo:'', original:'', v:0 };
+  const chave = `dv:resumo:${d.id}`;   // o que a pessoa escreveu fica só neste aparelho
   const gerar = async (formato, comQR) => {
-    const [dados, fundo] = await Promise.all([dadosRedes(d), fundoRedes(d.area), fontesRedes()]);
+    const [dados, fundo] = await Promise.all([dadosRedes(d, st.resumo), fundoRedes(d.area), fontesRedes()]);
     const cv = document.createElement('canvas');
     ArteDevocional.desenhar(cv, { formato, fundo, d: dados, qr: comQR ? matrizQR() : null });
     return cv;
@@ -2383,12 +2394,13 @@ function ligarRedes(d, raiz=document){
   const arquivo = (cv, nome) => new Promise(r => cv.toBlob(b => r(new File([b], nome, { type:'image/jpeg' })), 'image/jpeg', 0.92));
   // as imagens ficam prontas antes do toque: o iPhone só abre o menu de compartilhar na hora do toque
   const preparar = async () => {
-    const f = st.formato, nome = `devocional-dia-${d.dia}-${f}`;
+    const f = st.formato, v = st.v, nome = `devocional-dia-${d.dia}-${f}`;
     const [comQR, semQR] = await Promise.all([gerar(f, true), gerar(f, false)]);
-    const prev = $('#rCv', box); if (!prev) return;
+    const prev = $('#rCv', box); if (!prev || v !== st.v) return;   // o texto mudou enquanto desenhava: vale o mais novo
     prev.width = comQR.width; prev.height = comQR.height; prev.getContext('2d').drawImage(comQR, 0, 0);
     $('#rPrev', box).classList.toggle('quadrado', f === 'feed');
-    st.arquivos[f] = { so: await arquivo(comQR, nome + '.jpg'), parc: await arquivo(semQR, nome + '-parceiro.jpg') };
+    const a = { so: await arquivo(comQR, nome + '.jpg'), parc: await arquivo(semQR, nome + '-parceiro.jpg') };
+    if (v === st.v) st.arquivos[f] = a;
   };
   const falhou = () => toast('Não consegui montar a imagem. Tente de novo.');
   const enviar = async (f, texto) => {
@@ -2396,6 +2408,24 @@ function ligarRedes(d, raiz=document){
     else { baixar(f); toast('Imagem baixada. Agora é só postar!'); }
   };
   const pronto = async () => { if (!st.arquivos[st.formato]) await preparar(); return st.arquivos[st.formato]; };
+  // campo do resumo: começa com o texto pronto (ou o que a pessoa já escreveu) e redesenha a imagem a cada mudança
+  const campo = $('#rResumo', box), conta = $('#rConta', box);
+  let espera = null;
+  const guardar = () => {
+    try {
+      if (st.resumo === st.original) localStorage.setItem(chave, '\u0000');
+      else localStorage.setItem(chave, st.resumo);
+    } catch {}
+  };
+  const mudou = (salvar) => {
+    st.resumo = campo.value.slice(0, RESUMO_MAX); st.v++; st.arquivos = {};
+    conta.textContent = `${st.resumo.length} de ${RESUMO_MAX}`;
+    $('#rOriginal', box).hidden = st.resumo === st.original;
+    if (salvar) guardar();
+    clearTimeout(espera); espera = setTimeout(() => preparar().catch(falhou), 350);
+  };
+  campo.oninput = () => mudou(true);
+  $('#rOriginal', box).onclick = () => { campo.value = st.original; mudou(true); };
   $$('#rFmt button', box).forEach(b => b.onclick = () => {
     st.formato = b.dataset.f; $$('#rFmt button', box).forEach(x => x.classList.toggle('on', x === b));
     preparar().catch(falhou);
@@ -2430,7 +2460,12 @@ function ligarRedes(d, raiz=document){
         };
       });
   };
-  preparar().catch(() => { box.hidden = true; });
+  resumoOriginal(d).then(r => {
+    st.original = r.e || '';
+    let salvo = null; try { salvo = localStorage.getItem(chave); } catch {}
+    campo.value = (salvo !== null && salvo !== '\u0000') ? salvo : st.original;
+    mudou(false);
+  }).catch(() => { box.hidden = true; });
 }
 
 /* ================= Imagem para postar ================= */
