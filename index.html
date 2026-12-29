@@ -114,6 +114,22 @@ label.campo{display:block;font-size:13px;color:var(--tx2);margin:12px 0 5px}
 .hero .acoes button b{font-size:19px;line-height:1}
 .hero .acoes button.feito{color:var(--ok)}
 .hero .acoes button.ac-musica.tocando{color:var(--ouro)}
+/* topo do devocional do dia com a textura de papel da arte de compartilhar:
+   versículo na mesma letra com serifa de antes, em marrom escuro, referência pequena embaixo, botões em pílula */
+.hero.papel{display:flex;flex-direction:column;padding:24px 22px 20px;background:#F9E7CF url(/papel.jpg) center/cover;box-shadow:inset 0 0 0 1px rgba(122,90,50,.22),0 12px 26px -12px rgba(80,55,25,.45),0 2px 6px rgba(80,55,25,.10);color:#3E2C1C;--tx2:#5A4330;--tx3:#7A6047}
+.hero.papel:before{display:none}
+.hero.papel .rotulo{order:1;color:#7A5428;font-weight:500}
+.hero.papel .verso{order:2;margin:12px 0 0;font:500 23px/1.45 Fraunces,Georgia,serif;color:#2E1F12}
+.hero.papel .verso:before{content:"\201C"}
+.hero.papel .verso:after{content:"\201D"}
+.hero.papel .ref{order:3;margin:12px 0 0;font:600 12.5px/1.3 Montserrat,Inter,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#7A5428}
+.hero.papel .ref span{font-size:10px!important;letter-spacing:1.5px!important}
+.hero.papel .ref a.abrir-bib{border-bottom-color:#8A623366}
+.hero.papel .acoes{order:4;gap:8px;margin-top:18px}
+.hero.papel .acoes button{color:#3A2816;border:1px solid rgba(58,40,22,.45);border-radius:999px;padding:6px 13px;font-size:14px;gap:6px}
+.hero.papel .acoes button b{font-size:14px}
+.hero.papel .acoes button.feito{color:#2E6B47;border-color:rgba(46,107,71,.5)}
+.hero.papel .acoes button.ac-musica.tocando{color:#8A6233;border-color:rgba(138,98,51,.55)}
 .pontos{list-style:none;padding:0;margin:16px 0}
 .pontos li{padding:6px 0 6px 30px;position:relative;color:var(--tx2)}
 .pontos li:before{content:"✓";position:absolute;left:4px;color:var(--ouro);font-weight:700}
@@ -919,7 +935,7 @@ function telaCadastro(){
 
 /* ================= Degustação (dias 1 a 3: tela Hoje completa, com tudo liberado; dia 4: pela metade, com os planos) ================= */
 function bloqueadoHTML(d){
-  return `<div class="hero" style="background:linear-gradient(160deg,#1D6043,#123D2B 65%)">
+  return `<div class="hero papel">
     <div class="rotulo">Devocional do dia · ${AREAS[d.area]} · Dia ${d.dia} de 30</div>
     <div class="ref">${esc(d.referencia || d.titulo)}${d.referencia ? ' <span style="font-size:.6em;opacity:.7;letter-spacing:1px">ALMEIDA</span>' : ''}</div>
     ${d.versiculo ? `<div class="verso">${esc(d.versiculo)}</div>` : ''}</div>
@@ -1516,7 +1532,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 function heroDevocional(d, h){
-  return `<div class="hero" style="background:linear-gradient(160deg,#1D6043,#123D2B 65%)">
+  return `<div class="hero papel">
     <div class="rotulo">Devocional do dia · ${AREAS[d.area]} · Dia ${d.dia} de 30</div>
     <div class="ref">${d.referencia ? `<a href="#" class="abrir-bib" data-ref="${esc(d.referencia)}" title="Ler o capítulo na Bíblia">${esc(d.referencia)}</a>` : esc(d.titulo)}${d.referencia ? ' <span style="font-size:.6em;opacity:.7;letter-spacing:1px">ALMEIDA</span>' : ''}</div>
     ${d.versiculo ? `<div class="verso">${esc(d.versiculo)}</div>` : ''}
