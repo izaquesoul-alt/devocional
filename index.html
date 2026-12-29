@@ -114,6 +114,16 @@ label.campo{display:block;font-size:13px;color:var(--tx2);margin:12px 0 5px}
 .hero .acoes button b{font-size:19px;line-height:1}
 .hero .acoes button.feito{color:var(--ok)}
 .hero .acoes button.ac-musica.tocando{color:var(--ouro)}
+/* topo do devocional do dia com a textura de papel da arte de compartilhar */
+.hero.papel{background:#F9E7CF url(/papel.jpg) center/cover;box-shadow:inset 0 0 0 1px rgba(122,90,50,.30),0 1px 3px rgba(80,55,25,.10);color:#3E2C1C;--tx2:#5A4330;--tx3:#7A6047}
+.hero.papel:before{display:none}
+.hero.papel .rotulo{color:#8A6233}
+.hero.papel .ref{color:#3E2C1C}
+.hero.papel .ref a.abrir-bib{border-bottom-color:#3E2C1C55}
+.hero.papel .verso{color:#4A3523}
+.hero.papel .acoes button{color:#4A3523}
+.hero.papel .acoes button.feito{color:#2E6B47}
+.hero.papel .acoes button.ac-musica.tocando{color:#8A6233}
 .pontos{list-style:none;padding:0;margin:16px 0}
 .pontos li{padding:6px 0 6px 30px;position:relative;color:var(--tx2)}
 .pontos li:before{content:"✓";position:absolute;left:4px;color:var(--ouro);font-weight:700}
@@ -919,7 +929,7 @@ function telaCadastro(){
 
 /* ================= Degustação (dias 1 a 3: tela Hoje completa, com tudo liberado; dia 4: pela metade, com os planos) ================= */
 function bloqueadoHTML(d){
-  return `<div class="hero" style="background:linear-gradient(160deg,#1D6043,#123D2B 65%)">
+  return `<div class="hero papel">
     <div class="rotulo">Devocional do dia · ${AREAS[d.area]} · Dia ${d.dia} de 30</div>
     <div class="ref">${esc(d.referencia || d.titulo)}${d.referencia ? ' <span style="font-size:.6em;opacity:.7;letter-spacing:1px">ALMEIDA</span>' : ''}</div>
     ${d.versiculo ? `<div class="verso">${esc(d.versiculo)}</div>` : ''}</div>
@@ -1516,7 +1526,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 function heroDevocional(d, h){
-  return `<div class="hero" style="background:linear-gradient(160deg,#1D6043,#123D2B 65%)">
+  return `<div class="hero papel">
     <div class="rotulo">Devocional do dia · ${AREAS[d.area]} · Dia ${d.dia} de 30</div>
     <div class="ref">${d.referencia ? `<a href="#" class="abrir-bib" data-ref="${esc(d.referencia)}" title="Ler o capítulo na Bíblia">${esc(d.referencia)}</a>` : esc(d.titulo)}${d.referencia ? ' <span style="font-size:.6em;opacity:.7;letter-spacing:1px">ALMEIDA</span>' : ''}</div>
     ${d.versiculo ? `<div class="verso">${esc(d.versiculo)}</div>` : ''}
