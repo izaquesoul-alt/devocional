@@ -344,6 +344,22 @@ nav.menu .rot-lat{display:none}
 .comp td.n{text-align:right;font-weight:600;white-space:nowrap}
 .up{color:var(--ok)}.down{color:var(--erro)}
 /* gráfico de evolução */
+.barras{display:grid;gap:11px}
+.b-l{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13.5px;color:var(--tx2);margin-bottom:4px}
+.b-lin.foco .b-l span{color:var(--tx);font-weight:600}
+.b-l b{color:var(--tx);font-weight:700;white-space:nowrap}
+.b-l em{font-style:normal;font-size:12px;font-weight:600;margin-left:2px}
+.b-t{position:relative;height:10px;border-radius:999px;background:var(--p2);overflow:hidden}
+.b-t i{position:absolute;top:0;bottom:0;left:0;transform-origin:left;animation:b-cresce .9s cubic-bezier(.2,.7,.2,1) both}
+.b-t .b-base{background:#EBD9BC;border-radius:999px}
+.b-t .b-novo{background:var(--ouro);border-radius:0 999px 999px 0;animation-delay:.45s}
+.b-t .b-caiu{background:repeating-linear-gradient(90deg,rgba(235,217,188,.45) 0 4px,transparent 4px 7px);animation-delay:.45s}
+@keyframes b-cresce{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){.b-t i{animation:none}}
+.b-leg{display:flex;flex-wrap:wrap;gap:6px 16px;margin:12px 0 0;font-size:12.5px;color:var(--tx3)}
+.b-leg span{display:inline-flex;align-items:center;gap:6px}
+.b-leg i{display:inline-block;width:18px;height:8px;border-radius:999px}
+.b-leg i.b-base{background:#EBD9BC}.b-leg i.b-novo{background:var(--ouro)}
 .evo{position:relative;margin-top:8px}
 .evo svg{display:block;width:100%;height:auto;overflow:visible;touch-action:pan-y}
 .evo .dica{position:absolute;top:0;pointer-events:none;background:var(--tx);color:var(--couro);border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.5;box-shadow:0 8px 20px rgba(0,0,0,.45);white-space:nowrap;transform:translateX(-50%);z-index:5}
@@ -1204,14 +1220,13 @@ async function telaComparacao(antes, depois){
     return `<tr><td>${foco.includes(a)?'⭐ ':''}${AREAS[a]}</td><td class="n">${antes[a]||'–'} → ${depois[a]}</td><td class="n ${d>0?'up':d<0?'down':''}">${d>0?'+':''}${d||'='}</td></tr>`;
   }).join('')}</table>
   <p class="small" style="margin-top:12px">${dif>0?`No total, a sua Roda subiu <b>${dif} pontos</b>. Continue assim!`:dif<0?'Algumas áreas caíram. Isso também é informação valiosa: é sinal de onde olhar com carinho agora.':'A sua Roda ficou estável. Constância também é avanço.'}</p></div>
-  ${rodas ? evolucaoHTML(rodas, foco) : ''}
+  ${barrasCardHTML({ notas: depois }, { notas: antes, criado_em: rodas && rodas.length > 1 ? rodas[rodas.length-2].criado_em : null }, foco)}
   ${conviteSessaoHTML('Quer acelerar esse avanço?', 'Agende uma sessão experimental gratuita com o Izaque para olhar a sua Roda junto com o seu perfil e montar os próximos passos.')}
   ${conviteMapaHTML('Conheça o seu perfil', 'Com o Mapa VP, cada devocional passa a trazer uma dica e um exercício feitos para o seu jeito de ser.', false)}
   <button class="btn ouro largo" id="ok">Continuar com as mesmas áreas</button>
   <button class="btn claro largo" style="margin-top:10px" id="trocar">Quero trocar de áreas</button>`;
   window.scrollTo(0,0);
   ligarConvites();
-  if (rodas) ligarEvolucao(rodas, foco);
   $('#ok').onclick = () => { S.tela='hoje'; carregar(); };
   $('#trocar').onclick = async () => { S.estado = await rpc('dv_estado'); telaEscolha(); };
 }
@@ -1861,6 +1876,31 @@ function miniEvoHTML(rodas, foco){
   }).join('')}</div>`;
 }
 
+/* Barras da evolução: uma por área, de 0 a 10. A parte creme é a nota da Roda de comparação,
+   a parte dourada é o quanto cresceu desde então. Se a nota caiu, a parte que caiu fica tracejada. */
+function barrasHTML(ult, base, foco){
+  const linhas = ORDEM.map(a => {
+    const v = ult.notas[a] || 0, b = base ? (base.notas[a] || 0) : null;
+    const pc = x => Math.max(0, Math.min(10, x)) * 10;
+    let barra, dif = '';
+    if (b == null || b === v) barra = `<i class="b-base" style="width:${pc(v)}%"></i>`;
+    else if (v > b) barra = `<i class="b-base" style="width:${pc(b)}%"></i><i class="b-novo" style="left:${pc(b)}%;width:${pc(v - b)}%"></i>`;
+    else barra = `<i class="b-base" style="width:${pc(v)}%"></i><i class="b-caiu" style="left:${pc(v)}%;width:${pc(b - v)}%"></i>`;
+    if (b != null) { const d = v - b; dif = ` <em class="${d > 0 ? 'up' : d < 0 ? 'down' : ''}">${d > 0 ? '+' : ''}${d ? fmtN(d) : '='}</em>`; }
+    const f = foco.includes(a);
+    return `<div class="b-lin${f ? ' foco' : ''}"><div class="b-l"><span>${f ? '⭐ ' : ''}${AREAS[a]}</span><b>${fmtN(v)}${dif}</b></div><div class="b-t">${barra}</div></div>`;
+  }).join('');
+  const leg = base
+    ? `<div class="b-leg"><span><i class="b-base"></i>${base.criado_em ? `Nota de ${dataCurta(base.criado_em)}` : 'Nota anterior'}</span><span><i class="b-novo"></i>O que cresceu desde então</span></div>`
+    : `<p class="tiny muted" style="margin:10px 0 0">Esta é a sua primeira Roda, o seu ponto de partida. A cada nova avaliação, a parte dourada mostra o quanto cada área cresceu.</p>`;
+  return `<div class="barras">${linhas}</div>${leg}`;
+}
+function barrasCardHTML(ult, base, foco){
+  return `<div class="card"><h3 style="margin:0 0 4px">Sua evolução em cada área</h3>
+    <p class="small muted" style="margin:0 0 12px">${base ? 'A barra de cada área cresce conforme a nota sobe. O dourado é o que você conquistou.' : 'A barra de cada área cresce conforme a nota sobe.'}</p>
+    <div id="barrasBox">${barrasHTML(ult, base, foco)}</div></div>`;
+}
+
 /* ================= Minha Roda ================= */
 async function telaMinhaRoda(){
   app.innerHTML = cabecalho() + '<div class="carregando">Carregando…</div>';
@@ -1875,7 +1915,7 @@ async function telaMinhaRoda(){
     ${pri ? `<div style="text-align:center"><div class="seg" id="compSeg"><button class="on" data-c="ant">Comparar com a anterior</button><button data-c="pri">Com a primeira</button></div></div>` : ''}
     <div id="rodaBox">${rodaSVG(ult.notas, foco, ant?.notas)}</div>
     <button class="btn ouro largo" id="compRoda" style="margin-bottom:14px">Compartilhar minha Roda</button>
-    ${evolucaoHTML(rodas, foco)}
+    ${barrasCardHTML(ult, ant, foco)}
     <div class="secao">Suas áreas</div>${faixasHTML()}
     <div class="card"><table class="comp">${ORDEM.map(a => {
       const d = ant ? (ult.notas[a]||0)-(ant.notas[a]||0) : 0;
@@ -1884,11 +1924,11 @@ async function telaMinhaRoda(){
     <button class="btn claro largo" id="trocar">Trocar as minhas áreas</button>`;
   $('#trocar').onclick = telaEscolha;
   $('#compRoda').onclick = () => compartilharRoda(ult);
-  ligarEvolucao(rodas, foco);
   $$('#compSeg button').forEach(b => b.onclick = () => {
     $$('#compSeg button').forEach(x => x.classList.toggle('on', x === b));
     const base = b.dataset.c === 'pri' ? pri : ant;
     $('#rodaBox').innerHTML = rodaSVG(ult.notas, foco, base.notas);
+    $('#barrasBox').innerHTML = barrasHTML(ult, base, foco);
     $('#tracInfo').textContent = `tracejado: ${dt(base.criado_em)}`;
   });
 }
