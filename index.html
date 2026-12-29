@@ -176,6 +176,7 @@ label.campo{display:block;font-size:13px;color:var(--tx2);margin:12px 0 5px}
 .leitura .texto p{font-size:17px;line-height:1.7;color:#2E1F12}
 .bloco{border-radius:16px;padding:14px 16px;margin:12px 0;background:var(--p2)}
 .perfil-box{position:relative;border-radius:16px;padding:16px;margin:14px 0;background:#5A240D;box-shadow:inset 0 0 0 1px rgba(217,169,95,.45);overflow:hidden}
+.perfil-box .logo-mapa{width:40px;height:40px;border-radius:8px;display:block;margin:0 0 8px;box-shadow:0 0 0 1px rgba(217,169,95,.45)}
 .perfil-box .tit{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ouro);font-weight:700;margin-bottom:8px}
 .perfil-box p{margin:6px 0}
 .perfil-box .fiz{margin-top:10px}
@@ -542,7 +543,7 @@ async function carregarPerfil(d, raiz=document){
   let r; try { r = await rpc('dv_dica_perfil', { p_devocional: d.id }); } catch { box.remove(); return; }
   if (r.link) { S.mapaLink = r.link; $$('.dica-mapa').forEach(a => a.href = r.link); }
   if (r.liberado && r.dica) {
-    box.innerHTML = `<div class="perfil-box"><div class="tit">Para o seu perfil · ${PERFIL_NOME[r.perfil]}</div>
+    box.innerHTML = `<div class="perfil-box"><img class="logo-mapa" src="/mapa-vp-capa.jpg" alt="Mapa VP" width="40" height="40"><div class="tit">Para o seu perfil · ${PERFIL_NOME[r.perfil]}</div>
       <p><b>Dica:</b> ${esc(r.dica)}</p><p><b>Exercício:</b> ${esc(r.exercicio)}</p>
       <button class="btn claro fiz ${r.fiz?'on':''}" id="fizPerfil">${r.fiz?'✓ Fiz':'Fiz o exercício'}</button></div>`;
     $('#fizPerfil', raiz).onclick = async () => {
@@ -555,7 +556,7 @@ async function carregarPerfil(d, raiz=document){
   } else if (!r.liberado) {
     box.innerHTML = `<div class="perfil-box bloq">
       <div class="borrado" aria-hidden="true"><p><b>Dica:</b> Uma orientação sobre como o seu jeito de ser reage a este tema e onde ele costuma tropeçar.</p><p><b>Exercício:</b> Uma ação simples para hoje, pensada para o seu perfil.</p></div>
-      <div class="sobre"><div class="tit">Para o seu perfil</div><p class="small"><b>Todo dia, uma dica e um exercício feitos para o seu perfil.</b> Descubra o seu no Mapa VP e libere este quadro em todos os devocionais. Para assinantes: <b>R$ 27</b>.</p>
+      <div class="sobre"><img class="logo-mapa" src="/mapa-vp-capa.jpg" alt="Mapa VP" width="40" height="40"><div class="tit">Para o seu perfil</div><p class="small"><b>Todo dia, uma dica e um exercício feitos para o seu perfil.</b> Descubra o seu no Mapa VP e libere este quadro em todos os devocionais. Para assinantes: <b>R$ 27</b>.</p>
       <a class="btn ouro" href="${linkMapa()}" target="_blank" rel="noopener">Conhecer o Mapa VP</a>
       <button class="link" style="margin-top:8px" data-liberar-mapa>Já fiz o Mapa, liberar</button></div></div>`;
     ligarConvites(box);
