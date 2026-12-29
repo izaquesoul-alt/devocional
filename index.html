@@ -318,6 +318,11 @@ nav.menu .rot-lat{display:none}
 .tut-video video{display:block;width:100%;max-height:62vh;background:#000}
 .tut-video.yt{aspect-ratio:9/16;max-height:62vh}
 .tut-video.yt iframe{width:100%;height:100%;border:0;display:block}
+.tut-video.deitado{max-width:100%}
+.tut-video.deitado video{max-height:none;aspect-ratio:16/9}
+.tut-video.deitado.yt{aspect-ratio:16/9;max-height:none}
+.apoio-video{margin:14px 0 4px}
+.apoio-video .tit{font-size:12px;letter-spacing:1.4px;text-transform:uppercase;font-weight:700;color:var(--ouro);margin:0 0 8px;text-align:center}
 .carrossel .janela{flex:1;min-width:0;overflow:hidden;border-radius:16px;touch-action:pan-y}
 .carrossel .trilho{display:flex;transition:transform .5s ease}
 .carrossel .slide{flex:0 0 100%;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;background:var(--p1);border-radius:16px;padding:18px 14px;color:var(--tx);text-decoration:none;box-shadow:inset 0 0 0 1px rgba(217,169,95,.18)}
@@ -1464,11 +1469,21 @@ function tutorialFechado(){
     return dia1 !== hoje;
   } catch { return false; }
 }
-function tutorialPlayer(){
-  const u = TUTORIAL_VIDEO;
+// toca um vídeo do site (MP4) ou do YouTube; só começa quando a pessoa toca
+function videoPlayer(u, titulo, deitado){
   const yt = u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/))([\w-]{6,})/);
-  if (yt) return `<div class="tut-video yt"><iframe src="https://www.youtube-nocookie.com/embed/${yt[1]}?rel=0&playsinline=1" title="Tutorial do devocional" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>`;
-  return `<div class="tut-video"><video src="${esc(u)}" controls playsinline preload="metadata"></video></div>`;
+  const cls = deitado ? 'tut-video deitado' : 'tut-video';
+  if (yt) return `<div class="${cls} yt"><iframe src="https://www.youtube-nocookie.com/embed/${yt[1]}?rel=0&playsinline=1" title="${esc(titulo)}" allow="encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>`;
+  return `<div class="${cls}"><video src="${esc(u.includes('#') ? u : u + '#t=0.1')}" controls playsinline preload="metadata"></video></div>`;
+}
+function tutorialPlayer(){ return videoPlayer(TUTORIAL_VIDEO, 'Tutorial do devocional', false); }
+
+/* Vídeo curto do Izaque para quem quer ser apoiador semente (horizontal, de 20 a 40 segundos).
+   Preencha APOIO_VIDEO com o arquivo (ex.: '/tutorial/apoiador.mp4') ou um link do YouTube. Vazio, nada aparece. */
+const APOIO_VIDEO = '';
+function apoioVideoHTML(){
+  if (!APOIO_VIDEO) return '';
+  return `<div class="apoio-video"><div class="tit">Benefícios para parceiros semente</div>${videoPlayer(APOIO_VIDEO, 'Benefícios para parceiros semente', true)}</div>`;
 }
 function tutorialHTML(){
   if (!TUTORIAL_VIDEO || tutorialFechado()) return '';
@@ -2475,7 +2490,7 @@ async function mostrarApoiadores(){
     <button class="seta" data-d="1" aria-label="Próximo">›</button></div>
     ${data.length > 1 ? `<div class="pontos-c">${data.map((_,i) => `<i data-i="${i}"></i>`).join('')}</div>` : ''}
     <p class="tiny muted" style="text-align:center">Obrigado a quem caminha com a gente 🙏</p>
-    ${sejaApoiadorHTML()}`;
+    ${apoioVideoHTML()}${sejaApoiadorHTML()}`;
   const trilho = $('.trilho', box), n = data.length; let i = 0;
   const ir_ = k => { i = (k + n) % n; trilho.style.transform = `translateX(-${i*100}%)`; $$('.pontos-c i', box).forEach((p,j) => p.classList.toggle('on', j===i)); };
   ir_(0);
