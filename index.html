@@ -687,7 +687,7 @@ async function carregar(){
   if (!e.perfil?.nome) return telaNome();
   if (!e.roda) return telaRoda('inicial');
   if ((e.perfil.areas||[]).length !== 3) return telaEscolha();
-  // degustação: o dia 1 é o aplicativo inteiro; do dia 2 em diante, só a prévia e os planos
+  // degustação: os dias 1 a 3 são o aplicativo inteiro; depois, só a prévia e os planos
   S.diaCarregado = new Date().toDateString();
   if (e.degustacao && !(e.hoje?.devocional && !e.hoje.bloqueado)) return telaDegustacao();
   if (e.reavaliar) return telaAvisoReavaliar();
@@ -714,7 +714,7 @@ function telaLogin(msg){
     <li>A cada mês você refaz a sua Roda e vê o quanto avançou</li>
   </ul>
   <button class="btn ouro largo" id="comecarGratis" data-funil="cta_click">Fazer minha Roda VP grátis</button>
-  <p class="tiny" style="text-align:center;margin:10px 0 0;color:#c9b493">De presente: a sua Roda, as suas 3 áreas e o 1º devocional completo.</p>
+  <p class="tiny" style="text-align:center;margin:10px 0 0;color:#c9b493">De presente: a sua Roda, as suas 3 áreas e 3 dias de devocional completo.</p>
   <button class="btn claro largo" id="verPlanos" style="margin-top:14px">Ver os planos</button>
   <p class="tiny" style="text-align:center;margin-top:14px;color:#c9b493">Dúvidas? <a href="https://wa.me/${WHATS}" data-funil="whatsapp_click" target="_blank" rel="noopener">Fale com o Izaque no WhatsApp</a></p>
   </div>
@@ -798,10 +798,10 @@ function telaCadastro(){
   app.innerHTML = `<div class="topo"><div class="marca">Roda VP<small>${PRODUTO}</small></div></div>
   ${temConvite ? `<div class="convite"><b>🎁 Você recebeu um convite</b><p class="small muted" style="margin:6px 0 0">Digite o seu e-mail e o seu acesso completo ao Devocional é liberado, sem pagamento. Em seguida você cria a sua senha. O acesso é pessoal e funciona em um aparelho por vez.</p></div>` : ''}
   <h1>${temConvite ? 'Entre com o seu e-mail' : 'Faça a sua Roda VP grátis'}</h1>
-  <p class="muted" ${temConvite ? 'hidden' : ''}>Em uns 4 minutos você dá uma nota para as 12 áreas da sua vida e vê onde está o seu maior desafio. Depois escolhe 3 áreas e recebe o 1º devocional completo, com versículo, reflexão, exercício, tarefa e oração.</p>
+  <p class="muted" ${temConvite ? 'hidden' : ''}>Em uns 4 minutos você dá uma nota para as 12 áreas da sua vida e vê onde está o seu maior desafio. Depois escolhe 3 áreas e recebe 3 dias de devocional completo, um para cada área, com versículo, reflexão, exercício, tarefa e oração.</p>
   ${veioDoInsta ? '' : `<div class="convite" id="cSiga"><div class="tiny" style="color:var(--ouro);letter-spacing:1.5px;text-transform:uppercase;font-weight:700">Passo 1</div>
     <h3 style="margin:8px 0 6px">Siga @${INSTA} no Instagram</h3>
-    <p class="small muted" style="margin:0 0 12px">A Roda VP e o 1º devocional são um presente para quem caminha com a gente. Seguir ajuda esta palavra a chegar em mais pessoas que precisam dela.</p>
+    <p class="small muted" style="margin:0 0 12px">A Roda VP e os 3 primeiros devocionais são um presente para quem caminha com a gente. Seguir ajuda esta palavra a chegar em mais pessoas que precisam dela.</p>
     <a class="btn ouro" id="cSeguir" href="https://instagram.com/${INSTA}" target="_blank" rel="noopener">Seguir no Instagram</a>
     <button class="link" id="cJaSigo" style="margin-left:10px">Já sigo</button></div>`}
   <div ${temConvite ? 'hidden' : ''}><label class="campo" for="cNome">Seu nome</label><input type="text" id="cNome" maxlength="60" autocomplete="name" placeholder="Como você quer ser chamado"></div>
@@ -864,7 +864,7 @@ function telaCadastro(){
   };
 }
 
-/* ================= Degustação (dia 1: tela Hoje completa, com tudo liberado; dia 2: pela metade, com os planos) ================= */
+/* ================= Degustação (dias 1 a 3: tela Hoje completa, com tudo liberado; dia 4: pela metade, com os planos) ================= */
 function bloqueadoHTML(d){
   return `<div class="hero" style="background:linear-gradient(160deg,#1D6043,#123D2B 65%)">
     <div class="rotulo">Devocional do dia · ${AREAS[d.area]} · Dia ${d.dia} de 30</div>
@@ -878,18 +878,23 @@ function bloqueadoHTML(d){
     </div>
     <div class="sobre"><div class="tit">Continue o seu devocional</div>
       <p class="small"><b>O exercício, a tarefa e a oração de hoje</b> são liberados assim que você escolhe um plano. Tudo o que você já fez fica guardado.</p>
-      <a class="btn ouro" href="#planos" id="irPlanos">Liberar o meu dia 2</a></div></div>
+      <a class="btn ouro" href="#planos" id="irPlanos">Liberar o meu dia 4</a></div></div>
   </div>`;
 }
-// Na tela Hoje do dia 1: faixa no topo e, no fim, os planos
+// Na tela Hoje dos dias 1 a 3: faixa no topo e, depois de concluir, o que vem a seguir
 function deguTopoHTML(h){
   if (!S.estado.degustacao) return '';
-  return h.feito ? `<div class="degu-faixa">Degustação · Dia 1 concluído ✓</div>
-    <div class="card"><h2 style="margin-top:0">Amém! Você fez o seu 1º devocional 🙌</h2>
-    <p class="muted">Hoje o aplicativo inteiro continua aberto para você: Bíblia, livros, jornada e o seu devocional para reler e compartilhar.</p>
-    <p class="muted" style="margin-bottom:14px">Amanhã o seu <b>dia 2</b> estará esperando aqui. Vamos te lembrar por e-mail logo cedo.</p>
-    <a class="btn ouro largo" href="#planos" id="irPlanos">Ver os planos para continuar</a></div>`
-    : `<div class="degu-faixa">Degustação · Dia 1 de presente, com tudo liberado</div>`;
+  const n = S.estado.degustacao_dia || 1;
+  if (!h.feito) return `<div class="degu-faixa">Degustação · Dia ${n} de 3, com tudo liberado</div>`;
+  const texto = n < 3
+    ? `<p class="muted">Hoje o aplicativo inteiro continua aberto para você: Bíblia, livros, jornada e o seu devocional para reler e compartilhar.</p>
+    <p class="muted" style="margin-bottom:14px">Amanhã o seu <b>dia ${n + 1}</b> estará esperando aqui, também completo. Vamos te lembrar por e-mail logo cedo.</p>`
+    : `<p class="muted">Você completou os 3 dias de degustação. Hoje o aplicativo inteiro continua aberto para você.</p>
+    <p class="muted" style="margin-bottom:14px">Para seguir amanhã, com o seu <b>dia 4</b>, escolha um plano. Você tem 7 dias de garantia.</p>`;
+  return `<div class="degu-faixa">Degustação · Dia ${n} de 3 concluído ✓</div>
+    <div class="card"><h2 style="margin-top:0">Amém! Você fez o seu ${n}º devocional 🙌</h2>
+    ${texto}
+    <a class="btn ouro largo" href="#planos" id="irPlanos">Ver os planos para continuar</a></div>`;
 }
 function deguFimHTML(h){
   if (!S.estado.degustacao) return '';
@@ -902,12 +907,12 @@ function telaDegustacao(){
   const topo = `<div class="topo"><div class="marca">${PRODUTO_CURTO}<small>Olá, ${esc(primeiroNome(e.perfil?.nome))}</small></div><button class="link" onclick="sair()">Sair</button></div>`;
   let corpo, titPlanos, subPlanos;
   if (!d) { corpo = `<div class="card">Não encontrei o seu devocional agora. <button class="link" onclick="carregar()">Tentar de novo</button></div>`; titPlanos = 'Escolha o seu plano'; }
-  else { corpo = `<div class="degu-faixa">Degustação · Dia 2</div>` + bloqueadoHTML(d); titPlanos = 'Libere o seu dia 2 agora'; subPlanos = 'E siga com as suas 3 áreas, um devocional por dia.'; }
+  else { corpo = `<div class="degu-faixa">Degustação · Dia 4</div>` + bloqueadoHTML(d); titPlanos = 'Libere o seu dia 4 agora'; subPlanos = 'E siga com as suas 3 áreas, um devocional por dia.'; }
   const roda = e.roda?.notas ? `<div class="secao">Sua Roda VP</div><div class="card">${rodaSVG(e.roda.notas, areas)}
     <p class="small muted" style="text-align:center;margin:6px 0 0">Suas áreas: <b>${areas.map(a => AREAS[a]).join(' · ')}</b></p></div>` : '';
   app.innerHTML = topo + corpo + planosHTML(titPlanos, subPlanos) + whatsGrupoHTML() + roda + '<div style="height:24px"></div>';
   window.scrollTo(0,0);
-  if ($('#irPlanos')) $('#irPlanos').onclick = ev => { ev.preventDefault(); rastrear('cta_click', { acao: 'liberar_dia2' }); $('#planos').scrollIntoView({ behavior:'smooth' }); };
+  if ($('#irPlanos')) $('#irPlanos').onclick = ev => { ev.preventDefault(); rastrear('cta_click', { acao: 'liberar_dia4' }); $('#planos').scrollIntoView({ behavior:'smooth' }); };
   ligarPlanos();
 }
 
@@ -1302,7 +1307,7 @@ async function avisoPremio(){
 
 /* ================= Navegação ================= */
 function ir(t){
-  // o dia de degustação virou com o app aberto: recarrega para mostrar o dia 2
+  // o dia de degustação virou com o app aberto: recarrega para mostrar o dia seguinte
   if (S.estado?.degustacao && S.diaCarregado !== new Date().toDateString()) { S.tela = 'hoje'; carregar(); return; }
   S.tela = t;
   $$('#menu button').forEach(b => b.classList.toggle('on', b.dataset.ir === t));
