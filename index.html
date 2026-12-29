@@ -23,7 +23,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='31' fill='%23351408'/%3E%3Cpath d='M32 6a26 26 0 0 1 26 26H32z' fill='%232EA3DD'/%3E%3Cpath d='M58 32a26 26 0 0 1-26 26V32z' fill='%23F39200'/%3E%3Cpath d='M32 58A26 26 0 0 1 6 32h26z' fill='%23E2231A'/%3E%3Cpath d='M6 32A26 26 0 0 1 32 6v26z' fill='%238BBF2A'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%23e4c47f'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cinzel:wght@400;500&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cinzel:wght@400;500&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
 <style>
 /* Paleta oficial (18/12/2026): couro #351408, acobreado #5A240D, dourado #D9A95F, off-white #F5E8CF, floresta #123D2B, esmeralda #1D6043 */
 :root{--couro:#351408;--cobre:#5A240D;--floresta:#123D2B;--esmeralda:#1D6043;--off:#F5E8CF;--bg:#351408;--p1:#481b0a;--p2:#5A240D;--p3:#76381a;--tx:#F5E8CF;--tx2:#dfc9a6;--tx3:#c9a880;--linha:#76401f;--ouro:#D9A95F;--ouro2:#D9A95F;--ok:#7fd6a4;--erro:#ff9d90}
@@ -382,6 +382,10 @@ body.couro:before{content:"";position:fixed;inset:0;background:rgba(10,5,2,.8)}
 .hero,.cupom,.oferta,.convite,.perfil-box,.plano.top,.oracao{--tx2:#dfe3cf;--tx3:#b9ccb4;--p2:#1a4f39;--linha:#2f7355}
 .perfil-box,.convite,.oferta,.oracao{color:var(--tx)}
 .card .seg{background:var(--p2)}
+/* Imagens para postar nas redes (fim de cada dia) */
+.redes h3{margin:0 0 4px}
+.redes .preview canvas{background:#fbecd4}
+.link-parc{word-break:break-all;background:var(--p2);border-radius:12px;padding:10px 12px;font-size:13.5px;margin:10px 0}
 nav.menu{--tx3:#c3cdb4;--linha:#2f6b50}
 /* "Como foi hoje?": avaliação depois de concluir o devocional */
 .aval{background:var(--floresta);box-shadow:inset 0 0 0 1px rgba(217,169,95,.6);border-radius:16px;padding:12px 16px;margin:10px 0 14px;--tx3:#b9ccb4;--p2:#1a4f39;--linha:#2f7355}
@@ -419,6 +423,8 @@ nav.menu{--tx3:#c3cdb4;--linha:#2f6b50}
 <script src="https://terradoproposito.com.br/js/funil.js" data-pagina="devocional" data-sem-pageview defer></script>
 <!-- Pixel da Meta: só com "Aceitar" e só nas telas públicas. -->
 <script src="/medicao.js"></script>
+<script src="/compartilhar/qrcode.js?v=1" defer></script>
+<script src="/compartilhar/arte.js?v=1" defer></script>
 <script>
 /* ================= Configuração ================= */
 const SUPABASE_URL = 'https://lrmagkeylspfjkbqdjcb.supabase.co';
@@ -1463,7 +1469,7 @@ function devocionalHTML(d, h){
     <div class="lembrete-fe">Deus sabe, Deus ouve e Deus VÊ.<br>Seja constante, volte amanhã!<br>Deus está trabalhando, mas você precisa fazer a sua parte!</div>
     ${h.feito ? `<div class="feito">✓ Devocional de hoje concluído</div><button class="btn claro largo" id="salvarAnot">Salvar o que escrevi</button>`
               : `<button class="btn ouro largo" id="concluir" style="margin-top:12px">Concluir o devocional de hoje</button>`}
-  </div>${h.feito ? '<div class="aval-box"></div>' : ''}${d.livro ? '' : '<div id="livroDia"></div>'}${h.feito ? ofertaHTML() : ''}`;
+  </div>${redesHTML()}${h.feito ? '<div class="aval-box"></div>' : ''}${d.livro ? '' : '<div id="livroDia"></div>'}${h.feito ? ofertaHTML() : ''}`;
 }
 function ligarDevocional(h, raiz=document){
   if (h.tipo && h.tipo !== 'devocional') return;
@@ -1483,6 +1489,7 @@ function ligarDevocional(h, raiz=document){
   if ($('#salvarAnot', raiz)) $('#salvarAnot', raiz).onclick = async () => { await salvar(); toast('Anotações salvas'); };
   if ($('#tarefa', raiz) && h.feito) $('#tarefa', raiz).onchange = async () => { await salvar(); toast('Tarefa atualizada'); };
   $('#postar', raiz).onclick = () => abrirCard(d);
+  ligarRedes(d, raiz);
   $$('.abrir-bib', raiz).forEach(a => a.onclick = ev => { ev.preventDefault(); abrirReferencia(a.dataset.ref); });
   livroDoDia(d, raiz);
   carregarPerfil(d, raiz);
@@ -2300,6 +2307,130 @@ function modal(html, depois){
   m.innerHTML = `<div class="folha"><button class="fechar" aria-label="Fechar">✕</button>${html}</div>`;
   m.onclick = ev => { if (ev.target === m || ev.target.classList.contains('fechar')) m.remove(); };
   document.body.appendChild(m); if (depois) depois(m); return m;
+}
+
+/* ================= Imagens para postar nas redes (fim de cada dia) ================= */
+// Arte com o resumo do dia (compartilhar/arte.js, o modelo aprovado). Duas versões:
+//   parceiro: sem QR, com o link de parceiro copiado para a figurinha de link;
+//   só compartilhar: com um QR pequeno que leva ao site marcado como compartilhamento.
+// O resumo curto do exercício e a palavra em itálico de cada dia ficam em compartilhar/resumos.json (chave: id do devocional).
+const ARTE_VER = 1;
+const LINK_COMPARTILHAR = `https://${SITE}/?utm_source=compartilhar&utm_medium=imagem&utm_campaign=devocional-do-dia`;
+const QR_URL = 'HTTPS://DEVOCIONAL.TERRADOPROPOSITO.COM.BR/QR';   // abre /QR/, que leva a LINK_COMPARTILHAR (em maiúsculas o QR fica menor)
+let RESUMOS = null, QR_MATRIZ = null;
+const FUNDOS_REDES = {};
+function redesHTML(){
+  return `<div class="card redes" id="redes">
+    <h3>Imagens para postar nas suas redes sociais</h3>
+    <p class="small muted">O resumo do seu dia, pronto para Stories e feed.</p>
+    <div class="seg" id="rFmt"><button data-f="stories" class="on">Stories</button><button data-f="feed">Feed</button></div>
+    <div class="preview" id="rPrev"><canvas id="rCv" aria-label="Prévia da imagem para postar"></canvas></div>
+    <button class="btn ouro largo" id="rParc">Compartilhar com seu link de parceiro</button>
+    <button class="btn claro largo" id="rSo" style="margin-top:8px">Só compartilhar</button>
+    <p class="tiny" style="margin:10px 0 0">No Stories, deixe a faixa de baixo livre para a figurinha de link.</p></div>`;
+}
+async function dadosRedes(d){
+  if (!RESUMOS) { try { RESUMOS = await (await fetch(`/compartilhar/resumos.json?v=${ARTE_VER}`)).json(); } catch { RESUMOS = {}; } }
+  const r = RESUMOS[d.id] || {};
+  return { area: d.area, areaNome: AREAS[d.area] || '', dia: d.dia, frase: d.frase || d.titulo || '', destaque: r.d || '',
+           exercicio: r.e || '', versiculo: d.versiculo || '', referencia: d.referencia || '' };
+}
+function fundoRedes(area){
+  if (!FUNDOS_REDES[area]) FUNDOS_REDES[area] = new Promise((ok, erro) => {
+    const i = new Image(); i.onload = () => ok(i); i.onerror = erro; i.src = `/compartilhar/fundos/${area}.jpg?v=${ARTE_VER}`;
+  });
+  return FUNDOS_REDES[area];
+}
+function matrizQR(){
+  if (QR_MATRIZ || !window.qrcode) return QR_MATRIZ;
+  const q = qrcode(2, 'L'); q.addData(QR_URL, 'Alphanumeric'); q.make();
+  const n = q.getModuleCount();
+  QR_MATRIZ = Array.from({ length:n }, (_, r) => Array.from({ length:n }, (_, c) => q.isDark(r, c)));
+  return QR_MATRIZ;
+}
+async function fontesRedes(){
+  const lista = ['300 56px Montserrat', 'italic 300 56px Montserrat', '400 34px Montserrat', 'italic 400 34px Montserrat', '500 29px Montserrat', '600 23px Montserrat'];
+  try { await Promise.all(lista.map(f => document.fonts.load(f))); } catch {}
+}
+// o link de divulgação do parceiro: o site com o código de afiliado da Cakto (o mesmo da Central do Parceiro)
+async function meuLinkParceiro(){
+  try { const g = sessionStorage.getItem('dv:linkParceiro'); if (g) return g; } catch {}
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return null;
+  const r = await fetch(`${SUPABASE_URL}/functions/v1/dv-parceiros`, { method:'POST',
+    headers:{ 'Content-Type':'application/json', apikey: ANON, Authorization: 'Bearer ' + session.access_token },
+    body: JSON.stringify({ acao:'central' }) });
+  if (!r.ok) return null;
+  const l = (await r.json())?.parceiro?.link_afiliado;
+  if (!l) return null;
+  let c = ''; try { c = new URL(l).searchParams.get(AFIL_PARAM) || ''; } catch {}
+  if (!afilValido(c)) return null;
+  const link = `https://${SITE}/?${AFIL_PARAM}=${c}&utm_source=compartilhar&utm_medium=imagem-parceiro`;
+  try { sessionStorage.setItem('dv:linkParceiro', link); } catch {}
+  return link;
+}
+function ligarRedes(d, raiz=document){
+  const box = $('#redes', raiz);
+  if (!box) return;
+  if (!window.ArteDevocional) { box.hidden = true; return; }
+  const st = { formato:'stories', arquivos:{} };
+  const gerar = async (formato, comQR) => {
+    const [dados, fundo] = await Promise.all([dadosRedes(d), fundoRedes(d.area), fontesRedes()]);
+    const cv = document.createElement('canvas');
+    ArteDevocional.desenhar(cv, { formato, fundo, d: dados, qr: comQR ? matrizQR() : null });
+    return cv;
+  };
+  const arquivo = (cv, nome) => new Promise(r => cv.toBlob(b => r(new File([b], nome, { type:'image/jpeg' })), 'image/jpeg', 0.92));
+  // as imagens ficam prontas antes do toque: o iPhone só abre o menu de compartilhar na hora do toque
+  const preparar = async () => {
+    const f = st.formato, nome = `devocional-dia-${d.dia}-${f}`;
+    const [comQR, semQR] = await Promise.all([gerar(f, true), gerar(f, false)]);
+    const prev = $('#rCv', box); if (!prev) return;
+    prev.width = comQR.width; prev.height = comQR.height; prev.getContext('2d').drawImage(comQR, 0, 0);
+    $('#rPrev', box).classList.toggle('quadrado', f === 'feed');
+    st.arquivos[f] = { so: await arquivo(comQR, nome + '.jpg'), parc: await arquivo(semQR, nome + '-parceiro.jpg') };
+  };
+  const falhou = () => toast('Não consegui montar a imagem. Tente de novo.');
+  const enviar = async (f, texto) => {
+    if (navigator.canShare && navigator.canShare({ files:[f] })) { try { await navigator.share({ files:[f], text: texto }); } catch {} }
+    else { baixar(f); toast('Imagem baixada. Agora é só postar!'); }
+  };
+  const pronto = async () => { if (!st.arquivos[st.formato]) await preparar(); return st.arquivos[st.formato]; };
+  $$('#rFmt button', box).forEach(b => b.onclick = () => {
+    st.formato = b.dataset.f; $$('#rFmt button', box).forEach(x => x.classList.toggle('on', x === b));
+    preparar().catch(falhou);
+  });
+  $('#rSo', box).onclick = async () => {
+    let a = null; try { a = await pronto(); } catch { return falhou(); }
+    enviar(a.so, LINK_COMPARTILHAR);
+  };
+  $('#rParc', box).onclick = async () => {
+    const bt = $('#rParc', box); bt.disabled = true;
+    let link = null; try { link = await meuLinkParceiro(); } catch {}
+    bt.disabled = false;
+    if (!link) {
+      modal(`<h2>Compartilhar com seu link de parceiro</h2>
+        <p class="muted">Este botão usa o seu link de Parceiro do Propósito, e não encontrei um link cadastrado para o seu e-mail.</p>
+        <a class="btn ouro largo" href="/parceiros-do-proposito/" target="_blank" rel="noopener">Quero ser parceiro</a>
+        <a class="btn claro largo" href="/parceiro/" target="_blank" rel="noopener" style="margin-top:8px">Já sou parceiro · abrir minha Central</a>
+        <button class="btn claro largo" id="rSo2" style="margin-top:8px">Só compartilhar a imagem</button>`, m => {
+          $('#rSo2', m).onclick = () => { fecharModais(); $('#rSo', box).click(); };
+        });
+      return;
+    }
+    let a = null; try { a = await pronto(); } catch { return falhou(); }
+    modal(`<h2>Compartilhar com seu link</h2>
+      <p class="muted">A imagem vai sem o QR. No Stories, cole o seu link na figurinha de link, na faixa de baixo.</p>
+      <div class="link-parc">${esc(link)}</div>
+      <button class="btn ouro largo" id="rEnv">Copiar o link e compartilhar</button>`, m => {
+        $('#rEnv', m).onclick = async () => {
+          // sem esperar a cópia: o iPhone só abre o menu de compartilhar ainda dentro do toque
+          try { navigator.clipboard.writeText(link).then(() => toast('Link copiado'), () => {}); } catch {}
+          enviar(a.parc, link);
+        };
+      });
+  };
+  preparar().catch(() => { box.hidden = true; });
 }
 
 /* ================= Imagem para postar ================= */
