@@ -2466,15 +2466,18 @@ function linkApoiador(a){
 }
 let timerApoio = null;
 // convite para ser apoiador semente: abre o WhatsApp do Izaque com a mensagem pronta
+const linkSejaApoiador = () => `https://wa.me/${WHATS}?text=${encodeURIComponent('Olá, Izaque! Quero saber como ser apoiador semente do Devocional Vida para o Propósito.')}`;
 function sejaApoiadorHTML(){
-  const txt = encodeURIComponent('Olá, Izaque! Quero saber como ser apoiador semente do Devocional Vida para o Propósito.');
-  return `<p style="text-align:center;margin:6px 0 0"><a class="btn claro apoio-btn" href="https://wa.me/${WHATS}?text=${txt}" target="_blank" rel="noopener" data-funil="whatsapp_click">💬 Seja um apoiador</a></p>`;
+  return `<p style="text-align:center;margin:6px 0 0"><a class="btn claro apoio-btn" href="${linkSejaApoiador()}" target="_blank" rel="noopener" data-funil="whatsapp_click">💬 Seja um apoiador</a></p>`;
 }
+// banner do próprio devocional, que passa junto com os dos apoiadores e chama para ser apoiador semente
+const BANNER_CONVITE = () => ({ nome: 'Seja um apoiador semente do devocional', logo_url: location.origin + '/vitrine/seja-apoiador.jpg', link: linkSejaApoiador(), botao: '💬 Quero ser apoiador' });
 async function mostrarApoiadores(){
   clearInterval(timerApoio);
   const box = $('#apoiadoresBox'); if (!box) return;
-  const { data } = await sb.from('dv_apoiadores').select('*').eq('publicado', true).order('ordem').order('created_at');
-  if (!data || !data.length || !$('#apoiadoresBox')) return;
+  const { data: ds } = await sb.from('dv_apoiadores').select('*').eq('publicado', true).order('ordem').order('created_at');
+  if (!$('#apoiadoresBox')) return;
+  const data = [...(ds || []), BANNER_CONVITE()];
   box.innerHTML = `<div class="secao-peq">Apoiadores do devocional</div>
     <div class="carrossel"><button class="seta" data-d="-1" aria-label="Anterior">‹</button>
     <div class="janela"><div class="trilho">${data.map(a => {
@@ -2482,7 +2485,7 @@ async function mostrarApoiadores(){
       const banner = a.logo_url && urlSegura(a.logo_url);
       const icone = a.link && urlSegura(a.link) ? '👉' : a.tipo_contato === 'whatsapp' ? '💬' : '📷';
       const corpo = banner
-        ? `<img class="banner" src="${esc(banner)}" alt="${esc(a.nome)}">${url ? `<span class="btn ouro clique">${icone} Clique aqui</span>` : ''}`
+        ? `<img class="banner" src="${esc(banner)}" alt="${esc(a.nome)}">${url ? `<span class="btn ouro clique">${a.botao ? esc(a.botao) : `${icone} Clique aqui`}</span>` : ''}`
         : `<div class="ini">${esc(a.nome.trim()[0]||'★')}</div><b>${esc(a.nome)}</b>${a.descricao ? `<div class="tiny">${esc(a.descricao)}</div>` : ''}${url ? `<span class="btn ouro clique">${icone} Clique aqui</span>` : ''}`;
       const cls = banner ? 'slide com-banner' : 'slide';
       return url ? `<a class="${cls}" href="${url}" target="_blank" rel="noopener">${corpo}</a>` : `<div class="${cls}">${corpo}</div>`;
