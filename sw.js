@@ -6,6 +6,8 @@ self.addEventListener('activate', e => { e.waitUntil(self.clients.claim()); });
 self.addEventListener('fetch', e => {
   const r = e.request;
   if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
+  // a música vai direto para a rede: o navegador pede o arquivo em pedaços e eles não podem ser guardados
+  if (new URL(r.url).pathname.startsWith('/audio/')) return;
   e.respondWith(fetch(r).then(resp => {
     if (resp.ok) { const c = resp.clone(); caches.open(CACHE).then(k => k.put(r, c)); }
     return resp;

@@ -113,6 +113,7 @@ label.campo{display:block;font-size:13px;color:var(--tx2);margin:12px 0 5px}
 .hero .acoes button{background:none;border:0;display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-size:14.5px;color:#fff;padding:4px 0}
 .hero .acoes button b{font-size:19px;line-height:1}
 .hero .acoes button.feito{color:var(--ok)}
+.hero .acoes button.ac-musica.tocando{color:var(--ouro)}
 .pontos{list-style:none;padding:0;margin:16px 0}
 .pontos li{padding:6px 0 6px 30px;position:relative;color:var(--tx2)}
 .pontos li:before{content:"✓";position:absolute;left:4px;color:var(--ouro);font-weight:700}
@@ -1362,6 +1363,7 @@ function ir(t){
   // o dia de degustação virou com o app aberto: recarrega para mostrar o dia seguinte
   if (S.estado?.degustacao && S.diaCarregado !== new Date().toDateString()) { S.tela = 'hoje'; carregar(); return; }
   S.tela = t;
+  if (t !== 'hoje') musicaPausar();
   $$('#menu button').forEach(b => b.classList.toggle('on', b.dataset.ir === t));
   ({ hoje: telaHoje, biblia: () => telaBiblia(), jornada: telaJornada, roda: telaMinhaRoda, desafios: telaDesafios, livros: telaLivros, historico: telaHistorico, parceiro: telaParceiro, conta: telaConta })[t]();
   window.scrollTo(0,0);
@@ -1454,6 +1456,65 @@ async function telaLivros(){
   $('#listaL').innerHTML = (html || '<p class="muted">Ainda não há livros para esta área.</p>') + '<p class="tiny muted" style="margin-top:14px">Como associado da Amazon, ganho com compras qualificadas.</p>';
 }
 
+/* ===== Música de fundo do devocional =====
+   Só começa quando a pessoa toca no botão (os celulares não deixam tocar sozinho).
+   A página guarda a escolha: quem ligou a música encontra ela tocando de novo
+   no próximo toque na tela; quem desligou não ouve mais até ligar de novo.
+   O volume baixo já vem gravado no arquivo, porque o iPhone ignora o volume da página. */
+const MUSICA_URL = '/audio/musica-devocional.mp3?v=1';
+const MUSICA_CHAVE = 'dv:musica';
+let musicaEl = null, musicaRetomar = false, musicaEsperando = false;
+function musicaQuer(){ try { return localStorage.getItem(MUSICA_CHAVE) === '1'; } catch { return false; } }
+function musicaGuardar(sim){ try { localStorage.setItem(MUSICA_CHAVE, sim ? '1' : '0'); } catch {} }
+function musicaTocando(){ return !!musicaEl && !musicaEl.paused; }
+function musicaAudio(){
+  if (!musicaEl) {
+    musicaEl = new Audio(MUSICA_URL);
+    musicaEl.loop = true; musicaEl.preload = 'none';
+    musicaEl.addEventListener('play', musicaBotoes);
+    musicaEl.addEventListener('pause', musicaBotoes);
+  }
+  return musicaEl;
+}
+function musicaBotaoHTML(){
+  const t = musicaTocando();
+  return `<button class="ac-musica${t ? ' tocando' : ''}" aria-pressed="${t}" title="Música de fundo">${t ? '<b>❚❚</b>Pausar música' : '<b>♪</b>Música'}</button>`;
+}
+function musicaBotoes(){
+  const t = musicaTocando();
+  $$('.ac-musica').forEach(b => { b.classList.toggle('tocando', t); b.setAttribute('aria-pressed', t); b.innerHTML = t ? '<b>❚❚</b>Pausar música' : '<b>♪</b>Música'; });
+}
+function musicaTocar(){
+  const a = musicaAudio();
+  return a.play().then(() => true).catch(() => false);
+}
+function musicaPausar(){ if (musicaTocando()) musicaEl.pause(); }
+// quem deixou a música ligada: tenta tocar; se o navegador não deixar, toca no próximo toque na tela
+function musicaRetomarNoToque(){
+  if (musicaEsperando) return;
+  musicaEsperando = true;
+  const f = ev => {
+    if (ev.target.closest && ev.target.closest('.ac-musica')) return; // o próprio botão resolve
+    document.removeEventListener('pointerdown', f, true); musicaEsperando = false;
+    if (musicaQuer() && S.tela === 'hoje' && !musicaTocando()) musicaTocar();
+  };
+  document.addEventListener('pointerdown', f, true);
+}
+function ligarMusica(raiz=document){
+  $$('.ac-musica', raiz).forEach(b => b.onclick = async () => {
+    if (musicaTocando()) { musicaGuardar(false); musicaPausar(); return; }
+    musicaGuardar(true);
+    if (!(await musicaTocar())) toast('Não consegui tocar a música agora. Tente de novo.');
+  });
+  if (musicaQuer() && !musicaTocando() && S.tela === 'hoje' && document.visibilityState === 'visible')
+    musicaTocar().then(ok => { if (!ok) musicaRetomarNoToque(); });
+}
+// pausa quando a pessoa sai do app e volta a tocar quando ela volta
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') { musicaRetomar = musicaTocando(); musicaPausar(); }
+  else if (musicaRetomar && musicaQuer()) { musicaRetomar = false; musicaTocar().then(ok => { if (!ok) musicaRetomarNoToque(); }); }
+});
+
 function heroDevocional(d, h){
   return `<div class="hero" style="background:linear-gradient(160deg,#1D6043,#123D2B 65%)">
     <div class="rotulo">Devocional do dia · ${AREAS[d.area]} · Dia ${d.dia} de 30</div>
@@ -1463,6 +1524,7 @@ function heroDevocional(d, h){
       <button id="acConcluir" class="${h.feito?'feito':''}"><b>${h.feito?'✓':'○'}</b>${h.feito?'Concluído':'Concluir'}</button>
       <button id="acAnotar"><b>✎</b>Anotar</button>
       <button id="postar"><b>↗</b>Compartilhar</button>
+      ${musicaBotaoHTML()}
     </div>
   </div>`;
 }
@@ -1505,6 +1567,7 @@ function ligarDevocional(h, raiz=document){
   if ($('#tarefa', raiz) && h.feito) $('#tarefa', raiz).onchange = async () => { await salvar(); toast('Tarefa atualizada'); };
   $('#postar', raiz).onclick = () => abrirCard(d);
   ligarRedes(d, raiz);
+  ligarMusica(raiz);
   $$('.abrir-bib', raiz).forEach(a => a.onclick = ev => { ev.preventDefault(); abrirReferencia(a.dataset.ref); });
   livroDoDia(d, raiz);
   carregarPerfil(d, raiz);
