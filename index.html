@@ -511,6 +511,7 @@ function linkPlano(p){
   if (!p.url) return `https://wa.me/${WHATS}?text=${encodeURIComponent(`Olá, Izaque! Quero o plano ${p.nome} do Devocional Vida para o Propósito.`)}`;
   let u = p.url;
   try { const x = new URL(u); const em = S.estado?.email; if (em && !x.searchParams.get('email')) x.searchParams.set('email', em); u = x.toString(); } catch {}
+  u = comAfiliado(u);
   try { u = window.Funil ? window.Funil.checkoutUrl(u) : u; } catch {}
   return window.Medicao ? window.Medicao.checkout(u) : u;
 }
@@ -529,7 +530,7 @@ function ligarPlanos(raiz=document){
   $$('[data-plano]', raiz).forEach(a => a.addEventListener('click', () => {
     // completa o link na hora do toque: a origem pode ter carregado, ou o aceite pode ter vindo, depois de a tela ser montada
     if (a.href.startsWith('https://pay.cakto.com.br/')) {
-      try { if (window.Funil) a.href = window.Funil.checkoutUrl(a.href); if (window.Medicao) a.href = window.Medicao.checkout(a.href); } catch {}
+      try { a.href = comAfiliado(a.href); if (window.Funil) a.href = window.Funil.checkoutUrl(a.href); if (window.Medicao) a.href = window.Medicao.checkout(a.href); } catch {}
     }
     rastrear('cta_click', { acao: 'plano', plano: a.dataset.plano });
   }));
@@ -544,7 +545,7 @@ function telaPlanos(){
   $('#voltar').onclick = () => S.estado?.logado ? carregar() : telaLogin();
   window.scrollTo(0,0);
 }
-const linkCheckout = () => { try { return window.Funil ? window.Funil.checkoutUrl(CHECKOUT) : CHECKOUT; } catch { return CHECKOUT; } };            // link do checkout da Cakto (preencher quando o produto for criado)
+const linkCheckout = () => { const c = comAfiliado(CHECKOUT); try { return window.Funil ? window.Funil.checkoutUrl(c) : c; } catch { return c; } };            // link do checkout da Cakto (preencher quando o produto for criado)
 const TAG = 'terradopropos-20'; // afiliado Amazon
 const WHATS = '5521969013920';
 const sb = supabase.createClient(SUPABASE_URL, ANON, { auth: { persistSession: true, detectSessionInUrl: false } });
@@ -630,9 +631,39 @@ function guardarUtm(){
   } catch {}
 }
 const utmGuardada = () => { try { return JSON.parse(sessionStorage.getItem('dv:utm') || '{}'); } catch { return {}; } };
+
+/* ================= Afiliado (Parceiros do Propósito) ================= */
+// O link do parceiro na Cakto abre este site com ?affiliate=CÓDIGO. A pessoa faz a degustação e pode pagar dias depois,
+// em outro aparelho: guardamos o código (primeiro clique, 30 dias, como está na Cakto) aqui e no cadastro, e o levamos ao checkout.
+const AFIL_PARAM = 'affiliate', AFIL_DIAS = 30, AFIL_CHAVE = 'dv:afiliado';
+const afilValido = c => typeof c === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(c);
+function afiliadoLocal(){
+  try { const a = JSON.parse(localStorage.getItem(AFIL_CHAVE) || 'null');
+    if (a && afilValido(a.c) && Date.now() - a.t < AFIL_DIAS * 864e5) return a.c; } catch {}
+  return '';
+}
+function guardarAfiliado(u){
+  const c = (u.searchParams.get(AFIL_PARAM) || '').trim();
+  if (!afilValido(c) || afiliadoLocal()) return;   // primeiro clique: quem indicou antes, dentro dos 30 dias, continua valendo
+  try { localStorage.setItem(AFIL_CHAVE, JSON.stringify({ c, t: Date.now() })); } catch {}
+}
+// o do cadastro (gravado no 1º acesso, vale em qualquer aparelho) vem antes do deste navegador
+function afiliadoGuardado(){
+  const s = S.estado?.afiliado;
+  return afilValido(s) ? s : afiliadoLocal();
+}
+function comAfiliado(url){
+  const c = afiliadoGuardado(); if (!c || !url) return url;
+  try {
+    const x = new URL(url);
+    if (x.hostname !== 'pay.cakto.com.br' || x.searchParams.get(AFIL_PARAM)) return url;
+    x.searchParams.set(AFIL_PARAM, c); return x.toString();
+  } catch { return url; }
+}
 async function iniciar(){
   guardarUtm();
   const u = new URL(location.href);
+  guardarAfiliado(u);
   const cv = u.searchParams.get('convite');
   if (cv) { try { localStorage.setItem('dv:convite', cv); } catch {} u.searchParams.delete('convite'); history.replaceState(null, '', u.pathname + u.search); }
   const pedido = u.searchParams.get('comecar') ? 'comecar' : u.searchParams.get('planos') ? 'planos' : '';
@@ -846,7 +877,7 @@ function telaCadastro(){
     $('#cIr').disabled = true; $('#cIr').textContent = temConvite ? 'Entrando…' : 'Preparando a sua Roda…';
     try {
       const r = await fetch(`${SUPABASE_URL}/functions/v1/dv-degustar`, { method:'POST', headers:{ 'Content-Type':'application/json', apikey: ANON },
-        body: JSON.stringify({ nome, email, telefone, aceite: true, convite: conviteGuardado() || undefined, utm: utmGuardada() }) });
+        body: JSON.stringify({ nome, email, telefone, aceite: true, convite: conviteGuardado() || undefined, utm: utmGuardada(), afiliado: afiliadoLocal() || undefined }) });
       const j = await r.json().catch(() => ({}));
       if (j.convite === 'invalido') { try { localStorage.removeItem('dv:convite'); } catch {} toast(j.error); telaCadastro(); return; }
       if (!r.ok) throw new Error(j.error || 'Não consegui cadastrar agora. Tente de novo.');
