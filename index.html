@@ -2376,6 +2376,8 @@ async function adminVersiculos(area){
 
 /* ================= Apoiadores do projeto (carrossel) ================= */
 function linkApoiador(a){
+  // um link de site ou de página de compra tem prioridade sobre o Instagram e o WhatsApp
+  if (a.link && urlSegura(a.link)) return urlSegura(a.link);
   const c = String(a.contato||'').trim();
   if (!c) return '';
   if (a.tipo_contato === 'whatsapp') { const n = c.replace(/\D/g,''); return n.length >= 10 ? `https://wa.me/${n.length <= 11 ? '55' + n : n}` : ''; }
@@ -2393,7 +2395,7 @@ async function mostrarApoiadores(){
     <div class="janela"><div class="trilho">${data.map(a => {
       const url = linkApoiador(a);
       const banner = a.logo_url && urlSegura(a.logo_url);
-      const icone = a.tipo_contato === 'whatsapp' ? '💬' : '📷';
+      const icone = a.link && urlSegura(a.link) ? '👉' : a.tipo_contato === 'whatsapp' ? '💬' : '📷';
       const corpo = banner
         ? `<img class="banner" src="${esc(banner)}" alt="${esc(a.nome)}">${url ? `<span class="btn ouro clique">${icone} Clique aqui</span>` : ''}`
         : `<div class="ini">${esc(a.nome.trim()[0]||'★')}</div><b>${esc(a.nome)}</b>${a.descricao ? `<div class="tiny">${esc(a.descricao)}</div>` : ''}${url ? `<span class="btn ouro clique">${icone} Clique aqui</span>` : ''}`;
@@ -2414,8 +2416,8 @@ async function mostrarApoiadores(){
 async function adminApoiadores(){
   const { data: ds } = await sb.from('dv_apoiadores').select('*').order('ordem').order('created_at');
   const m = modal(`<h2>Apoiadores do devocional</h2>
-    <p class="small muted">Aparecem no fim da tela Hoje, passando um a cada 3 segundos, só depois que você marcar <b>Publicado</b>. Cada card leva para o Instagram ou para o WhatsApp do apoiador.</p>
-    <div class="card" style="background:var(--p1)">${(ds||[]).length ? ds.map(a => `<div class="linha-adm"><div style="flex:1"><b>${esc(a.nome)}</b><div class="tiny">${a.tipo_contato === 'whatsapp' ? 'WhatsApp' : 'Instagram'} · ${esc(a.contato||'sem contato')}</div></div><span class="pill ${a.publicado?'on':''}">${a.publicado?'Publicado':'Rascunho'}</span><button class="btn claro" style="padding:7px 14px" data-ea="${a.id}">Editar</button></div>`).join('') : '<p class="muted" style="margin:0">Nenhum apoiador ainda.</p>'}</div>
+    <p class="small muted">Aparecem no fim da tela Hoje, passando um a cada 3 segundos, só depois que você marcar <b>Publicado</b>. Cada card leva para o link do apoiador, ou para o Instagram ou o WhatsApp dele.</p>
+    <div class="card" style="background:var(--p1)">${(ds||[]).length ? ds.map(a => `<div class="linha-adm"><div style="flex:1"><b>${esc(a.nome)}</b><div class="tiny">${a.link ? 'Link · ' + esc(a.link) : `${a.tipo_contato === 'whatsapp' ? 'WhatsApp' : 'Instagram'} · ${esc(a.contato||'sem contato')}`}</div></div><span class="pill ${a.publicado?'on':''}">${a.publicado?'Publicado':'Rascunho'}</span><button class="btn claro" style="padding:7px 14px" data-ea="${a.id}">Editar</button></div>`).join('') : '<p class="muted" style="margin:0">Nenhum apoiador ainda.</p>'}</div>
     <button class="btn ouro largo" id="novoAp">+ Novo apoiador</button>`);
   $('#novoAp', m).onclick = () => { m.remove(); editarApoiador(null); };
   $$('[data-ea]', m).forEach(b => b.onclick = () => { m.remove(); editarApoiador(ds.find(x => x.id === b.dataset.ea)); });
@@ -2427,6 +2429,8 @@ function editarApoiador(a){
     <label class="campo">Frase curta (opcional)</label><input type="text" id="aDesc" value="${esc(a.descricao||'')}" placeholder="Ex.: Igreja parceira · Rio de Janeiro">
     <label class="campo">Link do banner (imagem de 1200 × 600 px, opcional)</label><input type="url" id="aLogo" value="${esc(a.logo_url||'')}" placeholder="https://...">
     <p class="tiny muted" style="margin:4px 0 0">Com banner, o cartão mostra só a imagem e o botão "Clique aqui". Sem banner, mostra o nome e a frase.</p>
+    <label class="campo">Link do site ou da página de compra (opcional)</label><input type="url" id="aLink" value="${esc(a.link||'')}" placeholder="https://...">
+    <p class="tiny muted" style="margin:4px 0 0">Com link, o botão leva para ele. Sem link, leva para o Instagram ou o WhatsApp abaixo.</p>
     <label class="campo">O card leva para</label>
     <div class="seg"><button data-t="instagram" class="${a.tipo_contato!=='whatsapp'?'on':''}">Instagram</button><button data-t="whatsapp" class="${a.tipo_contato==='whatsapp'?'on':''}">WhatsApp</button></div>
     <input type="text" id="aCont" value="${esc(a.contato||'')}" style="margin-top:8px">
@@ -2440,10 +2444,12 @@ function editarApoiador(a){
   $$('.seg button', m).forEach(b => b.onclick = () => { tipo = b.dataset.t; $$('.seg button', m).forEach(x => x.classList.toggle('on', x===b)); ph(); });
   $('#aSalvar', m).onclick = async () => {
     const reg = { nome: $('#aNome',m).value.trim(), descricao: $('#aDesc',m).value.trim() || null, logo_url: $('#aLogo',m).value.trim() || null,
-      tipo_contato: tipo, contato: $('#aCont',m).value.trim() || null, ordem: +$('#aOrdem',m).value || 0, publicado: $('#aPub',m).checked };
+      tipo_contato: tipo, contato: $('#aCont',m).value.trim() || null, ordem: +$('#aOrdem',m).value || 0, publicado: $('#aPub',m).checked,
+      link: $('#aLink',m).value.trim() || null };
     if (!reg.nome) { toast('Coloque o nome'); return; }
+    if (reg.link && !urlSegura(reg.link)) { toast('O link precisa começar com https://'); return; }
     if (reg.logo_url && !urlSegura(reg.logo_url)) { toast('O link da logo precisa começar com https://'); return; }
-    if (reg.contato && !linkApoiador(reg)) { toast(tipo === 'whatsapp' ? 'Confira o número com DDD' : 'Confira o @ do Instagram'); return; }
+    if (reg.contato && !linkApoiador({ ...reg, link: null })) { toast(tipo === 'whatsapp' ? 'Confira o número com DDD' : 'Confira o @ do Instagram'); return; }
     const q = a.id ? sb.from('dv_apoiadores').update(reg).eq('id', a.id) : sb.from('dv_apoiadores').insert(reg);
     const { error } = await q; if (error) { toast('Não consegui salvar'); return; }
     m.remove(); toast('Apoiador salvo'); adminApoiadores();
