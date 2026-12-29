@@ -83,7 +83,8 @@ th{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ti
     <section data-s="link" hidden>
       <div class="card">
         <h3>Seu link exclusivo</h3>
-        <div id="temLink" hidden><div class="link" id="meuLink"></div><button class="btn" id="copiar">Copiar link</button> <a class="btn sec" id="testar" target="_blank" rel="noopener">Testar abertura</a></div>
+        <div id="temLink" hidden><div class="link" id="meuLink"></div><button class="btn" id="copiar">Copiar link</button> <a class="btn sec" id="testar" target="_blank" rel="noopener">Testar abertura</a>
+          <p class="nota" id="notaSite" hidden>Este link abre o Devocional com a Roda VP e os 3 dias grátis. O seu código vai junto até o pagamento, mesmo que a pessoa assine dias depois.</p></div>
         <p class="nota" id="semLink">Você ainda não cadastrou o seu link da Cakto.</p>
       </div>
       <div class="card" id="passosCakto">
@@ -139,6 +140,11 @@ th{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ti
   var API = SB_URL + "/functions/v1/dv-parceiros", ENTRAR = SB_URL + "/functions/v1/dv-entrar";
   var sb = supabase.createClient(SB_URL, ANON, { auth: { persistSession: true, detectSessionInUrl: false } });
   var $ = function (id) { return document.getElementById(id); };
+  // o link de divulgação do parceiro: o site do Devocional com o código de afiliado da Cakto (?affiliate=)
+  function linkSite(l) {
+    try { var c = new URL(l).searchParams.get("affiliate"); if (/^[A-Za-z0-9_-]{1,40}$/.test(c || "")) return "https://devocional.terradoproposito.com.br/?affiliate=" + c; } catch (e) {}
+    return l;
+  }
   var D = null, emailPedido = "";
   var ESTADO = { aprovado: "Aprovado · falta o cadastro na Cakto", cakto_pendente: "Aguardando o cadastro na Cakto", cakto_concluido: "Link cadastrado · em conferência", ativo: "Ativo" };
   var PLANO = { mensal: "Mensal", anual: "Anual", vitalicio: "Vitalício", trimestral: "Trimestral" };
@@ -194,9 +200,9 @@ th{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ti
     $("estado").textContent = ESTADO[p.status] || p.status;
     $("proximo").textContent = p.link_afiliado ? "Tudo certo para divulgar. Compartilhe propósito, inspire transformação." : "Próximo passo: aceitar o convite na Cakto e cadastrar o seu link (aba Meu link).";
     $("kVendas").textContent = r.vendas || 0; $("kEstornos").textContent = r.estornos || 0; $("kComissao").textContent = reais(r.comissao_informada);
-    // link
+    // link: o da Cakto abre direto o checkout; para divulgar, o parceiro usa o do site com o código dele, que passa pela degustação
     $("temLink").hidden = !p.link_afiliado; $("semLink").hidden = !!p.link_afiliado;
-    if (p.link_afiliado) { $("meuLink").textContent = p.link_afiliado; $("testar").href = p.link_afiliado; $("inLink").value = p.link_afiliado; }
+    if (p.link_afiliado) { var ls = linkSite(p.link_afiliado); $("meuLink").textContent = ls; $("testar").href = ls; $("notaSite").hidden = ls === p.link_afiliado; $("inLink").value = p.link_afiliado; }
     if (p.email_cakto && p.email_cakto !== p.email) $("inEmailCakto").value = p.email_cakto;
     // o convite do painel pode ser a página com os 2 convites (usada no e-mail); aqui cada botão abre o seu
     var conviteMensal = /\/affiliate\/invite\//.test(D.convite_cakto || "") ? D.convite_cakto : "https://app.cakto.com.br/affiliate/invite/04c40390-8719-420c-9f40-723eceab8666";
@@ -222,7 +228,7 @@ th{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ti
       [].forEach.call(document.querySelectorAll("[data-s]"), function (s) { s.hidden = s.getAttribute("data-s") !== b.getAttribute("data-a"); });
     };
   });
-  $("copiar").onclick = function () { var t = D.parceiro.link_afiliado; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { $("copiar").textContent = "Copiado!"; setTimeout(function () { $("copiar").textContent = "Copiar link"; }, 1800); }).catch(function () { prompt("Copie o seu link:", t); }); };
+  $("copiar").onclick = function () { var t = linkSite(D.parceiro.link_afiliado); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { $("copiar").textContent = "Copiado!"; setTimeout(function () { $("copiar").textContent = "Copiar link"; }, 1800); }).catch(function () { prompt("Copie o seu link:", t); }); };
   $("fLink").onsubmit = function (e) {
     e.preventDefault(); $("erroLink").textContent = ""; $("okLink").textContent = "";
     api({ acao: "salvar_link", link: $("inLink").value.trim(), email_cakto: $("inEmailCakto").value.trim() || null }).then(function (x) {
