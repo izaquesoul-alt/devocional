@@ -231,7 +231,7 @@ label.campo{display:block;font-size:13px;color:var(--tx2);margin:12px 0 5px}
 .perfil-box.degu-bloq{min-height:320px}
 .oferta{border-radius:20px;padding:18px;margin:16px 0;background:var(--p1);box-shadow:inset 0 0 0 1px rgba(217,169,95,.45)}
 .oferta .tiny{color:var(--ouro)}
-.oferta .tiny .sub{color:var(--tx3)}
+.oferta .tiny .sub{display:block;color:var(--tx3)}
 /* menu: barra inferior no celular, lateral no computador */
 nav.menu{position:fixed;left:0;right:0;bottom:0;background:var(--floresta);border-top:1px solid var(--linha);display:flex;justify-content:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:20}
 nav.menu[hidden]{display:none}
@@ -1709,7 +1709,7 @@ function ofertaHTML(){
   if (!S.desafios.length) return '';
   // o desafio mais novo fica em destaque; os outros estão em Desafios e no fim da tela Hoje
   const d = S.desafios.reduce((a, b) => (Date.parse(b.created_at) || 0) > (Date.parse(a.created_at) || 0) ? b : a);
-  return `<div class="oferta"><div class="tiny">Próximo passo <span class="sub">· Um desafio para agregar ao seu devocional</span></div><h3 style="margin:4px 0 6px">${esc(d.titulo)}</h3>
+  return `<div class="oferta"><div class="tiny">Próximo passo <span class="sub">Um desafio para agregar ao seu devocional</span></div><h3 style="margin:4px 0 6px">${esc(d.titulo)}</h3>
     <p class="small muted">${esc(d.subtitulo || (d.mostrar_dias !== false ? `Um desafio de ${d.dias} dias para ir mais longe.` : 'Um próximo passo para ir mais longe.'))}</p>
     <button class="btn ouro" data-desafio="${d.id}" data-origem="fim_devocional">${esc(botaoDesafio(d))}</button>
     ${S.desafios.length > 1 ? `<button class="link" style="display:block;margin-top:10px" onclick="ir('desafios')">Ver todos os ${S.desafios.length} desafios</button>` : ''}</div>`;
