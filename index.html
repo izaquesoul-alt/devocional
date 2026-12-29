@@ -458,6 +458,11 @@ body.couro:before{content:"";position:fixed;inset:0;background:rgba(10,5,2,.8)}
 .redes .preview canvas{width:72%;max-width:300px;background:#fbecd4;border-radius:16px}
 .redes .preview.quadrado canvas{width:86%;max-width:380px}
 #rResumo{width:100%;min-height:76px;resize:vertical}
+.campo-cursor{position:relative}
+.cursor-fim{position:absolute;width:1.5px;background:#2E1F12;pointer-events:none;animation:dv-pisca 1.1s steps(1) infinite}
+.cursor-fim[hidden]{display:none}
+@keyframes dv-pisca{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.cursor-fim{animation:none}}
 .resumo-l{display:flex;justify-content:space-between;align-items:center;margin:2px 0 4px}
 .redes-icones{display:flex;align-items:center;justify-content:center;gap:10px;margin:10px 0 0;color:var(--tx3);font-size:12px}
 .redes-icones svg{display:block;opacity:.9}
@@ -2592,7 +2597,7 @@ function redesHTML(){
     <div class="seg" id="rFmt"><button data-f="stories" class="on">Stories</button><button data-f="feed">Feed</button></div>
     <div class="preview" id="rPrev"><canvas id="rCv" width="1080" height="1920" aria-label="Imagem para postar com o resumo do seu dia"></canvas></div>
     <label class="campo" for="rResumo">Seu resumo do exercício (aparece na imagem)</label>
-    <textarea id="rResumo" maxlength="${RESUMO_MAX}" rows="3" placeholder="Escreva em poucas palavras o que você fez no exercício de hoje"></textarea>
+    <div class="campo-cursor"><textarea id="rResumo" maxlength="${RESUMO_MAX}" rows="3" placeholder="Escreva em poucas palavras o que você fez no exercício de hoje"></textarea><i class="cursor-fim" aria-hidden="true" hidden></i></div>
     <div class="resumo-l"><span class="tiny" id="rConta"></span><button class="link" id="rOriginal" type="button">Voltar ao original</button></div>
     <button class="btn ouro largo" id="rParc">Compartilhar com seu link de parceiro</button>
     <button class="btn claro largo" id="rSo" style="margin-top:8px">Só compartilhar</button>
@@ -2685,6 +2690,7 @@ function ligarRedes(d, raiz=document){
     st.resumo = campo.value.slice(0, RESUMO_MAX); st.v++; st.arquivos = {};
     conta.textContent = `${st.resumo.length} de ${RESUMO_MAX}`;
     $('#rOriginal', box).hidden = st.resumo === st.original;
+    if (campo._cursor) campo._cursor();
     if (salvar) guardar();
     clearTimeout(espera); espera = setTimeout(() => preparar().catch(falhou), 350);
   };
@@ -2728,8 +2734,36 @@ function ligarRedes(d, raiz=document){
     st.original = r.e || '';
     let salvo = null; try { salvo = localStorage.getItem(chave); } catch {}
     campo.value = (salvo !== null && salvo !== '\u0000') ? salvo : st.original;
+    cursorNoFim(campo);
     mudou(false);
   }).catch(() => { box.hidden = true; });
+}
+
+/* Linha piscando no fim do texto de uma caixa já preenchida, para a pessoa ver que dá para apagar e editar.
+   Some quando a pessoa toca na caixa (aí entra a linha de verdade, já no fim do texto). */
+function cursorNoFim(campo){
+  const wrap = campo.parentElement, bar = wrap && wrap.querySelector('.cursor-fim'); if (!bar) return;
+  const pos = () => {
+    if (document.activeElement === campo || !campo.value) { bar.hidden = true; return; }
+    const cs = getComputedStyle(campo), m = document.createElement('div');
+    ['fontFamily','fontSize','fontWeight','lineHeight','letterSpacing','paddingTop','paddingLeft','paddingRight','paddingBottom','borderTopWidth','borderLeftWidth','borderRightWidth','borderBottomWidth','borderStyle','boxSizing','textIndent'].forEach(k => { m.style[k] = cs[k]; });
+    Object.assign(m.style, { position: 'absolute', visibility: 'hidden', top: '0', left: '0', whiteSpace: 'pre-wrap', overflowWrap: 'break-word', width: campo.offsetWidth + 'px' });
+    m.textContent = campo.value;
+    const sp = document.createElement('span'); sp.textContent = '\u200b'; m.appendChild(sp);
+    wrap.appendChild(m);
+    const lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.4;
+    const top = sp.offsetTop - campo.scrollTop, left = sp.offsetLeft;
+    wrap.removeChild(m);
+    bar.style.top = (campo.offsetTop + top + lh * 0.1) + 'px';
+    bar.style.left = (campo.offsetLeft + left + 1) + 'px';
+    bar.style.height = Math.round(lh * 0.8) + 'px';
+    bar.hidden = top + lh > campo.clientHeight + 4;
+  };
+  campo._cursor = pos;
+  campo.addEventListener('focus', () => { bar.hidden = true; const n = campo.value.length; requestAnimationFrame(() => { try { campo.setSelectionRange(n, n); } catch {} }); });
+  campo.addEventListener('blur', pos);
+  window.addEventListener('resize', pos);
+  pos();
 }
 
 /* ================= Imagem para postar ================= */
