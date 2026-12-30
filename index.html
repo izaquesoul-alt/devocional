@@ -233,18 +233,48 @@ label.campo{display:block;font-size:13px;color:var(--tx2);margin:12px 0 5px}
 .oferta .tiny{color:var(--ouro)}
 .oferta .tiny .sub{display:block;color:var(--tx3)}
 /* menu: barra inferior no celular, lateral no computador */
-nav.menu{position:fixed;left:0;right:0;bottom:0;background:var(--floresta);border-top:1px solid var(--linha);display:flex;justify-content:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:20}
+nav.menu{position:fixed;left:0;right:0;bottom:0;background:var(--floresta);border-top:1px solid rgba(217,169,95,.16);display:flex;justify-content:center;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:20}
 nav.menu[hidden]{display:none}
-nav.menu .itens{display:flex;max-width:640px;width:100%;justify-content:space-around}
+nav.menu .itens{display:flex;max-width:640px;width:100%;justify-content:space-around;align-items:flex-end}
 nav.menu .marca-lat{display:none}
-nav.menu button{background:none;border:0;display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--tx3);padding:4px 8px;cursor:pointer;gap:1px}
-@media(max-width:420px){nav.menu button{padding:4px 1px;font-size:9.5px;white-space:nowrap}}
-nav.menu button span{font-size:20px;line-height:1.1}
+nav.menu button{flex:1 1 0;min-width:0;background:none;border:0;display:flex;flex-direction:column;align-items:center;font:500 11px Inter,sans-serif;color:var(--tx3);padding:2px 0;cursor:pointer;gap:3px;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+nav.menu .ic{display:flex;align-items:center;justify-content:center;width:52px;height:32px;border-radius:16px;color:var(--tx2);transition:background .2s,color .2s}
+nav.menu .ic svg{width:24px;height:24px}
 nav.menu button.on{color:var(--ouro);font-weight:600}
+nav.menu button.on .ic{background:rgba(29,96,67,.78);box-shadow:inset 0 0 0 1px rgba(217,169,95,.28);color:var(--ouro)}
 nav.menu button[hidden]{display:none}
-nav.menu button i{font-style:normal}
-nav.menu .rot-lat{display:none}
-@media (min-width:960px){nav.menu .rot-lat{display:inline}nav.menu .rot-mob{display:none}}
+/* Hoje: moeda dourada elevada no centro */
+nav.menu .centro .ic{display:none}
+nav.menu .moeda{display:block;width:64px;height:64px;margin-top:-32px;border-radius:50%;box-shadow:0 0 0 6px var(--floresta),0 8px 16px 5px rgba(0,0,0,.42);transition:transform .15s,box-shadow .25s}
+nav.menu .moeda svg{display:block;width:100%;height:100%}
+nav.menu .centro.on .moeda{box-shadow:0 0 0 6px var(--floresta),0 0 14px 8px rgba(242,204,127,.42),0 8px 16px 5px rgba(0,0,0,.42)}
+nav.menu .centro:active .moeda{transform:translateY(2px) scale(.97)}
+@media(max-width:340px){nav.menu button{font-size:10px}nav.menu .ic{width:44px}}
+body.com-menu .app{padding-bottom:calc(132px + env(safe-area-inset-bottom))}
+body.com-menu .toast{bottom:calc(124px + env(safe-area-inset-bottom))}
+/* topo: perfil (Conta, Parceiro, Tutorial) */
+.topo-dir{display:flex;align-items:center;gap:8px;position:relative}
+.fogo .fg{display:inline-flex;vertical-align:-3px;margin-right:4px;color:var(--ouro)}
+.fogo .fg svg{width:17px;height:17px}
+.perfil-bt{width:38px;height:38px;border-radius:50%;border:0;background:var(--p2);box-shadow:inset 0 0 0 1.4px rgba(217,169,95,.45);color:var(--tx2);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex:none}
+.perfil-bt svg{width:21px;height:21px}
+.perfil-bt.on{background:var(--esmeralda);box-shadow:inset 0 0 0 1.4px var(--ouro);color:var(--ouro)}
+.perfil-fundo{position:fixed;inset:0;z-index:45;background:rgba(18,6,3,.5)}
+.perfil-menu{position:absolute;right:0;top:calc(100% + 10px);z-index:46;width:228px;background:var(--p1);border:1px solid var(--linha);border-radius:18px;box-shadow:0 14px 30px rgba(0,0,0,.5);padding:6px 0;text-align:left}
+.perfil-menu:before{content:"";position:absolute;right:13px;top:-7px;width:12px;height:12px;background:var(--p1);border-left:1px solid var(--linha);border-top:1px solid var(--linha);transform:rotate(45deg)}
+.perfil-menu .quem{padding:10px 16px 10px;border-bottom:1px solid var(--linha)}
+.perfil-menu .quem b{display:block;font-size:15px}
+.perfil-menu .quem span{font-size:12px;color:var(--tx3);word-break:break-all}
+.perfil-menu button{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;border-bottom:1px solid rgba(118,64,31,.6);padding:12px 16px;font:500 14.5px Inter,sans-serif;color:var(--tx);cursor:pointer;text-align:left}
+.perfil-menu button:last-child{border-bottom:0}
+.perfil-menu button svg{width:20px;height:20px;color:var(--tx2);flex:none}
+.perfil-menu button.ouro,.perfil-menu button.ouro svg{color:var(--ouro)}
+/* abas dentro da Jornada */
+.abas-j{display:flex;background:var(--p1);border-radius:999px;padding:4px;margin:6px 0 16px;gap:2px}
+.abas-j button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;background:none;border:0;border-radius:999px;padding:9px 6px;font:500 13.5px Inter,sans-serif;color:var(--tx3);cursor:pointer;white-space:nowrap;min-width:0}
+.abas-j button svg{width:18px;height:18px;flex:none}
+.abas-j button.on{background:var(--esmeralda);color:var(--ouro);font-weight:600;box-shadow:inset 0 0 0 1px rgba(217,169,95,.35)}
+@media(max-width:370px){.abas-j button svg{display:none}}
 .parc-disc{margin-top:12px;padding-top:10px;border-top:1px solid var(--linha);font-size:12.5px;color:var(--tx3);text-align:center;line-height:1.5}
 .parc-disc .btn{margin-top:10px;padding:8px 16px;font-size:13px}
 .zona-parc:has(.vitrine,.carrossel){margin-top:34px;padding-top:6px;border-top:1px solid var(--linha)}
@@ -271,9 +301,14 @@ nav.menu .rot-lat{display:none}
   nav.menu .marca-lat{display:block;font:700 18px/1.15 Fraunces,serif;padding:4px 10px 22px}
   nav.menu .marca-lat small{display:block;font:500 11px Inter;letter-spacing:1.4px;text-transform:uppercase;color:var(--tx3);margin-top:5px}
   nav.menu .itens{flex-direction:column;gap:4px}
-  nav.menu button{flex-direction:row;gap:12px;font-size:15px;padding:10px 12px;border-radius:12px;width:100%}
-  nav.menu button span{font-size:18px;width:22px;text-align:center}
+  nav.menu .itens{align-items:stretch}
+  nav.menu button{flex:none;flex-direction:row;gap:12px;font-size:15px;padding:10px 12px;border-radius:12px;width:100%}
+  nav.menu .ic,nav.menu button.on .ic,nav.menu .centro .ic{display:flex;width:22px;height:22px;background:none;box-shadow:none}
+  nav.menu .ic svg{width:21px;height:21px}
+  nav.menu .moeda{display:none}
   nav.menu button.on{background:var(--esmeralda)}
+  body.com-menu .app{padding-bottom:100px}
+  body.com-menu .toast{bottom:32px}
   body.com-menu .app{margin-left:calc(240px + max(0px,(100vw - 240px - 640px)/2));margin-right:auto}
   body.com-menu .topo .marca{visibility:hidden}
 }
@@ -487,15 +522,11 @@ nav.menu{--tx3:#c3cdb4;--linha:#2f6b50}
 <nav class="menu" id="menu" hidden>
   <div class="marca-lat" id="marcaLat"></div>
   <div class="itens">
-    <button data-ir="hoje" class="on"><span>☀︎</span>Hoje</button>
-    <button data-ir="biblia"><span>✝︎</span>Bíblia</button>
-    <button data-ir="roda"><span>◔</span>Minha Roda</button>
-    <button data-ir="desafios" hidden><span>🏆</span>Desafios</button>
-    <button data-ir="livros"><span>📚</span>Livros</button>
-    <button data-ir="jornada"><span>🏅</span>Jornada</button>
-    <button data-ir="historico"><span>📖</span>Já feitos</button>
-    <button data-ir="parceiro"><span>🤝</span><i class="rot-lat">Seja parceiro</i><i class="rot-mob">Parceiro</i></button>
-    <button data-ir="conta"><span>⚙︎</span>Conta</button>
+    <button data-ir="biblia"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 5.2A2.2 2.2 0 0 1 7.7 3H18.5v14.2H7.7a2.2 2.2 0 0 0-2.2 2.2z"/><path d="M5.5 19.4A2.2 2.2 0 0 0 7.7 21.6H18.5v-4.4"/><path d="M12 6.4v7.4M9.3 9.1h5.4"/></svg></span>Bíblia</button>
+    <button data-ir="roda"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12V3.4A8.6 8.6 0 0 1 19.45 7.7z" fill="currentColor" fill-opacity=".32" stroke="none"/><circle cx="12" cy="12" r="8.6"/><path d="M12 3.4v17.2M4.55 7.7l14.9 8.6M4.55 16.3l14.9-8.6"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg></span>Minha Roda</button>
+    <button data-ir="hoje" class="centro on" aria-label="Hoje"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17.5h18"/><path d="M7.2 17.5a4.8 4.8 0 0 1 9.6 0"/><path d="M12 6.2v2.2M6.1 9.4l1.5 1.5M17.9 9.4l-1.5 1.5M3.6 13.6h1.9M18.5 13.6h1.9"/><path d="M8.5 20.6h7"/></svg></span><span class="moeda"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="mdD" cx="35%" cy="25%" r="90%"><stop offset="0" stop-color="#FCE6B0"/><stop offset=".45" stop-color="#E2B66A"/><stop offset=".85" stop-color="#B9822F"/><stop offset="1" stop-color="#8E5F1F"/></radialGradient><linearGradient id="mdB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8E5F1F"/><stop offset="1" stop-color="#FFE9B5"/></linearGradient><linearGradient id="mdG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><circle cx="32" cy="32" r="32" fill="url(#mdD)"/><circle cx="32" cy="32" r="26.24" fill="none" stroke="url(#mdB)" stroke-width="1.6"/><ellipse cx="28.8" cy="14.4" rx="19.2" ry="8.96" fill="url(#mdG)"/><g fill="#FFF0C8" stroke="#FFF0C8" opacity=".55" transform="translate(0 1)"><path d="M17.1 31.13L12.84 29.06M23.22 24.34L20.71 20.33M32 21.82L32 17.09M40.78 24.34L43.29 20.33M46.9 31.13L51.16 29.06M8.91 40.29H55.09" fill="none" stroke-linecap="round" stroke-width="3.08"/><path d="M20.16 38.4A11.84 11.84 0 0 1 43.84 38.4z"/></g><g fill="#123D2B" stroke="#123D2B"><path d="M17.1 31.13L12.84 29.06M23.22 24.34L20.71 20.33M32 21.82L32 17.09M40.78 24.34L43.29 20.33M46.9 31.13L51.16 29.06M8.91 40.29H55.09" fill="none" stroke-linecap="round" stroke-width="3.08"/><path d="M20.16 38.4A11.84 11.84 0 0 1 43.84 38.4z"/></g></svg></span>Hoje</button>
+    <button data-ir="jornada"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.6 20.6l6.6-10.4 3.1 4.7"/><path d="M10.6 12.8l3.3-4.6 7.5 12.4H2.6"/><path d="M13.9 8.2V3.2"/><path d="M13.9 3.5h4.4l-1.4 1.9 1.4 1.9h-4.4" fill="currentColor" fill-opacity=".32"/></svg></span>Jornada</button>
+    <button data-ir="livros"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.4" y="4.2" width="4.4" height="16.4" rx="1"/><rect x="9.6" y="6.6" width="4.4" height="14" rx="1"/><path d="M15.7 8.1l3.4-.9 3.3 12.6-3.4.9z"/><path d="M3.4 8h4.4M9.6 10.2h4.4M3.4 16.6h4.4M9.6 17.2h4.4"/></svg></span>Livros</button>
   </div>
 </nav>
 
@@ -512,6 +543,7 @@ const SUPABASE_URL = 'https://lrmagkeylspfjkbqdjcb.supabase.co';
 const ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxybWFna2V5bHNwZmprYnFkamNiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyNTMyMTUsImV4cCI6MjExMTgyOTIxNX0.ckeqhsugJEu96lKVwHsKdA706b59HJOWtHisdddUuDY';
 const PRODUTO = 'Devocional Vida para o Propósito';   // nome do produto: trocar aqui se mudar
 const PRODUTO_CURTO = 'Devocional VP';
+const IC = {"biblia": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5.5 5.2A2.2 2.2 0 0 1 7.7 3H18.5v14.2H7.7a2.2 2.2 0 0 0-2.2 2.2z\"/><path d=\"M5.5 19.4A2.2 2.2 0 0 0 7.7 21.6H18.5v-4.4\"/><path d=\"M12 6.4v7.4M9.3 9.1h5.4\"/></svg>", "roda": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 12V3.4A8.6 8.6 0 0 1 19.45 7.7z\" fill=\"currentColor\" fill-opacity=\".32\" stroke=\"none\"/><circle cx=\"12\" cy=\"12\" r=\"8.6\"/><path d=\"M12 3.4v17.2M4.55 7.7l14.9 8.6M4.55 16.3l14.9-8.6\"/><circle cx=\"12\" cy=\"12\" r=\"1.6\" fill=\"currentColor\" stroke=\"none\"/></svg>", "hoje": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 17.5h18\"/><path d=\"M7.2 17.5a4.8 4.8 0 0 1 9.6 0\"/><path d=\"M12 6.2v2.2M6.1 9.4l1.5 1.5M17.9 9.4l-1.5 1.5M3.6 13.6h1.9M18.5 13.6h1.9\"/><path d=\"M8.5 20.6h7\"/></svg>", "jornada": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M2.6 20.6l6.6-10.4 3.1 4.7\"/><path d=\"M10.6 12.8l3.3-4.6 7.5 12.4H2.6\"/><path d=\"M13.9 8.2V3.2\"/><path d=\"M13.9 3.5h4.4l-1.4 1.9 1.4 1.9h-4.4\" fill=\"currentColor\" fill-opacity=\".32\"/></svg>", "livros": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3.4\" y=\"4.2\" width=\"4.4\" height=\"16.4\" rx=\"1\"/><rect x=\"9.6\" y=\"6.6\" width=\"4.4\" height=\"14\" rx=\"1\"/><path d=\"M15.7 8.1l3.4-.9 3.3 12.6-3.4.9z\"/><path d=\"M3.4 8h4.4M9.6 10.2h4.4M3.4 16.6h4.4M9.6 17.2h4.4\"/></svg>", "perfil": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8.6\" r=\"3.8\"/><path d=\"M4.8 20.4a7.2 7.2 0 0 1 14.4 0\"/></svg>", "fogo": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 21.2c-3.9 0-6.6-2.6-6.6-6.2 0-3.3 2.3-5.4 3.7-7.4.4 1.6 1.2 2.6 2.3 3.1-.2-3 .9-5.8 3.4-7.7.2 3.2 1.8 5.2 3.3 7.1 1 1.3 1.6 2.9 1.6 4.8 0 3.7-3.1 6.3-7.7 6.3z\"/><path d=\"M12 21.2c-1.7 0-2.9-1.2-2.9-2.8 0-1.7 1.3-2.7 2.3-4 .9 1 1.4 1.6 2.3 2.3.8.6 1.2 1.3 1.2 2 0 1.5-1.2 2.5-2.9 2.5z\" fill=\"currentColor\" fill-opacity=\".35\"/></svg>", "feitos": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 5.2A2.2 2.2 0 0 1 7.2 3H18v14.2H7.2A2.2 2.2 0 0 0 5 19.4z\"/><path d=\"M5 19.4a2.2 2.2 0 0 0 2.2 2.2H18v-4.4\"/><path d=\"M8.9 10.3l2.2 2.2 4.1-4.4\"/></svg>", "desafios": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7.5 3.6h9v5.3a4.5 4.5 0 0 1-9 0z\"/><path d=\"M7.5 5.4H4.6v1.2a3.2 3.2 0 0 0 3.2 3.2M16.5 5.4h2.9v1.2a3.2 3.2 0 0 1-3.2 3.2\"/><path d=\"M12 13.4v3.8M8.4 20.6h7.2l-.8-3.4H9.2z\"/></svg>", "parceiro": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 20.3s-7.6-4.5-7.6-10.1A4.2 4.2 0 0 1 12 7.8a4.2 4.2 0 0 1 7.6 2.4c0 5.6-7.6 10.1-7.6 10.1z\"/></svg>", "tutorial": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8.6\"/><path d=\"M10.2 8.6v6.8l5.4-3.4z\" fill=\"currentColor\" fill-opacity=\".32\"/></svg>"};
 const SITE = 'devocional.terradoproposito.com.br';
 const PRIVACIDADE = 'https://terradoproposito.com.br/privacidade.html#devocional';
 // Planos na Cakto. O vitalício só aparece no lançamento (até 06/01/2027, 23h59).
@@ -793,7 +825,6 @@ async function carregar(){
         rpc('dv_eh_coach').catch(() => false),
       ]);
       S.desafios = ds || []; S.coach = !!coach;
-      $('#menu button[data-ir="desafios"]').hidden = !S.desafios.length;
     }
   } catch(e){ app.innerHTML = `<div class="card">Não consegui carregar agora. <button class="link" onclick="carregar()">Tentar de novo</button></div>`; return; }
   const e = S.estado;
@@ -1280,7 +1311,7 @@ function bibUltimo(){ try { return JSON.parse(localStorage.getItem('dv:biblia') 
 
 async function telaBiblia(id, cap, v1, v2){
   S.tela = 'biblia';
-  $$('#menu button').forEach(b => b.classList.toggle('on', b.dataset.ir === 'biblia'));
+  marcarMenu('biblia');
   app.innerHTML = cabecalho() + '<p class="muted">Carregando…</p>';
   let livros;
   try { livros = await bibLivros(); } catch { app.innerHTML = cabecalho() + '<div class="card">Não consegui abrir a Bíblia agora. <button class="link" onclick="telaBiblia()">Tentar de novo</button></div>'; return; }
@@ -1356,12 +1387,12 @@ function cupomHTML(c, grande){
 }
 async function telaJornada(){
   S.tela = 'jornada';
-  $$('#menu button').forEach(b => b.classList.toggle('on', b.dataset.ir === 'jornada'));
-  app.innerHTML = cabecalho() + '<h1>Minha jornada</h1><p class="muted">Carregando…</p>';
+  marcarMenu('jornada');
+  app.innerHTML = cabecalho() + `<h1>Minha jornada</h1>${abasJornada('jornada')}<p class="muted">Carregando…</p>`;
   let j;
   try { j = await rpc('dv_jornada'); } catch { j = null; }
   if (S.tela !== 'jornada') return;
-  if (!j || j.total_feitos == null) { app.innerHTML = cabecalho() + '<h1>Minha jornada</h1><div class="card">Não consegui carregar agora. <button class="link" onclick="telaJornada()">Tentar de novo</button></div>'; return; }
+  if (!j || j.total_feitos == null) { app.innerHTML = cabecalho() + `<h1>Minha jornada</h1>${abasJornada('jornada')}<div class="card">Não consegui carregar agora. <button class="link" onclick="telaJornada()">Tentar de novo</button></div>`; return; }
   const e = S.estado, seq = e.sequencia || 0, total = j.total_feitos;
   const metas = j.metas || [{ meta: 30, pct: 10 }, { meta: 60, pct: 20 }];
   const prox = metas.find(m => total < m.meta);
@@ -1369,7 +1400,7 @@ async function telaJornada(){
   const minhas = e.perfil?.areas || [];
   const selos = (j.areas || []).flatMap(a => (a.selos || []).map(n => ({ area: a.area, nivel: n })));
   const ativos = (j.cupons || []).filter(c => !c.usado && !c.vencido);
-  app.innerHTML = cabecalho() + `<h1>Minha jornada</h1>
+  app.innerHTML = cabecalho() + `<h1>Minha jornada</h1>${abasJornada('jornada')}
     <div class="jn-topo">
       <div class="jn-num"><b>🔥 ${seq}</b><span>${seq === 1 ? 'dia seguido' : 'dias seguidos'}</span></div>
       <div class="jn-num"><b>${j.melhor_sequencia || 0}</b><span>maior sequência</span></div>
@@ -1434,15 +1465,43 @@ function ir(t){
   if (S.estado?.degustacao && S.diaCarregado !== new Date().toDateString()) { S.tela = 'hoje'; carregar(); return; }
   S.tela = t;
   if (t !== 'hoje') musicaPausar();
-  $$('#menu button').forEach(b => b.classList.toggle('on', b.dataset.ir === t));
+  marcarMenu(t);
   ({ hoje: telaHoje, biblia: () => telaBiblia(), jornada: telaJornada, roda: telaMinhaRoda, desafios: telaDesafios, livros: telaLivros, historico: telaHistorico, parceiro: telaParceiro, conta: telaConta })[t]();
   window.scrollTo(0,0);
 }
 $$('#menu button').forEach(b => b.onclick = () => ir(b.dataset.ir));
+// Já feitos e Desafios ficam dentro da Jornada; Conta e Parceiro no perfil do topo
+function marcarMenu(t){
+  const aba = ({ historico: 'jornada', desafios: 'jornada' })[t] || t;
+  $$('#menu button').forEach(b => b.classList.toggle('on', b.dataset.ir === aba));
+}
+function abasJornada(atual){
+  const abas = [['jornada', 'jornada', 'Progresso'], ['historico', 'feitos', 'Já feitos']];
+  if ((S.desafios || []).length) abas.push(['desafios', 'desafios', 'Desafios']);
+  return `<div class="abas-j" role="tablist">${abas.map(([t, i, r]) => `<button role="tab" class="${t === atual ? 'on' : ''}" aria-selected="${t === atual}" onclick="ir('${t}')">${IC[i]}${r}</button>`).join('')}</div>`;
+}
+function abrirPerfil(bt){
+  if (document.querySelector('.perfil-menu')) return fecharPerfil();
+  const e = S.estado || {};
+  const fundo = document.createElement('div'); fundo.className = 'perfil-fundo'; fundo.onclick = fecharPerfil;
+  document.body.appendChild(fundo);
+  const m = document.createElement('div'); m.className = 'perfil-menu';
+  m.innerHTML = `<div class="quem"><b>${esc(e.perfil?.nome || 'Minha conta')}</b>${e.email ? `<span>${esc(e.email)}</span>` : ''}</div>
+    <button data-p="conta">${IC.perfil}Minha conta</button>
+    <button data-p="parceiro" class="ouro">${IC.parceiro}Seja parceiro</button>
+    ${TUTORIAL_VIDEO ? `<button data-p="tutorial">${IC.tutorial}Ver o tutorial</button>` : ''}`;
+  bt.parentNode.appendChild(m); bt.classList.add('on'); bt.setAttribute('aria-expanded', 'true');
+  m.onclick = ev => { const b = ev.target.closest('button'); if (!b) return; const p = b.dataset.p; fecharPerfil();
+    if (p === 'tutorial') modal(`<h2>Tutorial do devocional</h2>${tutorialPlayer()}`); else ir(p); };
+}
+function fecharPerfil(){
+  document.querySelector('.perfil-fundo')?.remove(); document.querySelector('.perfil-menu')?.remove();
+  const bt = document.querySelector('.perfil-bt'); if (bt) { bt.setAttribute('aria-expanded', 'false'); bt.classList.toggle('on', S.tela === 'conta' || S.tela === 'parceiro'); }
+}
 
 function cabecalho(){
   const e = S.estado;
-  return `<div class="topo"><div class="marca">${PRODUTO_CURTO}<small>Olá, ${esc(primeiroNome(e.perfil?.nome))}</small></div><button class="fogo" onclick="ir('jornada')" title="Minha jornada">🔥 ${e.sequencia||0} ${e.sequencia===1?'dia':'dias'}</button></div>`;
+  return `<div class="topo"><div class="marca">${PRODUTO_CURTO}<small>Olá, ${esc(primeiroNome(e.perfil?.nome))}</small></div><div class="topo-dir"><button class="fogo" onclick="ir('jornada')" title="Minha jornada"><span class="fg">${IC.fogo}</span>${e.sequencia||0} ${e.sequencia===1?'dia':'dias'}</button><button class="perfil-bt ${S.tela === 'conta' || S.tela === 'parceiro' ? 'on' : ''}" onclick="abrirPerfil(this)" aria-label="Meu perfil" aria-expanded="false">${IC.perfil}</button></div></div>`;
 }
 function semanaHTML(){
   const areas = S.estado.perfil.areas, hoje = S.estado.dia_semana;
@@ -1828,7 +1887,7 @@ function ligarOfertas(raiz=document){
   });
 }
 function telaDesafios(){
-  app.innerHTML = cabecalho() + `<h1>Desafios</h1><p class="muted">Quer ir mais longe? Escolha um desafio e destrave uma nova jornada.${S.desafios.length > 1 ? ' Deslize para o lado para ver todos.' : ''}</p>
+  app.innerHTML = cabecalho() + `<h1>Minha jornada</h1>${abasJornada('desafios')}<p class="muted">Quer ir mais longe? Escolha um desafio e destrave uma nova jornada.${S.desafios.length > 1 ? ' Deslize para o lado para ver todos.' : ''}</p>
     <div class="esteira ${S.desafios.length > 1 ? 'varios' : ''}">${S.desafios.map(d => `<div class="desafio">
       ${urlSegura(d.capa_url) ? `<img class="capa-banner" src="${esc(urlSegura(d.capa_url))}" alt="${esc(d.titulo)}">` : `<div class="capa" style="background:linear-gradient(140deg,${esc(d.cor||'#D9A95F')},#351408)">
         ${d.mostrar_dias !== false ? `<div class="dias">${d.dias} dias</div>` : ''}<h2>${esc(d.titulo)}</h2></div>`}
@@ -2030,7 +2089,7 @@ function soLeitura(d, m){
 async function telaHistorico(){
   app.innerHTML = cabecalho() + '<div class="carregando">Carregando…</div>';
   const lista = await rpc('dv_historico');
-  app.innerHTML = cabecalho() + `<h1>Devocionais já feitos</h1>
+  app.innerHTML = cabecalho() + `<h1>Minha jornada</h1>${abasJornada('historico')}
     <p class="small muted">${S.estado.total_feitos} devocional(is) concluído(s). Toque para reler.</p>
     <div class="card">${lista.length ? lista.map((d,i) => `<div class="hist-item" data-i="${i}"><div class="tiny"><span style="color:${corDa(d.area)}">●</span> ${AREAS[d.area]} · ${new Date(d.feito_em+'T12:00').toLocaleDateString('pt-BR')} ${d.tarefa_feita?'· ✓ tarefa':''}${d.volta?` · ${d.volta}ª vez nesta área`:''}</div><b class="serif">${esc(d.titulo)}</b></div>`).join('') : '<p class="muted" style="margin:0">Você ainda não concluiu nenhum devocional. Comece pelo de hoje!</p>'}</div>`;
   $$('.hist-item').forEach(el => el.onclick = () => {
