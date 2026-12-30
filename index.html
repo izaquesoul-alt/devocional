@@ -1485,10 +1485,10 @@ function tutorialPlayer(){ return videoPlayer(TUTORIAL_VIDEO, 'Tutorial do devoc
 
 /* Vídeo curto do Izaque para quem quer ser apoiador semente (horizontal, de 20 a 40 segundos).
    Preencha APOIO_VIDEO com o arquivo (ex.: '/tutorial/apoiador.mp4') ou um link do YouTube. Vazio, nada aparece. */
-const APOIO_VIDEO = '';
+const APOIO_VIDEO = '/tutorial/apoiador.mp4';
 function apoioVideoHTML(){
   if (!APOIO_VIDEO) return '';
-  return `<div class="apoio-video"><div class="tit">Benefícios para parceiros semente</div>${videoPlayer(APOIO_VIDEO, 'Benefícios para parceiros semente', true)}</div>`;
+  return `<div class="apoio-video"><div class="tit">Benefícios para apoiadores semente</div>${videoPlayer(APOIO_VIDEO, 'Benefícios para apoiadores semente', true)}</div>`;
 }
 function tutorialHTML(){
   if (!TUTORIAL_VIDEO || tutorialFechado()) return '';
