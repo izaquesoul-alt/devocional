@@ -131,7 +131,8 @@ select{font:inherit;font-size:16px;padding:12px 10px;border:1.5px solid var(--li
       <div class="card"><h3 style="margin-bottom:2px">Minha lista</h3><p class="nota" style="margin:0 0 12px">(Aqui você monta a sua lista de 20 a 30 pessoas para apresentar o devocional: o nome, o WhatsApp e a área da vida de cada uma. O botão verde abre a conversa com a pessoa no WhatsApp, com a primeira mensagem já escrita com o nome dela. Troque [área] pela área em que você levou um susto e envie.)</p>
         <div class="kpis q"><div class="kpi"><b id="qPessoas">0</b><span>pessoas na lista</span></div><div class="kpi"><b id="qConversas">0</b><span>conversas</span></div><div class="kpi"><b id="qRodas">0</b><span>fizeram a Roda</span></div><div class="kpi"><b id="qAssinou">0</b><span>assinaram</span></div></div>
         <form id="fPessoa" class="lista-add" style="margin-top:14px"><label>Nome<input id="inPessoa" maxlength="60" required autocomplete="off"></label><label>WhatsApp <span class="nota">(opcional)</span><input id="inZap" type="tel" inputmode="tel" maxlength="20" placeholder="(21) 91234-5678" autocomplete="off"></label><label>Área da vida<select id="inArea"><option value="">Escolha</option><option>Espiritual</option><option>Saúde</option><option>Emoções</option><option>Intelectual</option><option>Profissional</option><option>Financeiro</option><option>Servir ao próximo</option><option>Vida a dois</option><option>Família</option><option>Vida social</option><option>Lazer e descanso</option><option>Plenitude</option></select></label><button class="btn">Adicionar</button></form>
-        <div id="listaPessoas" style="margin-top:10px"></div>
+        <div id="tituloPessoas" style="margin-top:22px" hidden><p class="sub" style="margin:0 0 2px">Pessoas registradas para entrar em contato</p><p class="nota" style="margin:0 0 6px">Toque no botão verde WhatsApp ao lado do nome: abre a conversa com a pessoa e a primeira mensagem já vem escrita, com o nome dela e o seu link. É só trocar [área] e enviar.</p></div>
+        <div id="listaPessoas" style="margin-top:4px"></div>
         <p class="nota" id="semPessoas">Comece pelos nomes das 5 pessoas mais próximas.</p>
         <p class="nota">A sua lista fica guardada só neste aparelho: ninguém mais vê, nem a gente. Se você instalou a Central como aplicativo, use a lista sempre pelo aplicativo. Marque "Fez a Roda" e "Assinou" só quando a própria pessoa contar.</p>
       </div>
@@ -415,7 +416,7 @@ Fica o link, se quiser: [seu link]</div>
     $("qConversas").textContent = l.filter(function (x) { return x.c; }).length;
     $("qRodas").textContent = l.filter(function (x) { return x.r; }).length;
     $("qAssinou").textContent = l.filter(function (x) { return x.a; }).length;
-    $("semPessoas").hidden = l.length > 0;
+    $("semPessoas").hidden = l.length > 0; $("tituloPessoas").hidden = l.length === 0;
     $("listaPessoas").innerHTML = l.map(function (x, i) {
       return '<div class="pessoa"><div class="t"><div><b>' + esc(x.n) + '</b>' + (x.ar ? ' <span class="nota">· ' + esc(x.ar) + '</span>' : '') + '</div><div class="acoes">' + (zapNum(x.z) ? '<a class="zap" href="' + esc(linkZap(x)) + '" target="_blank" rel="noopener">WhatsApp</a>' : '<button class="zap sem" data-numero="' + i + '">+ WhatsApp</button>') + '<button class="x" data-tirar="' + i + '" aria-label="Tirar ' + esc(x.n) + ' da lista">×</button></div></div><div class="chips">' +
         ETAPAS.map(function (e) { return '<button data-i="' + i + '" data-e="' + e[0] + '" class="' + (x[e[0]] ? "on" : "") + '">' + (x[e[0]] ? "✓ " : "") + e[1] + '</button>'; }).join("") + '</div></div>';
