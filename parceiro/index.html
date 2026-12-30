@@ -128,7 +128,7 @@ select{font:inherit;font-size:16px;padding:12px 10px;border:1.5px solid var(--li
         </ul>
       </div>
 
-      <div class="card"><h3 style="margin-bottom:2px">Minha lista</h3><p class="nota" style="margin:0 0 12px">(Aqui você monta a sua lista de 20 a 30 pessoas para apresentar o devocional: o nome, o WhatsApp e a área da vida de cada uma. O botão verde abre a conversa com a pessoa direto no WhatsApp.)</p>
+      <div class="card"><h3 style="margin-bottom:2px">Minha lista</h3><p class="nota" style="margin:0 0 12px">(Aqui você monta a sua lista de 20 a 30 pessoas para apresentar o devocional: o nome, o WhatsApp e a área da vida de cada uma. O botão verde abre a conversa com a pessoa no WhatsApp, com a primeira mensagem já escrita com o nome dela. Troque [área] pela área em que você levou um susto e envie.)</p>
         <div class="kpis q"><div class="kpi"><b id="qPessoas">0</b><span>pessoas na lista</span></div><div class="kpi"><b id="qConversas">0</b><span>conversas</span></div><div class="kpi"><b id="qRodas">0</b><span>fizeram a Roda</span></div><div class="kpi"><b id="qAssinou">0</b><span>assinaram</span></div></div>
         <form id="fPessoa" class="lista-add" style="margin-top:14px"><label>Nome<input id="inPessoa" maxlength="60" required autocomplete="off"></label><label>WhatsApp <span class="nota">(opcional)</span><input id="inZap" type="tel" inputmode="tel" maxlength="20" placeholder="(21) 91234-5678" autocomplete="off"></label><label>Área da vida<select id="inArea"><option value="">Escolha</option><option>Espiritual</option><option>Saúde</option><option>Emoções</option><option>Intelectual</option><option>Profissional</option><option>Financeiro</option><option>Servir ao próximo</option><option>Vida a dois</option><option>Família</option><option>Vida social</option><option>Lazer e descanso</option><option>Plenitude</option></select></label><button class="btn">Adicionar</button></form>
         <div id="listaPessoas" style="margin-top:10px"></div>
@@ -343,6 +343,7 @@ Fica o link, se quiser: [seu link]</div>
   function aviso(t, txt, zap) { $("avisoTitulo").textContent = t; $("avisoTexto").textContent = txt; $("avisoZap").href = "https://wa.me/" + zap; mostrar("telaAviso"); }
   function desenhar() {
     var p = D.parceiro, r = D.resumo || {};
+    setTimeout(desenharLista, 0); // a lista usa o link do parceiro na mensagem do WhatsApp
     $("ola").textContent = "Olá, " + String(p.nome || "").split(" ")[0] + "!";
     $("estado").textContent = ESTADO[p.status] || p.status;
     if (D.admin) $("estado").textContent = "Modo administrador";
@@ -400,6 +401,13 @@ Fica o link, se quiser: [seu link]</div>
     if (d.length === 10 || d.length === 11) d = "55" + d;
     return d.length >= 12 && d.length <= 15 ? d : "";
   }
+  // link do WhatsApp com a 1ª mensagem do método já escrita: primeiro nome (ou apelido) da pessoa e o link do parceiro
+  function linkZap(x) {
+    var nome = String(x.n || "").trim().split(/\s+/)[0] || "";
+    var link = D && D.parceiro && D.parceiro.link_afiliado ? linkSite(D.parceiro.link_afiliado) : "[seu link]";
+    var t = $("r2").textContent.replace("[nome]", nome).replace("[seu link]", link);
+    return "https://wa.me/" + zapNum(x.z) + "?text=" + encodeURIComponent(t);
+  }
   var ETAPAS = [["c", "Conversei"], ["r", "Fez a Roda"], ["a", "Assinou"]];
   function desenharLista() {
     var l = lerLista();
@@ -409,7 +417,7 @@ Fica o link, se quiser: [seu link]</div>
     $("qAssinou").textContent = l.filter(function (x) { return x.a; }).length;
     $("semPessoas").hidden = l.length > 0;
     $("listaPessoas").innerHTML = l.map(function (x, i) {
-      return '<div class="pessoa"><div class="t"><div><b>' + esc(x.n) + '</b>' + (x.ar ? ' <span class="nota">· ' + esc(x.ar) + '</span>' : '') + '</div><div class="acoes">' + (zapNum(x.z) ? '<a class="zap" href="https://wa.me/' + zapNum(x.z) + '" target="_blank" rel="noopener">WhatsApp</a>' : '<button class="zap sem" data-numero="' + i + '">+ WhatsApp</button>') + '<button class="x" data-tirar="' + i + '" aria-label="Tirar ' + esc(x.n) + ' da lista">×</button></div></div><div class="chips">' +
+      return '<div class="pessoa"><div class="t"><div><b>' + esc(x.n) + '</b>' + (x.ar ? ' <span class="nota">· ' + esc(x.ar) + '</span>' : '') + '</div><div class="acoes">' + (zapNum(x.z) ? '<a class="zap" href="' + esc(linkZap(x)) + '" target="_blank" rel="noopener">WhatsApp</a>' : '<button class="zap sem" data-numero="' + i + '">+ WhatsApp</button>') + '<button class="x" data-tirar="' + i + '" aria-label="Tirar ' + esc(x.n) + ' da lista">×</button></div></div><div class="chips">' +
         ETAPAS.map(function (e) { return '<button data-i="' + i + '" data-e="' + e[0] + '" class="' + (x[e[0]] ? "on" : "") + '">' + (x[e[0]] ? "✓ " : "") + e[1] + '</button>'; }).join("") + '</div></div>';
     }).join("");
   }
