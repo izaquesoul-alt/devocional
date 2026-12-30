@@ -1,0 +1,32 @@
+{
+  "name": "Central do Parceiro · Parceiros do Propósito",
+  "short_name": "Parceiro VP",
+  "description": "O seu link, o seu plano de ação e a sua lista de pessoas, como parceiro do Devocional VP.",
+  "lang": "pt-BR",
+  "start_url": "/parceiro/?app=1",
+  "scope": "/parceiro/",
+  "id": "/parceiro/",
+  "display": "standalone",
+  "background_color": "#351408",
+  "theme_color": "#351408",
+  "icons": [
+    {
+      "src": "/icone-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
