@@ -65,12 +65,12 @@ th{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ti
 .roda .l{width:42px;height:42px;border-radius:50%;background:var(--verde);color:var(--off);display:flex;align-items:center;justify-content:center;font-family:Fraunces,Georgia,serif;font-size:1.3rem}
 .fala{background:#fff;border-left:3px solid var(--ouro);border-radius:10px;padding:12px 14px;margin:8px 0 10px;white-space:pre-line}
 .sub{font-weight:700;margin:16px 0 4px}
-.lista-add{display:grid;grid-template-columns:1.2fr 1fr 1fr auto;gap:8px;align-items:end}
+.lista-add{display:grid;grid-template-columns:1.2fr 1fr auto;gap:8px;align-items:end}
 .acoes{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
 .tab-pessoas td{vertical-align:top;padding:12px 6px}
 .tab-pessoas .chips{margin-top:6px}
 .tab-pessoas .chips button{padding:5px 9px;font-size:.78rem}
-.tab-pessoas th:nth-child(3),.tab-pessoas td:nth-child(3){width:1%;white-space:nowrap}
+.tab-pessoas th:nth-child(2),.tab-pessoas td:nth-child(2){width:1%;white-space:nowrap}
 .zap{display:inline-flex;align-items:center;gap:6px;background:#1f9d55;color:#fff;border-radius:999px;padding:7px 12px;font-size:.85rem;font-weight:700;text-decoration:none;border:0;cursor:pointer;font-family:inherit}
 .zap.sem{background:#fff;color:var(--verde);border:1px solid var(--linha);font-weight:600}
 .lista-add label{margin:0}
@@ -126,16 +126,15 @@ select{font:inherit;font-size:16px;padding:12px 10px;border:1.5px solid var(--li
         <p>Separe de 20 a 30 pessoas para apresentar o devocional. É dessa lista que saem as conversas de cada dia.</p>
         <ul class="passos">
           <li><b>Onde procurar:</b> família, amigos próximos, igreja ou célula, trabalho e quem já comentou com você uma dificuldade.</li>
-          <li><b>O que anotar:</b> ao lado de cada nome, a área da vida que pode fazer diferença para a pessoa.</li>
           <li><b>Como usar:</b> comece pelas 5 pessoas mais próximas e converse com uma de cada vez, nunca em mensagem para vários ao mesmo tempo.</li>
           <li><b>Como manter:</b> toda sexta, veja quem já recebeu o convite e acrescente nomes novos.</li>
         </ul>
       </div>
 
-      <div class="card"><h3 style="margin-bottom:2px">Minha lista</h3><p class="nota" style="margin:0 0 12px">(Aqui você monta a sua lista de 20 a 30 pessoas para apresentar o devocional: o nome, o WhatsApp e a área da vida de cada uma. O botão verde abre a conversa com a pessoa no WhatsApp, com a primeira mensagem já escrita com o nome dela. Troque [área] pela área em que você levou um susto e envie.)</p>
+      <div class="card"><h3 style="margin-bottom:2px">Minha lista</h3><p class="nota" style="margin:0 0 12px">(Aqui você monta a sua lista de 20 a 30 pessoas para apresentar o devocional: o nome e o WhatsApp de cada uma. O botão verde abre a conversa com a pessoa no WhatsApp, com a primeira mensagem já escrita com o nome dela.)</p>
         <div class="kpis q"><div class="kpi"><b id="qPessoas">0</b><span>pessoas na lista</span></div><div class="kpi"><b id="qConversas">0</b><span>conversas</span></div><div class="kpi"><b id="qRodas">0</b><span>fizeram a Roda</span></div><div class="kpi"><b id="qAssinou">0</b><span>assinaram</span></div></div>
-        <form id="fPessoa" class="lista-add" style="margin-top:14px"><label>Nome<input id="inPessoa" maxlength="60" required autocomplete="off"></label><label>WhatsApp <span class="nota">(opcional)</span><input id="inZap" type="tel" inputmode="tel" maxlength="20" placeholder="(21) 91234-5678" autocomplete="off"></label><label>Área da vida<select id="inArea"><option value="">Escolha</option><option>Espiritual</option><option>Saúde</option><option>Emoções</option><option>Intelectual</option><option>Profissional</option><option>Financeiro</option><option>Servir ao próximo</option><option>Vida a dois</option><option>Família</option><option>Vida social</option><option>Lazer e descanso</option><option>Plenitude</option></select></label><button class="btn">Adicionar</button></form>
-        <div id="tituloPessoas" style="margin-top:22px" hidden><p class="sub" style="margin:0 0 2px">Pessoas registradas para entrar em contato</p><p class="nota" style="margin:0 0 6px">Toque no botão verde WhatsApp ao lado do nome: abre a conversa com a pessoa e a primeira mensagem já vem escrita, com o nome dela e o seu link. É só trocar [área] e enviar.</p></div>
+        <form id="fPessoa" class="lista-add" style="margin-top:14px"><label>Nome<input id="inPessoa" maxlength="60" required autocomplete="off"></label><label>WhatsApp <span class="nota">(opcional)</span><input id="inZap" type="tel" inputmode="tel" maxlength="20" placeholder="(21) 91234-5678" autocomplete="off"></label><button class="btn">Adicionar</button></form>
+        <div id="tituloPessoas" style="margin-top:22px" hidden><p class="sub" style="margin:0 0 2px">Pessoas registradas para entrar em contato</p><p class="nota" style="margin:0 0 6px">Toque no botão verde WhatsApp ao lado do nome: abre a conversa com a pessoa e a primeira mensagem já vem escrita, com o nome dela e o seu link. Você pode ajustar o texto antes de enviar.</p></div>
         <div id="listaPessoas" style="margin-top:4px"></div>
         <p class="nota" id="semPessoas">Comece pelos nomes das 5 pessoas mais próximas.</p>
         <p class="nota">A sua lista fica guardada só neste aparelho: ninguém mais vê, nem a gente. Se você instalou a Central como aplicativo, use a lista sempre pelo aplicativo. Marque "Fez a Roda" e "Assinou" só quando a própria pessoa contar.</p>
@@ -162,9 +161,9 @@ select{font:inherit;font-size:16px;padding:12px 10px;border:1.5px solid var(--li
       <div class="card"><h3>3. Roteiros prontos</h3>
         <p class="nota">Troque as palavras pelas suas, mas mantenha a ordem. Nos botões de copiar, o seu link já vai junto.</p>
         <p class="sub">Falando, em 30 segundos</p>
-        <div class="fala" id="r1">"Fiz a Roda do devocional que uso: você dá uma nota de 0 a 10 para cada uma das 12 áreas da vida e recebe o gráfico. Levei um susto com [área]. Caramba, quando a gente não dá atenção a uma área, nem imagina que ela está tão ruim. O teste leva 4 minutos e é de graça, e depois ainda vêm 3 dias de devocional nas áreas que você escolher. Quer que eu te mande o link?"</div>
+        <div class="fala" id="r1">"Fiz a Roda do devocional que uso: você dá uma nota de 0 a 10 para cada uma das 12 áreas da vida e recebe o gráfico. Levei um susto com o resultado. Caramba, quando a gente não dá atenção a uma área, nem imagina que ela está tão ruim. O teste leva 4 minutos e é de graça, e depois ainda vêm 3 dias de devocional nas áreas que você escolher. Quer que eu te mande o link?"</div>
         <p class="sub">Mensagem de WhatsApp</p>
-        <div class="fala" id="r2">Oi, [nome]! Fiz a Roda VP do Devocional Vida para o Propósito e levei um susto com [área]. Caramba, quando a gente não dá atenção a uma área, nem imagina que ela está tão ruim. Lembrei de você. Em 4 minutos você dá uma nota de 0 a 10 para cada uma das 12 áreas da vida e recebe o gráfico da sua Roda, e depois vêm 3 dias de devocional completo, de graça. Eu estou gostando muito, realmente é prático e simples de colocar em prática, a sensação que dá é que realmente o criador desse devocional entende a nossa dor da correria, e às vezes não sobra tempo pro devocional, acredito que você vai amar. Aproveita a degustação e depois me diz, só indico porque estou vivendo e é bom!
+        <div class="fala" id="r2">Oi, [nome]! Fiz a Roda VP do Devocional Vida para o Propósito e levei um susto com o resultado. Caramba, quando a gente não dá atenção a uma área, nem imagina que ela está tão ruim. Lembrei de você. Em 4 minutos você dá uma nota de 0 a 10 para cada uma das 12 áreas da vida e recebe o gráfico da sua Roda, e depois vêm 3 dias de devocional completo, de graça. Eu estou gostando muito, realmente é prático e simples de colocar em prática, a sensação que dá é que realmente o criador desse devocional entende a nossa dor da correria, e às vezes não sobra tempo pro devocional, acredito que você vai amar. Aproveita a degustação e depois me diz, só indico porque estou vivendo e é bom!
 Fica o link, se quiser: [seu link]</div>
         <button class="btn sec" data-copiar="r2">Copiar mensagem</button>
         <p class="sub">Alguns dias depois, se fizer sentido</p>
@@ -197,7 +196,7 @@ Fica o link, se quiser: [seu link]</div>
         <p class="sub">Toda semana</p>
         <table><thead><tr><th>Quando</th><th>O que fazer</th><th>Tempo</th></tr></thead><tbody>
           <tr><td>Todo dia</td><td>Fazer o seu devocional do dia</td><td>10 min</td></tr>
-          <tr><td>Todo dia</td><td>Conversar com 3 pessoas da sua lista sobre a área que pesa para elas</td><td>5 min</td></tr>
+          <tr><td>Todo dia</td><td>Conversar com 3 pessoas da sua lista</td><td>5 min</td></tr>
           <tr><td>Todo dia</td><td>Mandar a mensagem do terceiro dia para quem está no fim da degustação</td><td>2 min</td></tr>
           <tr><td>Segunda e quinta</td><td>Postar 3 telas de Stories ou um material da Central</td><td>10 min</td></tr>
           <tr><td>Uma vez na semana</td><td>Apresentar a Roda num grupo, célula ou conversa com um líder</td><td>15 min</td></tr>
@@ -421,17 +420,16 @@ Fica o link, se quiser: [seu link]</div>
     $("qRodas").textContent = l.filter(function (x) { return x.r; }).length;
     $("qAssinou").textContent = l.filter(function (x) { return x.a; }).length;
     $("semPessoas").hidden = l.length > 0; $("tituloPessoas").hidden = l.length === 0;
-    $("listaPessoas").innerHTML = !l.length ? "" : '<table class="tab-pessoas"><thead><tr><th>Nome</th><th>Área da vida</th><th>Clique e fale</th></tr></thead><tbody>' + l.map(function (x, i) {
+    $("listaPessoas").innerHTML = !l.length ? "" : '<table class="tab-pessoas"><thead><tr><th>Nome</th><th>Clique e fale</th></tr></thead><tbody>' + l.map(function (x, i) {
       return '<tr><td><b>' + esc(x.n) + '</b><div class="chips">' +
         ETAPAS.map(function (e) { return '<button data-i="' + i + '" data-e="' + e[0] + '" class="' + (x[e[0]] ? "on" : "") + '">' + (x[e[0]] ? "✓ " : "") + e[1] + '</button>'; }).join("") + '</div></td>' +
-        '<td>' + (x.ar ? esc(x.ar) : '<span class="nota">-</span>') + '</td>' +
         '<td><div class="acoes">' + (zapNum(x.z) ? '<a class="zap" href="' + esc(linkZap(x)) + '" target="_blank" rel="noopener">WhatsApp</a>' : '<button class="zap sem" data-numero="' + i + '">+ WhatsApp</button>') + '<button class="x" data-tirar="' + i + '" aria-label="Tirar ' + esc(x.n) + ' da lista">×</button></div></td></tr>';
     }).join("") + '</tbody></table>';
   }
   $("fPessoa").onsubmit = function (e) {
     e.preventDefault(); var n = $("inPessoa").value.trim(); if (!n) return;
-    var l = lerLista(); l.push({ n: n.slice(0, 60), z: $("inZap").value.trim().slice(0, 20), ar: $("inArea").value, c: false, r: false, a: false }); salvarLista(l);
-    $("inPessoa").value = ""; $("inZap").value = ""; $("inArea").value = ""; desenharLista(); $("inPessoa").focus();
+    var l = lerLista(); l.push({ n: n.slice(0, 60), z: $("inZap").value.trim().slice(0, 20), c: false, r: false, a: false }); salvarLista(l);
+    $("inPessoa").value = ""; $("inZap").value = ""; desenharLista(); $("inPessoa").focus();
   };
   $("listaPessoas").onclick = function (e) {
     var b = e.target.closest("button"); if (!b) return; var l = lerLista();
