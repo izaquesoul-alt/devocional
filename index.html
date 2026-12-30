@@ -1463,7 +1463,7 @@ const dataHoje = () => new Date().toLocaleDateString('pt-BR', { weekday:'long', 
 /* ================= Tutorial do devocional =================
    O Izaque grava o vídeo. Para pôr no ar, basta preencher TUTORIAL_VIDEO com o arquivo
    (ex.: '/tutorial/tutorial.mp4') ou com um link do YouTube. Vazio, nada aparece. */
-const TUTORIAL_VIDEO = '';
+const TUTORIAL_VIDEO = '/tutorial/tutorial.mp4';
 const TUTORIAL_CHAVE = 'dv:tutorial-fechado';
 // o quadro aparece só no primeiro dia em que a pessoa abre o devocional; depois fica o link azul "Tutorial aqui"
 function tutorialFechado(){
@@ -1493,7 +1493,7 @@ function apoioVideoHTML(){
 function tutorialHTML(){
   if (!TUTORIAL_VIDEO || tutorialFechado()) return '';
   return `<div class="tutorial" id="tutorialBox"><button class="x" id="fecharTutorial" aria-label="Fechar o tutorial">×</button>
-    <div class="tit">Tutorial do devocional · 1 minuto</div>
+    <div class="tit">Tutorial do devocional · menos de 2 minutos</div>
     <p class="small">Veja como aproveitar cada parte do seu devocional, do versículo ao desafio do dia.</p>
     ${tutorialPlayer()}</div>`;
 }
@@ -2071,7 +2071,7 @@ function telaConta(){
     ${e.perfil.perfil_disc
       ? `<div class="card"><h3>Seu perfil no Mapa VP</h3><p class="small muted" style="margin-bottom:0">${PERFIL_NOME[e.perfil.perfil_disc]}. O quadro "Para o seu perfil" está liberado em todos os devocionais.</p></div>` + conviteSessaoHTML('Converse com o Izaque', 'Numa sessão experimental gratuita, vocês olham juntos o seu perfil e a sua Roda da Vida e você sai com um plano de próximos passos.')
       : conviteMapaHTML('Descubra o seu perfil', 'Com o Mapa VP, cada devocional passa a trazer uma dica e um exercício feitos para o seu jeito de ser.', false)}
-    ${TUTORIAL_VIDEO ? `<div class="card"><h3>Tutorial do devocional</h3><p class="small muted">Um vídeo de 1 minuto mostrando cada parte do devocional.</p><button class="btn claro" data-ver-tutorial>Ver o tutorial</button></div>` : ''}
+    ${TUTORIAL_VIDEO ? `<div class="card"><h3>Tutorial do devocional</h3><p class="small muted">Um vídeo curto mostrando cada parte do devocional.</p><button class="btn claro" data-ver-tutorial>Ver o tutorial</button></div>` : ''}
     ${instalarCardHTML()}
     ${parceiroCardHTML()}
     ${e.cortesia ? `<div class="card"><h3>Seu acesso de cortesia</h3><p class="small muted" style="margin-bottom:0">O seu acesso funciona em um aparelho por vez. Ao entrar em outro, este sai sozinho. O que você já fez fica guardado.</p></div>` : ''}
