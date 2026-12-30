@@ -7,6 +7,12 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#351408">
 <link rel="icon" href="/icone-192.png">
+<link rel="manifest" href="/parceiro/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Parceiro VP">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -53,6 +59,24 @@ th{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ti
 .login{max-width:420px;margin:40px auto}
 @media (max-width:620px){.kpis{grid-template-columns:1fr 1fr}.kpis .kpi:last-child{grid-column:1/-1}}
 .topo .kicker,.verde .kicker{color:var(--ouro)}
+.roda{list-style:none;padding:0;margin:0;counter-reset:r}
+.roda li{display:grid;grid-template-columns:42px 1fr;gap:12px;align-items:start;padding:12px 0;border-bottom:1px solid var(--linha)}
+.roda li:last-child{border:0}
+.roda .l{width:42px;height:42px;border-radius:50%;background:var(--verde);color:var(--off);display:flex;align-items:center;justify-content:center;font-family:Fraunces,Georgia,serif;font-size:1.3rem}
+.fala{background:#fff;border-left:3px solid var(--ouro);border-radius:10px;padding:12px 14px;margin:8px 0 10px;white-space:pre-line}
+.sub{font-weight:700;margin:16px 0 4px}
+.lista-add{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end}
+.lista-add label{margin:0}
+select{font:inherit;font-size:16px;padding:12px 10px;border:1.5px solid var(--linha);border-radius:12px;width:100%;background:#fff}
+.pessoa{padding:12px 0;border-bottom:1px solid var(--linha)}
+.pessoa:last-child{border:0}
+.pessoa .t{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.pessoa .x{background:none;border:0;color:var(--tinta2);font-size:1.2rem;cursor:pointer;padding:4px 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips button{border:1px solid var(--linha);background:#fff;color:var(--tinta);border-radius:999px;padding:7px 12px;font:inherit;font-size:.85rem;cursor:pointer}
+.chips button.on{background:var(--verde);border-color:var(--verde);color:var(--off)}
+.kpis.q{grid-template-columns:repeat(4,1fr)}
+@media (max-width:620px){.lista-add{grid-template-columns:1fr}.kpis.q{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -70,14 +94,124 @@ th{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ti
 
   <div id="central" hidden>
     <nav class="abas" id="abas" aria-label="Seções da central">
-      <button data-a="painel" class="on">Meu painel</button><button data-a="link">Meu link</button><button data-a="materiais">Materiais</button>
+      <button data-a="painel" class="on">Meu painel</button><button data-a="plano">Plano de ação</button><button data-a="link">Meu link</button><button data-a="materiais">Materiais</button>
       <button data-a="aprenda">Aprenda</button><button data-a="comissoes">Comissões</button><button data-a="suporte">Suporte</button>
     </nav>
 
     <section data-s="painel">
+      <div class="card" id="cardApp" hidden><h3>Use a Central como aplicativo</h3>
+        <p style="margin:0 0 10px">Coloque a Central na tela inicial do celular e abra com um toque, como um aplicativo.</p>
+        <button class="btn" id="btInstalar" hidden>Instalar no celular</button>
+        <ul class="passos" id="passosApp">
+          <li><b>iPhone:</b> abra esta página no Safari, toque em Compartilhar e depois em "Adicionar à Tela de Início".</li>
+          <li><b>Android:</b> abra no Chrome, toque nos 3 pontinhos e depois em "Instalar app" ou "Adicionar à tela inicial".</li>
+        </ul>
+      </div>
       <div class="card"><p style="margin:0">Situação: <span class="estado" id="estado"></span></p><p class="nota" id="proximo" style="margin:10px 0 0"></p></div>
       <div class="kpis"><div class="kpi"><b id="kVendas">0</b><span>vendas atribuídas</span></div><div class="kpi"><b id="kEstornos">0</b><span>reembolsos ou chargebacks</span></div><div class="kpi"><b id="kComissao">R$ 0,00</b><span>comissão informada pela Cakto</span></div></div>
       <p class="nota" style="margin-top:12px">Estes números vêm dos avisos que a Cakto envia a cada venda. O valor oficial das suas comissões e dos seus saques é sempre o do seu <a href="https://app.cakto.com.br" target="_blank" rel="noopener">painel de afiliado na Cakto</a>.</p>
+    </section>
+
+    <section data-s="plano" hidden>
+      <div class="card"><h3>O seu plano de ação</h3><p style="margin:0">Você apresenta o Devocional VP em 4 passos que formam a palavra RODA. A conversa é sobre a vida da pessoa e sobre o que o devocional fez por você, nunca sobre a comissão. Quem vende é a experiência: a pessoa faz a Roda, vive 3 dias de devocional e só então decide, porque viu valor.</p></div>
+
+      <div class="card"><h3>1. Antes de começar: a sua lista de 20 a 30 pessoas</h3>
+        <p>Separe de 20 a 30 pessoas para apresentar o devocional. É dessa lista que saem as conversas de cada dia.</p>
+        <ul class="passos">
+          <li><b>Onde procurar:</b> família, amigos próximos, igreja ou célula, trabalho e quem já comentou com você uma dificuldade.</li>
+          <li><b>O que anotar:</b> ao lado de cada nome, a área da vida que pode fazer diferença para a pessoa.</li>
+          <li><b>Como usar:</b> comece pelas 5 pessoas mais próximas e converse com uma de cada vez, nunca em mensagem para vários ao mesmo tempo.</li>
+          <li><b>Como manter:</b> toda sexta, veja quem já recebeu o convite e acrescente nomes novos.</li>
+        </ul>
+      </div>
+
+      <div class="card"><h3>Minha lista</h3>
+        <div class="kpis q"><div class="kpi"><b id="qPessoas">0</b><span>pessoas na lista</span></div><div class="kpi"><b id="qConversas">0</b><span>conversas</span></div><div class="kpi"><b id="qRodas">0</b><span>fizeram a Roda</span></div><div class="kpi"><b id="qAssinou">0</b><span>assinaram</span></div></div>
+        <form id="fPessoa" class="lista-add" style="margin-top:14px"><label>Nome<input id="inPessoa" maxlength="60" required autocomplete="off"></label><label>Área da vida<select id="inArea"><option value="">Escolha</option><option>Espiritual</option><option>Saúde</option><option>Emoções</option><option>Intelectual</option><option>Profissional</option><option>Financeiro</option><option>Servir ao próximo</option><option>Vida a dois</option><option>Família</option><option>Vida social</option><option>Lazer e descanso</option><option>Plenitude</option></select></label><button class="btn">Adicionar</button></form>
+        <div id="listaPessoas" style="margin-top:10px"></div>
+        <p class="nota" id="semPessoas">Comece pelos nomes das 5 pessoas mais próximas.</p>
+        <p class="nota">A sua lista fica guardada só neste aparelho: ninguém mais vê, nem a gente. Se você instalou a Central como aplicativo, use a lista sempre pelo aplicativo. Marque "Fez a Roda" e "Assinou" só quando a própria pessoa contar.</p>
+      </div>
+
+      <div class="card"><h3>2. O método RODA</h3>
+        <ol class="roda">
+          <li><span class="l">R</span><div><b>Relacione:</b> comece pela sua própria descoberta, não por uma pergunta sobre a vida da pessoa. Conte o que a Roda mostrou para você: "Caramba, quando a gente não dá atenção a uma área, nem imagina que ela está tão ruim."</div></li>
+          <li><span class="l">O</span><div><b>Ofereça a Roda grátis:</b> convide para fazer a Roda VP, em que a própria pessoa dá uma nota de 0 a 10 para cada uma das 12 áreas da vida, em uns 4 minutos, e recebe o gráfico da sua Roda. É ao ver o gráfico que a ficha cai. Mande o seu link.</div></li>
+          <li><span class="l">D</span><div><b>Deixe experimentar:</b> depois da Roda, a pessoa escolhe 3 áreas e recebe 3 dias de devocional completo, com versículo, reflexão, exercício, tarefa e oração, sem pagar nada.</div></li>
+          <li><span class="l">A</span><div><b>Acompanhe:</b> pergunte de leve, sem pedir nota nem resultado: "Você fez? Percebeu isso também?" Se fez sentido, ajude a escolher o plano; se não fez, agradeça e deixe a porta aberta.</div></li>
+        </ol>
+        <p class="nota">As notas da Roda são da pessoa. Você nunca pede o resultado, e só fala dele se ela mesma contar.</p>
+        <p class="sub">Combinados do método</p>
+        <ul class="passos">
+          <li><b>Só indique o que você vive:</b> faça o devocional e fale da sua própria experiência.</li>
+          <li><b>A venda não é um favor:</b> a conversa não abre com a comissão, e ninguém pede para a pessoa assinar para ajudar.</li>
+          <li><b>Se perguntarem, responda com verdade:</b> "Sim, ganho uma parte, mas indico porque me ajudou."</li>
+          <li><b>Post público leva a etiqueta de parceria:</b> em Stories, Reels e feed, marque que é parceria.</li>
+          <li><b>Mande sempre o link do site:</b> o link da aba Meu link, nunca o link da Cakto.</li>
+        </ul>
+      </div>
+
+      <div class="card"><h3>3. Roteiros prontos</h3>
+        <p class="nota">Troque as palavras pelas suas, mas mantenha a ordem. Nos botões de copiar, o seu link já vai junto.</p>
+        <p class="sub">Falando, em 30 segundos</p>
+        <div class="fala" id="r1">"Fiz a Roda do devocional que uso: você dá uma nota de 0 a 10 para cada uma das 12 áreas da vida e recebe o gráfico. Levei um susto com [área]. Caramba, quando a gente não dá atenção a uma área, nem imagina que ela está tão ruim. O teste leva 4 minutos e é de graça, e depois ainda vêm 3 dias de devocional nas áreas que você escolher. Quer que eu te mande o link?"</div>
+        <p class="sub">Mensagem de WhatsApp</p>
+        <div class="fala" id="r2">Oi, [nome]! Fiz a Roda VP do Devocional Vida para o Propósito e levei um susto com [área]. Caramba, quando a gente não dá atenção a uma área, nem imagina que ela está tão ruim. Lembrei de você. Em 4 minutos você dá uma nota de 0 a 10 para cada uma das 12 áreas da vida e recebe o gráfico da sua Roda, e depois vêm 3 dias de devocional completo, de graça. Eu estou gostando muito, realmente é prático e simples de colocar em prática, a sensação que dá é que realmente o criador desse devocional entende a nossa dor da correria, e às vezes não sobra tempo pro devocional, acredito que você vai amar. Aproveita a degustação e depois me diz, só indico porque estou vivendo e é bom!
+Fica o link, se quiser: [seu link]</div>
+        <button class="btn sec" data-copiar="r2">Copiar mensagem</button>
+        <p class="sub">Alguns dias depois, se fizer sentido</p>
+        <div class="fala" id="r3">E aí, [nome], você chegou a fazer a Roda? Percebeu o que te falei também?</div>
+        <button class="btn sec" data-copiar="r3">Copiar mensagem</button>
+        <p class="sub">No terceiro dia (passo A)</p>
+        <div class="fala" id="r4">Oi, [nome]! Hoje é o seu terceiro dia no devocional. O que mais falou com você até agora? Se fez sentido e quiser continuar, o plano anual sai por R$ 149,90 ou 12x de R$ 15,49, e o mensal por R$ 16,97. Se não for o momento, tudo bem também.</div>
+        <button class="btn sec" data-copiar="r4">Copiar mensagem</button>
+        <p class="nota" style="margin-top:12px">Se a pessoa disser que não sentiu diferença, agradeça e não insista. Uma assinatura de quem não usa não fica e não gera indicação.</p>
+      </div>
+
+      <div class="card"><h3>4. Como criar os seus Stories (3 telas)</h3>
+        <ol class="passos">
+          <li><b>Tela 1, a pergunta:</b> a enquete "De 0 a 10, como está a sua vida financeira?". Troque finanças pela área que mais mexeu com você.</li>
+          <li><b>Tela 2, a sua experiência:</b> o gráfico da sua Roda VP ou o devocional do dia, com uma frase sua sobre o que mudou.</li>
+          <li><b>Tela 3, o convite:</b> "Faça a sua Roda VP grátis", com a figurinha de link e a etiqueta de parceria.</li>
+        </ol>
+        <p class="nota">Depois do primeiro, crie os seus a partir da sua experiência: escolha uma área, conte um momento real em que o devocional ajudou nela e feche com o convite. A cada segunda e quinta, uma área nova.</p>
+      </div>
+
+      <div class="card"><h3>5. A sua rotina</h3>
+        <p>Menos de 20 minutos por dia, no celular.</p>
+        <p class="sub">Primeira semana</p>
+        <ul class="passos">
+          <li>Fazer a sua Roda VP e os 3 dias de devocional, para falar do que viveu.</li>
+          <li>Copiar o seu link na aba Meu link e testar no seu celular.</li>
+          <li>Montar a sua lista de 20 a 30 pessoas aqui em cima.</li>
+          <li>Mandar os 5 primeiros convites com a mensagem de WhatsApp.</li>
+        </ul>
+        <p class="sub">Toda semana</p>
+        <table><thead><tr><th>Quando</th><th>O que fazer</th><th>Tempo</th></tr></thead><tbody>
+          <tr><td>Todo dia</td><td>Fazer o seu devocional do dia</td><td>10 min</td></tr>
+          <tr><td>Todo dia</td><td>Conversar com 3 pessoas da sua lista sobre a área que pesa para elas</td><td>5 min</td></tr>
+          <tr><td>Todo dia</td><td>Mandar a mensagem do terceiro dia para quem está no fim da degustação</td><td>2 min</td></tr>
+          <tr><td>Segunda e quinta</td><td>Postar 3 telas de Stories ou um material da Central</td><td>10 min</td></tr>
+          <tr><td>Uma vez na semana</td><td>Apresentar a Roda num grupo, célula ou conversa com um líder</td><td>15 min</td></tr>
+          <tr><td>Sexta</td><td>Olhar os números da sua lista e acrescentar nomes novos</td><td>10 min</td></tr>
+        </tbody></table>
+        <p class="sub">Todo mês</p>
+        <ul class="passos"><li>Participar da reunião mensal com o Izaque, onde sai o ranking do mês.</li><li>Trazer o que funcionou e uma dúvida que apareceu nas conversas.</li></ul>
+        <p class="nota">Se muitas conversas viram poucas Rodas, ajuste o passo R. Se muitas Rodas viram poucas assinaturas, ajuste o passo A. Os números sobem com mais conversas, nunca com mais insistência.</p>
+      </div>
+
+      <div class="card"><h3>6. Respostas rápidas</h3>
+        <table><thead><tr><th>A pessoa diz</th><th>Você responde</th></tr></thead><tbody>
+          <tr><td>"É pago?"</td><td>"O começo é de graça: a Roda VP e 3 dias de devocional. Só depois você decide se quer assinar."</td></tr>
+          <tr><td>"Quanto custa?"</td><td>"O mensal é R$ 16,97. O anual é R$ 149,90 ou 12x de R$ 15,49."</td></tr>
+          <tr><td>"Você ganha alguma coisa com isso?"</td><td>"Sim, ganho uma parte, mas indico porque me ajudou. Testa de graça e vê se faz sentido para você."</td></tr>
+          <tr><td>"Não tenho tempo."</td><td>"É um devocional por dia, com uma tarefa prática. A Roda leva uns 4 minutos."</td></tr>
+          <tr><td>"Já leio a Bíblia."</td><td>"Que bom! O devocional ajuda a levar a Palavra para uma área específica da sua vida, com exercício e tarefa para o dia."</td></tr>
+          <tr><td>"Vou ver depois."</td><td>"Faz só a Roda, são 4 minutos. Eu me surpreendi com a minha."</td></tr>
+          <tr><td>"Posso cancelar?"</td><td>"O mensal você cancela quando quiser, e toda compra tem 7 dias de garantia."</td></tr>
+        </tbody></table>
+        <p class="nota" id="notaVit">O plano vitalício, de R$ 297,90, é uma oferta de fundador que fica no site só até 6 de janeiro de 2027, às 23h59. Cite esse plano só até essa data.</p>
+      </div>
     </section>
 
     <section data-s="link" hidden>
@@ -109,7 +243,7 @@ th{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ti
       <div class="card"><h3>Como divulgar bem</h3><ul class="passos">
         <li>Conte a sua experiência de verdade. Se ainda não usou, comece pela Roda VP grátis.</li>
         <li>Convide para o primeiro passo gratuito (a Roda VP), não para "comprar".</li>
-        <li>Diga que você é parceiro(a) e recebe comissão quando alguém assina pelo seu link.</li>
+        <li>Não abra a conversa com a comissão. Se perguntarem, responda com verdade, e em post público use a etiqueta de parceria.</li>
         <li>Nunca prometa resultados, renda ou cura, e não use depoimentos inventados.</li>
         <li>Nada de spam: só mande para quem tem interesse.</li></ul></div>
       <div class="card"><h3>Regras do programa</h3><p>Comissão sobre as vendas válidas atribuídas ao seu link, calculada e paga pela Cakto sobre o valor líquido. Você começa com 20%, e ela sobe para as próximas vendas ao completar cada meta:</p><div class="degraus"><div><span>Início</span><b>20%</b></div><div><span>5 vendas</span><b>25%</b></div><div><span>10 vendas</span><b>30%</b></div><div><span>50 vendas</span><b>35%</b></div><div><span>100 vendas</span><b>40%</b></div></div><p class="nota">Contam as vendas de todos os planos, somadas, depois dos 7 dias de garantia. O ajuste é feito por nós na Cakto.</p><p>Nesta primeira turma, vale para a compra aprovada (sem comissão em renovações). Atribuição pelo primeiro clique, janela de 30 dias.</p><a href="/parceiros-do-proposito/#regulamento" target="_blank" rel="noopener">Ler o regulamento completo</a></div>
@@ -239,6 +373,53 @@ th{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ti
   function trocar(tipo, el) { api({ acao: "consentir", tipo: tipo, concedido: el.checked }).then(function (x) { if (x.s !== 200) el.checked = !el.checked; else carregar(); }); }
   $("cMsg").onchange = function () { trocar("whatsapp_mensagens", this); };
   $("cGrupo").onchange = function () { trocar("grupo_whatsapp", this); };
+
+  // ---------- plano de ação: lista guardada só neste aparelho ----------
+  var CHAVE = "pp_minha_lista_v1";
+  function lerLista() { try { var l = JSON.parse(localStorage.getItem(CHAVE) || "[]"); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
+  function salvarLista(l) { try { localStorage.setItem(CHAVE, JSON.stringify(l)); } catch (e) {} }
+  var ETAPAS = [["c", "Conversei"], ["r", "Fez a Roda"], ["a", "Assinou"]];
+  function desenharLista() {
+    var l = lerLista();
+    $("qPessoas").textContent = l.length;
+    $("qConversas").textContent = l.filter(function (x) { return x.c; }).length;
+    $("qRodas").textContent = l.filter(function (x) { return x.r; }).length;
+    $("qAssinou").textContent = l.filter(function (x) { return x.a; }).length;
+    $("semPessoas").hidden = l.length > 0;
+    $("listaPessoas").innerHTML = l.map(function (x, i) {
+      return '<div class="pessoa"><div class="t"><div><b>' + esc(x.n) + '</b>' + (x.ar ? ' <span class="nota">· ' + esc(x.ar) + '</span>' : '') + '</div><button class="x" data-tirar="' + i + '" aria-label="Tirar ' + esc(x.n) + ' da lista">×</button></div><div class="chips">' +
+        ETAPAS.map(function (e) { return '<button data-i="' + i + '" data-e="' + e[0] + '" class="' + (x[e[0]] ? "on" : "") + '">' + (x[e[0]] ? "✓ " : "") + e[1] + '</button>'; }).join("") + '</div></div>';
+    }).join("");
+  }
+  $("fPessoa").onsubmit = function (e) {
+    e.preventDefault(); var n = $("inPessoa").value.trim(); if (!n) return;
+    var l = lerLista(); l.push({ n: n.slice(0, 60), ar: $("inArea").value, c: false, r: false, a: false }); salvarLista(l);
+    $("inPessoa").value = ""; $("inArea").value = ""; desenharLista(); $("inPessoa").focus();
+  };
+  $("listaPessoas").onclick = function (e) {
+    var b = e.target.closest("button"); if (!b) return; var l = lerLista();
+    if (b.hasAttribute("data-tirar")) { var k = +b.getAttribute("data-tirar"); if (l[k] && confirm("Tirar " + l[k].n + " da sua lista?")) { l.splice(k, 1); salvarLista(l); desenharLista(); } return; }
+    var i = +b.getAttribute("data-i"), et = b.getAttribute("data-e"); if (!l[i]) return;
+    l[i][et] = !l[i][et]; salvarLista(l); desenharLista();
+  };
+  desenharLista();
+  if (Date.now() > new Date("2027-01-06T23:59:59-03:00").getTime()) $("notaVit").hidden = true;
+  [].forEach.call(document.querySelectorAll("[data-copiar]"), function (b) {
+    b.onclick = function () {
+      var link = D && D.parceiro && D.parceiro.link_afiliado ? linkSite(D.parceiro.link_afiliado) : "[seu link]";
+      var t = $(b.getAttribute("data-copiar")).textContent.replace("[seu link]", link), rot = b.textContent;
+      (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { b.textContent = "Copiado!"; setTimeout(function () { b.textContent = rot; }, 1800); }).catch(function () { prompt("Copie a mensagem:", t); });
+    };
+  });
+
+  // ---------- Central como aplicativo ----------
+  var instalado = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+  $("cardApp").hidden = instalado;
+  var pedidoInstalar = null;
+  addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); pedidoInstalar = e; $("btInstalar").hidden = false; });
+  $("btInstalar").onclick = function () { if (!pedidoInstalar) return; pedidoInstalar.prompt(); pedidoInstalar.userChoice.then(function () { pedidoInstalar = null; $("btInstalar").hidden = true; }); };
+  addEventListener("appinstalled", function () { $("cardApp").hidden = true; });
+  if ("serviceWorker" in navigator) addEventListener("load", function () { navigator.serviceWorker.register("/sw.js").catch(function () {}); });
 
   // entrada: link do e-mail (token_hash) ou sessão guardada
   var u = new URL(location.href), th = u.searchParams.get("token_hash");
