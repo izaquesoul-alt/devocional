@@ -335,11 +335,19 @@ select{font:inherit;font-size:16px;padding:12px 10px;border:1.5px solid var(--li
       D = x.j; desenhar(); mostrar("central");
     }).catch(function () { aviso("Sem conexão", "Confira a internet e tente de novo.", "5521969013920"); });
   }
-  // e-mail de administrador (app_config dv_admin_emails): vê a Central sem estar na lista de parceiros
+  // e-mail de administrador (app_config dv_admin_emails): usa a Central sem estar na lista de parceiros nem no ranking
+  var ADMIN_API = SB_URL + "/functions/v1/dv-parceiro-admin";
+  function apiAdmin(corpo) {
+    return sb.auth.getSession().then(function (ss) {
+      var tk = ss.data.session && ss.data.session.access_token;
+      return fetch(ADMIN_API, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tk }, body: JSON.stringify(corpo) })
+        .then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); });
+    });
+  }
   function modoAdmin() {
     sb.auth.getSession().then(function (ss) {
       var tk = ss.data.session && ss.data.session.access_token;
-      return fetch(SB_URL + "/functions/v1/dv-parceiro-admin", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tk }, body: "{}" });
+      return fetch(ADMIN_API, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tk }, body: "{}" });
     }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
       if (!j || !j.admin) return aviso("Acesso não encontrado", "Este e-mail não está na lista de parceiros. Se você se inscreveu com outro e-mail, saia e entre com ele.", "5521969013920");
       D = j; desenhar(); mostrar("central");
@@ -353,7 +361,7 @@ select{font:inherit;font-size:16px;padding:12px 10px;border:1.5px solid var(--li
     $("ola").textContent = "Olá, " + String(p.nome || "").split(" ")[0] + "!";
     $("estado").textContent = ESTADO[p.status] || p.status;
     if (D.admin) $("estado").textContent = "Modo administrador";
-    $("proximo").textContent = D.admin ? "Você está vendo a Central como os parceiros veem, sem link e sem vendas. Aqui nada do que você salvar muda o cadastro de um parceiro." : p.link_afiliado ? "Tudo certo para divulgar. Compartilhe propósito, inspire transformação." : "Próximo passo: aceitar o convite na Cakto e cadastrar o seu link (aba Meu link).";
+    $("proximo").textContent = D.admin ? "Você usa a Central como os parceiros, com a Minha lista e as mensagens prontas, mas não entra no ranking nem na lista de parceiros. Salve um link na aba Meu link para as mensagens irem com ele." : p.link_afiliado ? "Tudo certo para divulgar. Compartilhe propósito, inspire transformação." : "Próximo passo: aceitar o convite na Cakto e cadastrar o seu link (aba Meu link).";
     $("kVendas").textContent = r.vendas || 0; $("kEstornos").textContent = r.estornos || 0; $("kComissao").textContent = reais(r.comissao_informada);
     // link: o da Cakto abre direto o checkout; para divulgar, o parceiro usa o do site com o código dele, que passa pela degustação
     $("temLink").hidden = !p.link_afiliado; $("semLink").hidden = !!p.link_afiliado;
@@ -386,7 +394,7 @@ select{font:inherit;font-size:16px;padding:12px 10px;border:1.5px solid var(--li
   $("copiar").onclick = function () { var t = linkSite(D.parceiro.link_afiliado); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { $("copiar").textContent = "Copiado!"; setTimeout(function () { $("copiar").textContent = "Copiar link"; }, 1800); }).catch(function () { prompt("Copie o seu link:", t); }); };
   $("fLink").onsubmit = function (e) {
     e.preventDefault(); $("erroLink").textContent = ""; $("okLink").textContent = "";
-    api({ acao: "salvar_link", link: $("inLink").value.trim(), email_cakto: $("inEmailCakto").value.trim() || null }).then(function (x) {
+    (D && D.admin ? apiAdmin({ acao: "salvar_link", link: $("inLink").value.trim() }) : api({ acao: "salvar_link", link: $("inLink").value.trim(), email_cakto: $("inEmailCakto").value.trim() || null })).then(function (x) {
       if (x.s !== 200) { $("erroLink").textContent = x.j.error || "Não consegui salvar."; return; }
       $("okLink").textContent = "Link salvo! Faça um teste de abertura."; carregar();
     });
