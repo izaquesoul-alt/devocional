@@ -66,7 +66,11 @@ th{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ti
 .fala{background:#fff;border-left:3px solid var(--ouro);border-radius:10px;padding:12px 14px;margin:8px 0 10px;white-space:pre-line}
 .sub{font-weight:700;margin:16px 0 4px}
 .lista-add{display:grid;grid-template-columns:1.2fr 1fr 1fr auto;gap:8px;align-items:end}
-.pessoa .acoes{display:flex;align-items:center;gap:6px;flex:none}
+.acoes{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.tab-pessoas td{vertical-align:top;padding:12px 6px}
+.tab-pessoas .chips{margin-top:6px}
+.tab-pessoas .chips button{padding:5px 9px;font-size:.78rem}
+.tab-pessoas th:nth-child(3),.tab-pessoas td:nth-child(3){width:1%;white-space:nowrap}
 .zap{display:inline-flex;align-items:center;gap:6px;background:#1f9d55;color:#fff;border-radius:999px;padding:7px 12px;font-size:.85rem;font-weight:700;text-decoration:none;border:0;cursor:pointer;font-family:inherit}
 .zap.sem{background:#fff;color:var(--verde);border:1px solid var(--linha);font-weight:600}
 .lista-add label{margin:0}
@@ -417,10 +421,12 @@ Fica o link, se quiser: [seu link]</div>
     $("qRodas").textContent = l.filter(function (x) { return x.r; }).length;
     $("qAssinou").textContent = l.filter(function (x) { return x.a; }).length;
     $("semPessoas").hidden = l.length > 0; $("tituloPessoas").hidden = l.length === 0;
-    $("listaPessoas").innerHTML = l.map(function (x, i) {
-      return '<div class="pessoa"><div class="t"><div><b>' + esc(x.n) + '</b>' + (x.ar ? ' <span class="nota">· ' + esc(x.ar) + '</span>' : '') + '</div><div class="acoes">' + (zapNum(x.z) ? '<a class="zap" href="' + esc(linkZap(x)) + '" target="_blank" rel="noopener">WhatsApp</a>' : '<button class="zap sem" data-numero="' + i + '">+ WhatsApp</button>') + '<button class="x" data-tirar="' + i + '" aria-label="Tirar ' + esc(x.n) + ' da lista">×</button></div></div><div class="chips">' +
-        ETAPAS.map(function (e) { return '<button data-i="' + i + '" data-e="' + e[0] + '" class="' + (x[e[0]] ? "on" : "") + '">' + (x[e[0]] ? "✓ " : "") + e[1] + '</button>'; }).join("") + '</div></div>';
-    }).join("");
+    $("listaPessoas").innerHTML = !l.length ? "" : '<table class="tab-pessoas"><thead><tr><th>Nome</th><th>Área da vida</th><th>Clique e fale</th></tr></thead><tbody>' + l.map(function (x, i) {
+      return '<tr><td><b>' + esc(x.n) + '</b><div class="chips">' +
+        ETAPAS.map(function (e) { return '<button data-i="' + i + '" data-e="' + e[0] + '" class="' + (x[e[0]] ? "on" : "") + '">' + (x[e[0]] ? "✓ " : "") + e[1] + '</button>'; }).join("") + '</div></td>' +
+        '<td>' + (x.ar ? esc(x.ar) : '<span class="nota">-</span>') + '</td>' +
+        '<td><div class="acoes">' + (zapNum(x.z) ? '<a class="zap" href="' + esc(linkZap(x)) + '" target="_blank" rel="noopener">WhatsApp</a>' : '<button class="zap sem" data-numero="' + i + '">+ WhatsApp</button>') + '<button class="x" data-tirar="' + i + '" aria-label="Tirar ' + esc(x.n) + ' da lista">×</button></div></td></tr>';
+    }).join("") + '</tbody></table>';
   }
   $("fPessoa").onsubmit = function (e) {
     e.preventDefault(); var n = $("inPessoa").value.trim(); if (!n) return;
