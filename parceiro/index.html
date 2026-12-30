@@ -321,18 +321,29 @@ Fica o link, se quiser: [seu link]</div>
   function carregar() {
     api({ acao: "central" }).then(function (x) {
       if (x.s === 401) return mostrar("telaLogin");
-      if (x.s === 403 && !x.j.status) return aviso("Acesso não encontrado", "Este e-mail não está na lista de parceiros. Se você se inscreveu com outro e-mail, saia e entre com ele.", "5521969013920");
+      if (x.s === 403 && !x.j.status) return modoAdmin();
       if (x.s === 403) return aviso(x.j.status === "suspenso" ? "Participação suspensa" : "Inscrição em análise", x.j.error, "5521969013920");
       if (x.s !== 200) return aviso("Não consegui carregar", "Tente de novo em instantes.", "5521969013920");
       D = x.j; desenhar(); mostrar("central");
     }).catch(function () { aviso("Sem conexão", "Confira a internet e tente de novo.", "5521969013920"); });
+  }
+  // e-mail de administrador (app_config dv_admin_emails): vê a Central sem estar na lista de parceiros
+  function modoAdmin() {
+    sb.auth.getSession().then(function (ss) {
+      var tk = ss.data.session && ss.data.session.access_token;
+      return fetch(SB_URL + "/functions/v1/dv-parceiro-admin", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tk }, body: "{}" });
+    }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j || !j.admin) return aviso("Acesso não encontrado", "Este e-mail não está na lista de parceiros. Se você se inscreveu com outro e-mail, saia e entre com ele.", "5521969013920");
+      D = j; desenhar(); mostrar("central");
+    }).catch(function () { aviso("Acesso não encontrado", "Este e-mail não está na lista de parceiros. Se você se inscreveu com outro e-mail, saia e entre com ele.", "5521969013920"); });
   }
   function aviso(t, txt, zap) { $("avisoTitulo").textContent = t; $("avisoTexto").textContent = txt; $("avisoZap").href = "https://wa.me/" + zap; mostrar("telaAviso"); }
   function desenhar() {
     var p = D.parceiro, r = D.resumo || {};
     $("ola").textContent = "Olá, " + String(p.nome || "").split(" ")[0] + "!";
     $("estado").textContent = ESTADO[p.status] || p.status;
-    $("proximo").textContent = p.link_afiliado ? "Tudo certo para divulgar. Compartilhe propósito, inspire transformação." : "Próximo passo: aceitar o convite na Cakto e cadastrar o seu link (aba Meu link).";
+    if (D.admin) $("estado").textContent = "Modo administrador";
+    $("proximo").textContent = D.admin ? "Você está vendo a Central como os parceiros veem, sem link e sem vendas. Aqui nada do que você salvar muda o cadastro de um parceiro." : p.link_afiliado ? "Tudo certo para divulgar. Compartilhe propósito, inspire transformação." : "Próximo passo: aceitar o convite na Cakto e cadastrar o seu link (aba Meu link).";
     $("kVendas").textContent = r.vendas || 0; $("kEstornos").textContent = r.estornos || 0; $("kComissao").textContent = reais(r.comissao_informada);
     // link: o da Cakto abre direto o checkout; para divulgar, o parceiro usa o do site com o código dele, que passa pela degustação
     $("temLink").hidden = !p.link_afiliado; $("semLink").hidden = !!p.link_afiliado;
