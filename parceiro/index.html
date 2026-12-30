@@ -65,7 +65,10 @@ th{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ti
 .roda .l{width:42px;height:42px;border-radius:50%;background:var(--verde);color:var(--off);display:flex;align-items:center;justify-content:center;font-family:Fraunces,Georgia,serif;font-size:1.3rem}
 .fala{background:#fff;border-left:3px solid var(--ouro);border-radius:10px;padding:12px 14px;margin:8px 0 10px;white-space:pre-line}
 .sub{font-weight:700;margin:16px 0 4px}
-.lista-add{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end}
+.lista-add{display:grid;grid-template-columns:1.2fr 1fr 1fr auto;gap:8px;align-items:end}
+.pessoa .acoes{display:flex;align-items:center;gap:6px;flex:none}
+.zap{display:inline-flex;align-items:center;gap:6px;background:#1f9d55;color:#fff;border-radius:999px;padding:7px 12px;font-size:.85rem;font-weight:700;text-decoration:none;border:0;cursor:pointer;font-family:inherit}
+.zap.sem{background:#fff;color:var(--verde);border:1px solid var(--linha);font-weight:600}
 .lista-add label{margin:0}
 select{font:inherit;font-size:16px;padding:12px 10px;border:1.5px solid var(--linha);border-radius:12px;width:100%;background:#fff}
 .pessoa{padding:12px 0;border-bottom:1px solid var(--linha)}
@@ -125,9 +128,9 @@ select{font:inherit;font-size:16px;padding:12px 10px;border:1.5px solid var(--li
         </ul>
       </div>
 
-      <div class="card"><h3>Minha lista</h3>
+      <div class="card"><h3 style="margin-bottom:2px">Minha lista</h3><p class="nota" style="margin:0 0 12px">(Aqui você monta a sua lista de 20 a 30 pessoas para apresentar o devocional: o nome, o WhatsApp e a área da vida de cada uma. O botão verde abre a conversa com a pessoa direto no WhatsApp.)</p>
         <div class="kpis q"><div class="kpi"><b id="qPessoas">0</b><span>pessoas na lista</span></div><div class="kpi"><b id="qConversas">0</b><span>conversas</span></div><div class="kpi"><b id="qRodas">0</b><span>fizeram a Roda</span></div><div class="kpi"><b id="qAssinou">0</b><span>assinaram</span></div></div>
-        <form id="fPessoa" class="lista-add" style="margin-top:14px"><label>Nome<input id="inPessoa" maxlength="60" required autocomplete="off"></label><label>Área da vida<select id="inArea"><option value="">Escolha</option><option>Espiritual</option><option>Saúde</option><option>Emoções</option><option>Intelectual</option><option>Profissional</option><option>Financeiro</option><option>Servir ao próximo</option><option>Vida a dois</option><option>Família</option><option>Vida social</option><option>Lazer e descanso</option><option>Plenitude</option></select></label><button class="btn">Adicionar</button></form>
+        <form id="fPessoa" class="lista-add" style="margin-top:14px"><label>Nome<input id="inPessoa" maxlength="60" required autocomplete="off"></label><label>WhatsApp <span class="nota">(opcional)</span><input id="inZap" type="tel" inputmode="tel" maxlength="20" placeholder="(21) 91234-5678" autocomplete="off"></label><label>Área da vida<select id="inArea"><option value="">Escolha</option><option>Espiritual</option><option>Saúde</option><option>Emoções</option><option>Intelectual</option><option>Profissional</option><option>Financeiro</option><option>Servir ao próximo</option><option>Vida a dois</option><option>Família</option><option>Vida social</option><option>Lazer e descanso</option><option>Plenitude</option></select></label><button class="btn">Adicionar</button></form>
         <div id="listaPessoas" style="margin-top:10px"></div>
         <p class="nota" id="semPessoas">Comece pelos nomes das 5 pessoas mais próximas.</p>
         <p class="nota">A sua lista fica guardada só neste aparelho: ninguém mais vê, nem a gente. Se você instalou a Central como aplicativo, use a lista sempre pelo aplicativo. Marque "Fez a Roda" e "Assinou" só quando a própria pessoa contar.</p>
@@ -389,6 +392,14 @@ Fica o link, se quiser: [seu link]</div>
   var CHAVE = "pp_minha_lista_v1";
   function lerLista() { try { var l = JSON.parse(localStorage.getItem(CHAVE) || "[]"); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
   function salvarLista(l) { try { localStorage.setItem(CHAVE, JSON.stringify(l)); } catch (e) {} }
+  // número do WhatsApp para o link wa.me: só dígitos; com DDD e sem 55, põe o 55 do Brasil
+  function zapNum(z) {
+    var d = String(z || "").replace(/\D/g, "");
+    if (/^\s*\+/.test(String(z || ""))) return d.length >= 8 && d.length <= 15 ? d : "";
+    if (/^0\d{10,11}$/.test(d)) d = d.slice(1);
+    if (d.length === 10 || d.length === 11) d = "55" + d;
+    return d.length >= 12 && d.length <= 15 ? d : "";
+  }
   var ETAPAS = [["c", "Conversei"], ["r", "Fez a Roda"], ["a", "Assinou"]];
   function desenharLista() {
     var l = lerLista();
@@ -398,17 +409,18 @@ Fica o link, se quiser: [seu link]</div>
     $("qAssinou").textContent = l.filter(function (x) { return x.a; }).length;
     $("semPessoas").hidden = l.length > 0;
     $("listaPessoas").innerHTML = l.map(function (x, i) {
-      return '<div class="pessoa"><div class="t"><div><b>' + esc(x.n) + '</b>' + (x.ar ? ' <span class="nota">· ' + esc(x.ar) + '</span>' : '') + '</div><button class="x" data-tirar="' + i + '" aria-label="Tirar ' + esc(x.n) + ' da lista">×</button></div><div class="chips">' +
+      return '<div class="pessoa"><div class="t"><div><b>' + esc(x.n) + '</b>' + (x.ar ? ' <span class="nota">· ' + esc(x.ar) + '</span>' : '') + '</div><div class="acoes">' + (zapNum(x.z) ? '<a class="zap" href="https://wa.me/' + zapNum(x.z) + '" target="_blank" rel="noopener">WhatsApp</a>' : '<button class="zap sem" data-numero="' + i + '">+ WhatsApp</button>') + '<button class="x" data-tirar="' + i + '" aria-label="Tirar ' + esc(x.n) + ' da lista">×</button></div></div><div class="chips">' +
         ETAPAS.map(function (e) { return '<button data-i="' + i + '" data-e="' + e[0] + '" class="' + (x[e[0]] ? "on" : "") + '">' + (x[e[0]] ? "✓ " : "") + e[1] + '</button>'; }).join("") + '</div></div>';
     }).join("");
   }
   $("fPessoa").onsubmit = function (e) {
     e.preventDefault(); var n = $("inPessoa").value.trim(); if (!n) return;
-    var l = lerLista(); l.push({ n: n.slice(0, 60), ar: $("inArea").value, c: false, r: false, a: false }); salvarLista(l);
-    $("inPessoa").value = ""; $("inArea").value = ""; desenharLista(); $("inPessoa").focus();
+    var l = lerLista(); l.push({ n: n.slice(0, 60), z: $("inZap").value.trim().slice(0, 20), ar: $("inArea").value, c: false, r: false, a: false }); salvarLista(l);
+    $("inPessoa").value = ""; $("inZap").value = ""; $("inArea").value = ""; desenharLista(); $("inPessoa").focus();
   };
   $("listaPessoas").onclick = function (e) {
     var b = e.target.closest("button"); if (!b) return; var l = lerLista();
+    if (b.hasAttribute("data-numero")) { var j = +b.getAttribute("data-numero"); if (!l[j]) return; var z = prompt("WhatsApp de " + l[j].n + " (com DDD):", ""); if (z && zapNum(z)) { l[j].z = z.trim().slice(0, 20); salvarLista(l); desenharLista(); } else if (z) alert("Confira o número: DDD + número."); return; }
     if (b.hasAttribute("data-tirar")) { var k = +b.getAttribute("data-tirar"); if (l[k] && confirm("Tirar " + l[k].n + " da sua lista?")) { l.splice(k, 1); salvarLista(l); desenharLista(); } return; }
     var i = +b.getAttribute("data-i"), et = b.getAttribute("data-e"); if (!l[i]) return;
     l[i][et] = !l[i][et]; salvarLista(l); desenharLista();
