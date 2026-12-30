@@ -133,6 +133,7 @@ select{font:inherit;font-size:16px;padding:12px 10px;border:1.5px solid var(--li
 
       <div class="card"><h3 style="margin-bottom:2px">Minha lista</h3><p class="nota" style="margin:0 0 12px">(Aqui você monta a sua lista de 20 a 30 pessoas para apresentar o devocional: o nome e o WhatsApp de cada uma. O botão verde abre a conversa com a pessoa no WhatsApp, com a primeira mensagem já escrita com o nome dela.)</p>
         <div class="kpis q"><div class="kpi"><b id="qPessoas">0</b><span>pessoas na lista</span></div><div class="kpi"><b id="qConversas">0</b><span>conversas</span></div><div class="kpi"><b id="qRodas">0</b><span>fizeram a Roda</span></div><div class="kpi"><b id="qAssinou">0</b><span>assinaram</span></div></div>
+        <div id="avisoLink" class="fala" style="margin:12px 0 0" hidden><b>Salve o seu link uma vez.</b> Assim, toda mensagem pronta que você enviar daqui já vai com o seu link de parceiro, e a venda fica registrada no seu nome.<br><button class="btn sec" id="irMeuLink" type="button" style="margin-top:10px">Salvar meu link</button></div>
         <form id="fPessoa" class="lista-add" style="margin-top:14px"><label>Nome<input id="inPessoa" maxlength="60" required autocomplete="off"></label><label>WhatsApp <span class="nota">(opcional)</span><input id="inZap" type="tel" inputmode="tel" maxlength="20" placeholder="(21) 91234-5678" autocomplete="off"></label><button class="btn">Adicionar</button></form>
         <div id="tituloPessoas" style="margin-top:22px" hidden><p class="sub" style="margin:0 0 2px">Pessoas registradas para entrar em contato</p><p class="nota" style="margin:0 0 6px">Toque no botão verde WhatsApp ao lado do nome: abre a conversa com a pessoa e a primeira mensagem já vem escrita, com o nome dela e o seu link. Você pode ajustar o texto antes de enviar.</p></div>
         <div id="listaPessoas" style="margin-top:4px"></div>
@@ -348,6 +349,7 @@ Fica o link, se quiser: [seu link]</div>
   function desenhar() {
     var p = D.parceiro, r = D.resumo || {};
     setTimeout(desenharLista, 0); // a lista usa o link do parceiro na mensagem do WhatsApp
+    $("avisoLink").hidden = !!p.link_afiliado;
     $("ola").textContent = "Olá, " + String(p.nome || "").split(" ")[0] + "!";
     $("estado").textContent = ESTADO[p.status] || p.status;
     if (D.admin) $("estado").textContent = "Modo administrador";
@@ -439,6 +441,7 @@ Fica o link, se quiser: [seu link]</div>
     l[i][et] = !l[i][et]; salvarLista(l); desenharLista();
   };
   desenharLista();
+  $("irMeuLink").onclick = function () { var b = document.querySelector('#abas button[data-a="link"]'); if (b) { b.click(); scrollTo(0, 0); } };
   if (Date.now() > new Date("2027-01-06T23:59:59-03:00").getTime()) $("notaVit").hidden = true;
   [].forEach.call(document.querySelectorAll("[data-copiar]"), function (b) {
     b.onclick = function () {
