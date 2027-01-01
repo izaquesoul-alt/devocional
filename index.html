@@ -437,6 +437,7 @@ body.com-menu .toast{bottom:calc(124px + env(safe-area-inset-bottom))}
 .carregando{text-align:center;padding:80px 0;color:var(--tx3)}
 .hist-item{border-bottom:1px solid var(--linha);padding:12px 0;cursor:pointer}
 .hist-item:last-child{border:0}
+.link-dv{background:var(--p2);border-radius:14px;padding:12px 14px;margin:0 0 14px}.link-dv-url{font-weight:700;font-size:15px;margin:6px 0 10px;word-break:break-all}.link-dv-bts .btn{padding:8px 18px;font-size:14px}
 .linha-adm{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--linha)}
 .linha-adm:last-child{border:0}
 .pill{font-size:11px;border-radius:999px;padding:2px 9px;background:var(--p3);color:var(--tx2)}
@@ -2100,6 +2101,21 @@ async function telaHistorico(){
 }
 
 /* ================= Conta ================= */
+// Área do Izaque: o link público do devocional, para copiar ou mandar a alguém
+const LINK_DEVOCIONAL = `https://${SITE}`;
+function linkDevocionalHTML(){
+  return `<div class="link-dv"><div class="tiny" style="color:var(--ouro);letter-spacing:1.5px;text-transform:uppercase;font-weight:700">Link do devocional</div>
+    <div class="link-dv-url">${esc(LINK_DEVOCIONAL.replace('https://',''))}</div>
+    <div class="link-dv-bts"><button class="btn ouro" id="admCopiarLink">Copiar link</button>${navigator.share ? ' <button class="btn claro" id="admEnviarLink">Enviar</button>' : ''}</div></div>`;
+}
+function ligarLinkDevocional(){
+  const c = $('#admCopiarLink'); if (!c) return;
+  c.onclick = async () => {
+    try { await navigator.clipboard.writeText(LINK_DEVOCIONAL); toast('Link copiado'); } catch { prompt('Copie o link:', LINK_DEVOCIONAL); }
+  };
+  const e = $('#admEnviarLink');
+  if (e) e.onclick = async () => { try { await navigator.share({ title: PRODUTO, url: LINK_DEVOCIONAL }); } catch {} };
+}
 function parceiroCardHTML(){
   return `<div class="card"><h3>🤝 O único devocional que se paga</h3><p class="small muted">Você usa, indica e ganha. Seja um Parceiro do Propósito e receba comissão por cada assinatura feita pelo seu link.</p><button class="btn ouro" onclick="ir('parceiro')">Quero saber mais</button></div>`;
 }
@@ -2138,7 +2154,7 @@ function telaConta(){
       <input type="password" id="novaSenha" placeholder="Nova senha (mínimo 8 caracteres)" autocomplete="new-password">
       <input type="password" id="novaSenha2" placeholder="Repita a senha" autocomplete="new-password" style="margin-top:8px">
       <button class="btn claro" id="salvarSenha" style="margin-top:10px">Salvar senha</button></div>
-    ${S.coach ? `<div class="card" style="box-shadow:inset 0 0 0 1px rgba(217,169,95,.45)"><h3>Área do Izaque</h3><p class="small muted">Só você vê esta parte.</p><button class="btn ouro" id="admDesafios">Gerenciar desafios</button> <button class="btn claro" id="admAvaliacoes" style="margin-top:8px">Avaliações</button> <button class="btn claro" id="admCortesias" style="margin-top:8px">Acessos de cortesia</button> <button class="btn claro" id="admVersiculos" style="margin-top:8px">Versículos</button> <button class="btn claro" id="admApoiadores" style="margin-top:8px">Apoiadores do devocional</button></div>` : ''}
+    ${S.coach ? `<div class="card" style="box-shadow:inset 0 0 0 1px rgba(217,169,95,.45)"><h3>Área do Izaque</h3><p class="small muted">Só você vê esta parte.</p>${linkDevocionalHTML()}<button class="btn ouro" id="admDesafios">Gerenciar desafios</button> <button class="btn claro" id="admAvaliacoes" style="margin-top:8px">Avaliações</button> <button class="btn claro" id="admCortesias" style="margin-top:8px">Acessos de cortesia</button> <button class="btn claro" id="admVersiculos" style="margin-top:8px">Versículos</button> <button class="btn claro" id="admApoiadores" style="margin-top:8px">Apoiadores do devocional</button></div>` : ''}
     <div class="card"><h3>Precisa de ajuda?</h3><p class="small muted">Fale direto com o Izaque.</p><a class="btn claro" href="https://wa.me/${WHATS}" target="_blank" rel="noopener">WhatsApp</a></div>
     <div class="card"><h3>Biblioteca Terra do Propósito</h3><p class="small muted">Livros indicados para cada área da vida.</p><a class="btn claro" href="https://biblioteca.terradoproposito.com.br/" target="_blank" rel="noopener">Abrir a Biblioteca</a></div>
     <button class="btn claro largo" onclick="sair()">Sair</button>
@@ -2163,6 +2179,7 @@ function telaConta(){
   if ($('#admCortesias')) $('#admCortesias').onclick = adminCortesias;
   if ($('#admVersiculos')) $('#admVersiculos').onclick = () => adminVersiculos();
   if ($('#admApoiadores')) $('#admApoiadores').onclick = adminApoiadores;
+  ligarLinkDevocional();
   ligarTutorial();
 }
 /* Como cancelar: só para quem tem um plano que se renova (mensal ou anual). O cancelamento é feito no portal da Cakto.
