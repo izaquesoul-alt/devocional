@@ -152,6 +152,21 @@ label.campo{display:block;font-size:13px;color:var(--tx2);margin:12px 0 5px}
 .area details{font-size:13.5px;color:var(--tx2);margin:4px 0 8px}
 .area summary{cursor:pointer;color:var(--tx);font-weight:500}
 .area details ul{margin:6px 0;padding-left:18px}
+/* uma área por vez, com a Roda se formando em cima */
+.passo .area{display:none;margin:8px 0}.passo .area.atual{display:block;animation:entra .3s ease-out}
+@keyframes entra{from{opacity:0;transform:translateX(14px)}}
+.passo .nome{font-size:20px;font-family:Fraunces,Georgia,serif}.passo .area .o{font-size:15px;margin:8px 0}
+.passo .notas button{min-height:46px}
+.roda-svg.roda-mini{max-width:168px;margin:4px auto 8px}.passo .grupo{display:none}#salvar[hidden]{display:none}.roda-mini text{display:none}.roda-mini .fatia{cursor:default}
+.roda-mini .nota{transition:fill .3s}.roda-mini .agora .base{fill:#6d3514}.roda-mini .agora .h3{opacity:.6}
+.passo-pe{display:flex;justify-content:space-between;min-height:44px;align-items:center}
+@media (prefers-reduced-motion:reduce){.passo .area.atual{animation:none}}
+/* símbolo de ajuda de cada área */
+.duvida{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--ouro);color:var(--ouro);font-weight:700;font-size:15px;flex:none}
+.area summary{display:flex;align-items:center;gap:9px;min-height:40px;list-style:none}.area summary::-webkit-details-marker{display:none}
+.area details[open] .duvida{background:var(--ouro);color:var(--couro)}
+.op-lin{display:flex;align-items:center;gap:4px;margin:8px 0}.op-lin .op{margin:0;flex:1;min-width:0}
+.op-aj{width:44px;height:48px;border:0;background:none;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none}
 .notas{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:8px}
 .notas button{border:1px solid var(--linha);background:var(--p2);border-radius:10px;padding:9px 0;font-weight:600;cursor:pointer;font-size:14px}
 .notas button.on{color:#fff;border-color:transparent}
@@ -391,6 +406,19 @@ body.com-menu .toast{bottom:calc(124px + env(safe-area-inset-bottom))}
 .seg button.on{background:var(--tx);color:var(--couro)}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--tx);color:var(--couro);padding:11px 18px;border-radius:999px;font-size:14px;z-index:99;box-shadow:0 10px 24px rgba(0,0,0,.4);font-weight:600}
 .roda-svg{display:block;margin:6px auto;max-width:330px;width:100%}
+/* escolha das 3 áreas: a luz dourada sai da nota de hoje, sobe até a borda e pulsa devagar */
+.roda-luz{max-width:380px;overflow:visible;user-select:none;-webkit-user-select:none}
+.roda-luz .fatia{cursor:pointer}.roda-luz .fatia:focus{outline:none}.roda-luz .fatia:focus-visible .h3{opacity:1;stroke:#fff}.roda-luz.parada .fatia{cursor:default}
+.roda-luz .base{fill:#47200f}.roda-luz .nota{fill:#9c5a22}.roda-luz .luz{fill:url(#rlSobe)}
+.roda-luz .halo{fill:none;stroke:#f2c25e;stroke-linejoin:round;opacity:0;transition:opacity .45s;pointer-events:none}
+.roda-luz text{fill:#d9b48a;font-size:13px;font-weight:500;transition:fill .35s}
+.roda-luz .meio{fill:#F5E8CF;font-size:30px;font-weight:600}
+.roda-luz .on .base{fill:#5c2b14}.roda-luz .on .nota{fill:url(#rlNota)}.roda-luz .on text{fill:#2b1006;font-weight:700;transition-delay:.8s}
+.roda-luz .on .h1{opacity:.1;animation:rl1 3.4s ease-in-out 1.5s infinite}.roda-luz .on .h2{opacity:.25;animation:rl2 3.4s ease-in-out 1.5s infinite}
+.roda-luz .on .h3{opacity:1}.roda-luz .on .luz{animation:rl3 3.4s ease-in-out 1.5s infinite}
+.roda-luz.parada .fatia:not(.on){opacity:.55}
+@keyframes rl1{50%{opacity:.5}}@keyframes rl2{50%{opacity:.75}}@keyframes rl3{50%{opacity:.62}}
+@media (prefers-reduced-motion:reduce){.roda-luz *{animation:none!important;transition:none!important}}
 .comp{width:100%;border-collapse:collapse;font-size:14px}
 .comp td{padding:8px 4px;border-bottom:1px solid var(--linha)}
 .comp td.n{text-align:right;font-weight:600;white-space:nowrap}
@@ -667,7 +695,7 @@ function telaPlanos(){
     `<button class="btn claro largo" id="gratis">Prefiro começar grátis pela Roda VP</button><button class="link" style="display:block;margin:12px auto" id="voltar">Voltar</button>` +
     (S.estado?.degustacao ? '' : `<p class="tiny" style="text-align:center;margin:18px 0 24px"><a class="muted" href="/parceiros-do-proposito/" target="_blank" rel="noopener">Seja um parceiro</a></p>`);
   ligarPlanos();
-  $('#gratis').onclick = telaCadastro;
+  $('#gratis').onclick = comecarRoda;
   $('#voltar').onclick = () => S.estado?.logado ? carregar() : telaLogin();
   window.scrollTo(0,0);
 }
@@ -803,7 +831,7 @@ async function iniciar(){
   const { data:{ session } } = await sb.auth.getSession();
   // tira só o que já foi usado: a origem do anúncio (utm, fbclid) fica no endereço para as métricas e o checkout
   if (pedido) { ['comecar','planos','token_hash','type'].forEach(k => u.searchParams.delete(k)); history.replaceState(null, '', u.pathname + u.search); }
-  if (!session) { if (!conviteGuardado()) window.Medicao?.iniciar(); (pedido === 'comecar' || conviteGuardado()) ? telaCadastro() : pedido === 'planos' ? telaPlanos() : telaLogin(); return; }
+  if (!session) { if (!conviteGuardado()) window.Medicao?.iniciar(); conviteGuardado() ? telaCadastro() : pedido === 'comecar' ? comecarRoda() : pedido === 'planos' ? telaPlanos() : telaLogin(); return; }
   await carregar();
 }
 
@@ -841,6 +869,16 @@ async function carregar(){
     try { await rpc('dv_registrar_aceite'); localStorage.removeItem('dv:aceite-sensivel'); } catch { return telaAceite(); }
   }
   if (!e.perfil?.nome) return telaNome();
+  const visita = rodaVisita();
+  if (visita) {   // fez a Roda antes do cadastro: guarda agora, já com a autorização registrada
+    if (e.roda) limparVisita();   // já tinha uma Roda: a dela não é trocada
+    else {
+      try { await rpc('dv_salvar_roda', { p_notas: visita.notas, p_tipo: 'inicial' }); if (visita.areas) await rpc('dv_definir_areas', { p_areas: visita.areas }); }
+      catch { app.innerHTML = `<div class="card">Não consegui guardar a sua Roda agora. Ela continua neste aparelho. <button class="link" onclick="carregar()">Tentar de novo</button></div>`; return; }
+      limparVisita();
+      return visita.areas ? telaRodaGuardada(visita) : carregar();
+    }
+  }
   if (!e.roda) return telaRoda('inicial');
   if ((e.perfil.areas||[]).length !== 3) return telaEscolha();
   // degustação: os dias 1 a 3 são o aplicativo inteiro; depois, só a prévia e os planos
@@ -893,7 +931,7 @@ function telaLogin(msg){
       <button class="link" id="modoSenha" style="display:block;margin:10px auto 0">Primeiro acesso ou esqueci a senha</button>
     </div>
   </div>`;
-  $('#comecarGratis').onclick = telaCadastro;
+  $('#comecarGratis').onclick = comecarRoda;
   $('#verPlanos').onclick = telaPlanos;
   $('#verCookies').onclick = () => window.Medicao?.rever();
   const modal = $('#entrarModal');
@@ -948,13 +986,15 @@ function telaLogin(msg){
 function telaCadastro(){
   mostrarMenu(false); document.body.classList.remove('couro');
   const temConvite = !!conviteGuardado();
-  const veioDoInsta = temConvite || ['instagram', 'meta'].includes(utmGuardada().utm_source);   // Direct já passou pela trava de seguidor; anúncio (meta) entra sem esse passo
+  let visita = temConvite ? null : rodaVisita(); if (!visita?.areas) visita = null;   // já fez a Roda: o convite para seguir vem depois do cadastro
+  const veioDoInsta = temConvite || !!visita || ['instagram', 'meta'].includes(utmGuardada().utm_source);   // Direct já passou pela trava de seguidor; anúncio (meta) entra sem esse passo
   let seguiu = veioDoInsta;
-  rastrear('cta_click', { acao: 'comecar_gratis' });
+  rastrear('cta_click', { acao: visita ? 'guardar_roda' : 'comecar_gratis' });
   app.innerHTML = `<div class="topo"><div class="marca">Roda VP<small>${PRODUTO}</small></div></div>
   ${temConvite ? `<div class="convite"><b>🎁 Você recebeu um convite</b><p class="small muted" style="margin:6px 0 0">Digite o seu e-mail e o seu acesso completo ao Devocional é liberado, sem pagamento. Em seguida você cria a sua senha. O acesso é pessoal e funciona em um aparelho por vez.</p></div>` : ''}
-  <h1>${temConvite ? 'Entre com o seu e-mail' : 'Faça a sua Roda VP grátis'}</h1>
-  <p class="muted" ${temConvite ? 'hidden' : ''}>Em uns 4 minutos você dá uma nota para as 12 áreas da sua vida e vê onde está o seu maior desafio. Depois escolhe 3 áreas e recebe 3 dias de devocional completo, um para cada área, com versículo, reflexão, exercício, tarefa e oração.</p>
+  <h1>${temConvite ? 'Entre com o seu e-mail' : visita ? 'Guarde a sua Roda' : 'Faça a sua Roda VP grátis'}</h1>
+  ${visita ? `<p class="muted">Preencha os seus dados para guardar a sua Roda e receber 3 dias de devocional, um para cada área: <b>${visita.areas.map(a => AREAS[a]).join(' · ')}</b>.</p>` : ''}
+  <p class="muted" ${temConvite || visita ? 'hidden' : ''}>Em uns 4 minutos você dá uma nota para as 12 áreas da sua vida e vê onde está o seu maior desafio. Depois escolhe 3 áreas e recebe 3 dias de devocional completo, um para cada área, com versículo, reflexão, exercício, tarefa e oração.</p>
   ${veioDoInsta ? '' : `<div class="convite" id="cSiga"><div class="tiny" style="color:var(--ouro);letter-spacing:1.5px;text-transform:uppercase;font-weight:700">Passo 1</div>
     <h3 style="margin:8px 0 6px">Siga @${INSTA} no Instagram</h3>
     <p class="small muted" style="margin:0 0 12px">A Roda VP e os 3 primeiros devocionais são um presente para quem caminha com a gente. Seguir ajuda esta palavra a chegar em mais pessoas que precisam dela.</p>
@@ -965,7 +1005,7 @@ function telaCadastro(){
   <div ${temConvite ? 'hidden' : ''}><label class="campo" for="cTel">Seu WhatsApp com DDD</label><input type="tel" id="cTel" inputmode="tel" autocomplete="tel" placeholder="(21) 99999-9999"></div>
   <label class="check" style="font-weight:500;font-size:14px;align-items:flex-start"><input type="checkbox" id="cAceite"> <span>Aceito receber o meu devocional e avisos por e-mail${temConvite ? '' : ' e WhatsApp'}, e concordo com a <a href="${PRIVACIDADE}" target="_blank" rel="noopener">política de privacidade</a>.</span></label>
   ${aceiteSensivelHTML()}
-  <button class="btn ouro largo" id="cIr" style="margin-top:14px">${temConvite ? 'Entrar no Devocional' : 'Começar a minha Roda'}</button>
+  <button class="btn ouro largo" id="cIr" style="margin-top:14px">${temConvite ? 'Entrar no Devocional' : visita ? 'Guardar a minha Roda' : 'Começar a minha Roda'}</button>
   <p class="small muted" id="cMsg" style="margin:10px 0 0"></p>
   <div id="cCodigo" hidden>
     <label class="campo" for="cCod">Código de 6 números que chegou no e-mail</label>
@@ -975,7 +1015,7 @@ function telaCadastro(){
   <p class="tiny muted" style="margin-top:16px">🔒 O que você escreve e a sua Roda só você vê. Você pode pedir para apagar os seus dados quando quiser.</p>
   <button class="link" style="display:block;margin:10px auto 24px" id="cVoltar">Voltar</button>`;
   window.scrollTo(0,0);
-  $('#cVoltar').onclick = () => telaLogin();
+  $('#cVoltar').onclick = () => visita ? telaEscolha(visita) : telaLogin();
   const marcarSeguiu = (como) => { seguiu = true; rastrear('cta_click', { acao: 'seguir_instagram', como }); const c = $('#cSiga'); if (c) c.innerHTML = `<div class="small"><b>✓ Obrigado por seguir @${INSTA}!</b> Agora é só preencher abaixo.</div>`; };
   if ($('#cSeguir')) $('#cSeguir').onclick = () => setTimeout(() => marcarSeguiu('botao'), 600);
   if ($('#cJaSigo')) $('#cJaSigo').onclick = () => marcarSeguiu('ja_sigo');
@@ -999,7 +1039,7 @@ function telaCadastro(){
     if (!$('#cSensivel').checked) { toast('Marque a autorização das suas respostas para continuar'); $('#cSensivel').focus(); return; }
     try { localStorage.setItem('dv:aceite-sensivel', '1'); } catch {}
     if (!seguiu) { toast(`Siga @${INSTA} para liberar a sua Roda 🙏`); $('#cSiga')?.scrollIntoView({ behavior:'smooth', block:'center' }); return; }
-    $('#cIr').disabled = true; $('#cIr').textContent = temConvite ? 'Entrando…' : 'Preparando a sua Roda…';
+    $('#cIr').disabled = true; $('#cIr').textContent = temConvite ? 'Entrando…' : visita ? 'Guardando a sua Roda…' : 'Preparando a sua Roda…';
     try {
       const r = await fetch(`${SUPABASE_URL}/functions/v1/dv-degustar`, { method:'POST', headers:{ 'Content-Type':'application/json', apikey: ANON },
         body: JSON.stringify({ nome, email, telefone, aceite: true, convite: conviteGuardado() || undefined, utm: utmGuardada(), afiliado: afiliadoLocal() || undefined }) });
@@ -1015,7 +1055,7 @@ function telaCadastro(){
       }
       $('#cMsg').innerHTML = `Este e-mail já tem cadastro. Mandamos um link de acesso para <b>${esc(email)}</b> (confira também o spam). Toque no botão do e-mail ou digite aqui o código que vem nele.`;
       $('#cCodigo').hidden = false; $('#cIr').textContent = 'Reenviar e-mail';
-    } catch(e) { toast(e.message || 'Não consegui cadastrar agora.'); $('#cIr').textContent = temConvite ? 'Entrar no Devocional' : 'Começar a minha Roda'; }
+    } catch(e) { toast(e.message || 'Não consegui cadastrar agora.'); $('#cIr').textContent = temConvite ? 'Entrar no Devocional' : visita ? 'Guardar a minha Roda' : 'Começar a minha Roda'; }
     $('#cIr').disabled = false;
   };
 }
@@ -1147,42 +1187,91 @@ function telaNome(){
 }
 
 /* ================= Roda da Vida ================= */
+/* Roda antes do cadastro: as notas ficam só neste aparelho, por até 24 horas, até a pessoa se cadastrar e autorizar o uso */
+const VISITA = 'dv:roda-visita'; let visitaMem = null;
+function rodaVisita(){
+  let v = visitaMem; try { v = JSON.parse(localStorage.getItem(VISITA)) || v; } catch {}
+  if (!v) return null;
+  if (!v.notas || Date.now() - v.em > 24*60*60*1000 || !ORDEM.every(a => v.notas[a] >= 1 && v.notas[a] <= 10)) { limparVisita(); return null; }
+  return v;
+}
+function guardarVisita(v){ visitaMem = { ...v, em: Date.now() }; try { localStorage.setItem(VISITA, JSON.stringify(visitaMem)); } catch {} }
+function limparVisita(){ visitaMem = null; try { localStorage.removeItem(VISITA); } catch {} }
+function comecarRoda(){
+  const v = rodaVisita();
+  if (v) return v.areas ? telaCadastro() : telaEscolha(v);
+  rastrear('cta_click', { acao: 'comecar_gratis' });
+  telaRoda('visita');
+}
+function telaRodaGuardada(v){
+  mostrarMenu(false);
+  app.innerHTML = `<div class="topo"><div class="marca">Roda VP<small>${PRODUTO}</small></div></div>
+  <h1>A sua Roda está guardada</h1>
+  ${rodaLuzSVG(v.notas, true)}
+  <p class="muted" style="text-align:center">O dourado forte mostra onde você está. A luz aponta para onde vamos caminhar.</p>
+  <button class="btn ouro largo" id="seguirDevo">Ir para o meu devocional</button>
+  <p class="small muted" style="text-align:center;margin:18px 0 24px">Caminhe com a gente também no Instagram: <a href="https://instagram.com/${INSTA}" id="gSeguir" target="_blank" rel="noopener">seguir @${INSTA}</a></p>`;
+  window.scrollTo(0,0);
+  ligarRodaLuz($('.roda-luz'), v.notas, v.areas);
+  $('#gSeguir').onclick = () => rastrear('cta_click', { acao: 'seguir_instagram', como: 'depois_da_roda' });
+  $('#seguirDevo').onclick = () => { S.tela = 'hoje'; carregar(); };
+}
+
 function telaRoda(tipo){
   mostrarMenu(false);
-  const ant = S.estado.roda?.notas || {};
+  const visita = tipo === 'visita'; if (visita) tipo = 'inicial';
+  const ant = S.estado?.roda?.notas || {};
   const notas = {};
   const titulo = tipo === 'inicial' ? 'Sua Roda da Vida' : 'Hora de refazer a sua Roda';
   const intro = tipo === 'inicial'
-    ? 'Dê uma nota de 1 a 10 para cada área da sua vida hoje. Seja sincero: não existe nota certa. Leia a explicação de cada área para ajudar.'
+    ? 'São 12 áreas, uma por vez. Toque em uma nota e a próxima aparece.'
     : 'Depois dos exercícios que você fez, que nota você dá hoje para cada área? No fim, você vê o quanto avançou.';
   app.innerHTML = `
   <div class="barra-prog"><div class="small muted" id="cont">0 de 12 áreas</div><div class="trilho"><b id="prog"></b></div></div>
-  <h1>${titulo}</h1><p class="muted">${intro}</p>
-  ${ORDEM.map(a => `
+  <div id="rAbre"><h1 style="margin-bottom:6px">${titulo}</h1><p class="muted" style="margin:0 0 6px">${intro}</p></div>
+  <div id="rMini">${rodaLuzSVG({}).replace('roda-luz ', 'roda-luz roda-mini ').replaceAll('role="button" tabindex="0"', '')}</div>
+  <div class="passo">${ORDEM.map(a => `
     <div class="area" data-a="${a}">
       <div class="nome"><i style="background:${corDa(a)}"></i>${AREAS[a]}<span class="grupo">${grupoDa(a)}</span></div>
       <div class="o">${AREA_INFO[a].o}</div>
-      <div class="perg">${AREA_INFO[a].p}</div>
-      <details><summary>Ver exemplos de nota alta, média e baixa</summary><ul>${AREA_INFO[a].ex.map(x=>`<li>${x}</li>`).join('')}</ul></details>
+      <details><summary><span class="duvida" aria-hidden="true">?</span>Em dúvida? Veja exemplos</summary><div class="perg">${AREA_INFO[a].p}</div><ul>${AREA_INFO[a].ex.map(x=>`<li>${x}</li>`).join('')}</ul></details>
       ${tipo !== 'inicial' && ant[a] ? `<div class="tiny">Na última avaliação: ${ant[a]}</div>` : ''}
       <div class="notas">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button data-n="${n}">${n}</button>`).join('')}</div>
       <div class="legenda-notas"><span>muito insatisfeito</span><span>plenamente satisfeito</span></div>
-    </div>`).join('')}
-  <button class="btn ouro largo" id="salvar" disabled>Ver a minha Roda</button>
+    </div>`).join('')}</div>
+  <div class="passo-pe"><button class="link" id="rAntes" hidden>← Área anterior</button><button class="link" id="rDepois" hidden>Próxima área →</button></div>
+  <button class="btn ouro largo" id="salvar" disabled hidden>Ver a minha Roda</button>
+  ${visita ? `<p class="tiny muted" style="text-align:center;margin-top:12px">🔒 Por enquanto, as suas notas ficam só neste aparelho.</p><button class="link" style="display:block;margin:6px auto" id="rVoltar">Voltar</button>` : ''}
   <div style="height:20px"></div>`;
   window.scrollTo(0,0);
-  $$('.area').forEach(el => {
+  let pos = 0, espera;
+  const mostra = i => {
+    clearTimeout(espera); pos = i;
+    $$('.passo .area').forEach((el,k) => el.classList.toggle('atual', k === i));
+    $$('.roda-mini .fatia').forEach((g,k) => g.classList.toggle('agora', k === i));
+    $('#rAbre').hidden = i > 0; $('#rAntes').hidden = i === 0; $('#rDepois').hidden = i === 11 || !notas[ORDEM[i]];
+    window.scrollTo(0,0);
+  };
+  const pintaMini = (a, i) => { const g = $(`.roda-mini [data-f="${a}"]`); let n = $('.nota', g);
+    if (!n) { n = document.createElementNS('http://www.w3.org/2000/svg', 'path'); n.setAttribute('class', 'nota'); $('.base', g).after(n); }
+    n.setAttribute('d', rlFatia(i, rlNota(notas[a]), RL.r0)); };
+  $('#rAntes').onclick = () => mostra(pos-1); $('#rDepois').onclick = () => mostra(pos+1);
+  mostra(0);
+  $$('.passo .area').forEach((el, i) => {
     const a = el.dataset.a;
     $$('.notas button', el).forEach(b => b.onclick = () => {
       notas[a] = +b.dataset.n;
       $$('.notas button', el).forEach(x => { x.classList.toggle('on', x === b); x.style.background = x === b ? corDa(a) : ''; });
       const n = Object.keys(notas).length;
       $('#cont').textContent = `${n} de 12 áreas`; $('#prog').style.width = (n/12*100)+'%';
-      $('#salvar').disabled = n < 12;
-      const prox = el.nextElementSibling; if (prox?.classList.contains('area') && !notas[prox.dataset.a]) setTimeout(()=>prox.scrollIntoView({ behavior:'smooth', block:'start' }), 180);
+      pintaMini(a, i);
+      $('#salvar').disabled = $('#salvar').hidden = n < 12;
+      clearTimeout(espera); if (i < 11) espera = setTimeout(() => mostra(i+1), 450);
     });
   });
+  if (visita) $('#rVoltar').onclick = () => telaLogin();
   $('#salvar').onclick = async () => {
+    if (visita) { guardarVisita({ notas }); rastrear('cta_click', { acao: 'roda_completa' }); return telaEscolha({ notas }); }
     $('#salvar').disabled = true;
     try {
       await rpc('dv_salvar_roda', { p_notas: notas, p_tipo: tipo });
@@ -1212,19 +1301,52 @@ function rodaSVG(notas, destaque=[], antes=null){
   return s;
 }
 
-function telaEscolha(){
+// Roda da escolha: bronze, com luz dourada só nas áreas escolhidas
+const CURTO = { saude:'Corpo', financeiro:'Financeira', social_contrib:'Servir', diversao:'Lazer' };
+const RL = { c:180, r0:36, r1:146, r2:176 };
+const rlP = (r, g) => { const a = (g-90)*Math.PI/180; return `${(RL.c+r*Math.cos(a)).toFixed(2)} ${(RL.c+r*Math.sin(a)).toFixed(2)}`; };
+const rlFatia = (i, fora, dentro, m=1.4) => { const a = i*30+m, b = i*30+30-m; return `M${rlP(fora,a)}A${fora} ${fora} 0 0 1 ${rlP(fora,b)}L${rlP(dentro,b)}A${dentro} ${dentro} 0 0 0 ${rlP(dentro,a)}Z`; };
+const rlNota = n => RL.r0 + (RL.r1-RL.r0)*(n||0)/10;
+function rodaLuzSVG(notas, parada){
+  return `<svg class="roda-svg roda-luz ${parada?'parada':''}" viewBox="0 0 360 360" role="group" aria-label="A sua Roda com as 12 áreas">
+  <defs><radialGradient id="rlNota" gradientUnits="userSpaceOnUse" cx="180" cy="180" r="150"><stop offset=".2" stop-color="#fff0c2"/><stop offset=".6" stop-color="#f7cd6c"/><stop offset="1" stop-color="#e09a35"/></radialGradient>
+  <radialGradient id="rlSobe" gradientUnits="userSpaceOnUse" cx="180" cy="180" r="176"><stop offset=".25" stop-color="#e09a35" stop-opacity=".45"/><stop offset=".8" stop-color="#f7c65a" stop-opacity=".85"/><stop offset="1" stop-color="#ffe6a3"/></radialGradient></defs>
+  ${ORDEM.map((a,i) => { const o = rlFatia(i, RL.r2, RL.r0, .6), g = i*30;
+    return `<path id="rlt${i}" fill="none" d="${i>2&&i<9 ? `M${rlP(165,g+30)}A165 165 0 0 0 ${rlP(165,g)}` : `M${rlP(156,g)}A156 156 0 0 1 ${rlP(156,g+30)}`}"/>
+    <g class="fatia" data-f="${a}" ${parada?'':'role="button" tabindex="0"'} aria-label="${AREAS[a]}, nota ${notas[a]||0}"><path class="base" d="${o}"/>${notas[a]?`<path class="nota" d="${rlFatia(i, rlNota(notas[a]), RL.r0)}"/>`:''}<path class="luz"/><path class="halo h1" stroke-width="16" d="${o}"/><path class="halo h2" stroke-width="8" d="${o}"/><path class="halo h3" stroke-width="2" d="${o}"/><text text-anchor="middle"><textPath href="#rlt${i}" startOffset="50%">${CURTO[a]||AREAS[a]}</textPath></text></g>`; }).join('')}
+  <text class="meio" x="180" y="190" text-anchor="middle"></text></svg>`;
+}
+// acende as escolhidas; a luz sobe uma vez e depois só pulsa
+function ligarRodaLuz(svg, notas, sel){
+  ORDEM.forEach((a,i) => {
+    const g = $(`[data-f="${a}"]`, svg), luz = $('.luz', g), on = sel.includes(a), era = g.classList.contains('on');
+    g.classList.toggle('on', on); if (g.getAttribute('role')) g.setAttribute('aria-pressed', on);
+    if (!on) { luz.removeAttribute('d'); return; }
+    if (era) return;
+    const de = rlNota(notas[a]), t0 = performance.now(), parado = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    const passo = t => { if (!g.isConnected || !g.classList.contains('on')) return;
+      const k = parado ? 1 : Math.min(1, Math.max(0, (t-t0)/1500)), ate = de + (RL.r2-de)*(1-(1-k)**3);
+      if (ate > de+.5) luz.setAttribute('d', rlFatia(i, ate, de)); if (k < 1) requestAnimationFrame(passo); };
+    requestAnimationFrame(passo);
+  });
+}
+
+// v: Roda feita antes do cadastro (só neste aparelho)
+function telaEscolha(v){
+  const visita = v?.notas ? v : null;   // os botões passam o evento do toque aqui
   mostrarMenu(false);
-  const notas = S.estado.roda?.notas || {};
-  const atuais = S.estado.perfil?.areas || [];
+  const notas = visita ? visita.notas : S.estado.roda?.notas || {};
+  const atuais = visita ? [] : S.estado.perfil?.areas || [];
   const ordenadas = [...ORDEM].sort((a,b) => (notas[a]||0)-(notas[b]||0));
   const sugeridas = ordenadas.slice(0,3);
-  let sel = atuais.length === 3 ? [...atuais] : [...sugeridas];
-  const prog = Object.fromEntries((S.estado.progresso||[]).map(p => [p.area, p]));
+  let sel = atuais.length === 3 ? [...atuais] : [...(visita?.areas || [])];
+  const prog = Object.fromEntries(((!visita && S.estado.progresso)||[]).map(p => [p.area, p]));
   app.innerHTML = `
   <h1>${atuais.length ? 'Trocar as minhas áreas' : 'Escolha as suas 3 áreas'}</h1>
-  ${rodaSVG(notas)}
+  <p class="muted" style="margin-bottom:0">Toque na Roda ou na lista. As áreas escolhidas acendem.</p>
+  ${rodaLuzSVG(notas)}
   <p class="muted">Sugerimos as 3 áreas com as notas mais baixas, mas a escolha é sua. Você pode trocar quando quiser, e o que já fez em cada área fica guardado.</p>
-  <div id="ops">${ordenadas.map(a => `<button class="op" data-a="${a}"><i style="background:${corDa(a)}"></i><span><b>${AREAS[a]}</b>${sugeridas.includes(a)?'<span class="sug">sugerida</span>':''}${prog[a]?`<br><span class="tiny">Nível ${prog[a].nivel} · ${Math.min(prog[a].proximo_dia-1,30)} de 30 feitos</span>`:''}</span><span class="n">${notas[a]||'–'}</span></button>`).join('')}</div>
+  <div id="ops">${ordenadas.map(a => `<div class="op-lin"><button class="op" data-a="${a}"><i style="background:${corDa(a)}"></i><span><b>${AREAS[a]}</b>${sugeridas.includes(a)?'<span class="sug">sugerida</span>':''}${prog[a]?`<br><span class="tiny">Nível ${prog[a].nivel} · ${Math.min(prog[a].proximo_dia-1,30)} de 30 feitos</span>`:''}</span><span class="n">${notas[a]||'–'}</span></button><button class="op-aj" data-aj="${a}" aria-label="O que é ${AREAS[a]}?"><span class="duvida" aria-hidden="true">?</span></button></div>`).join('')}</div>
   <p class="small muted" id="selinfo"></p>
   <button class="btn ouro largo" id="ok">Começar com estas 3 áreas</button>
   ${atuais.length ? '<button class="link" style="display:block;margin:10px auto" id="voltar">Voltar sem trocar</button>' : ''}
@@ -1234,16 +1356,22 @@ function telaEscolha(){
     $$('.op').forEach(b => b.classList.toggle('on', sel.includes(b.dataset.a)));
     $('#selinfo').innerHTML = sel.length === 3 ? `Ordem da semana: <b>${sel.map(a=>AREAS[a]).join(' · ')}</b>` : `Escolha ${3-sel.length} área(s) a mais.`;
     $('#ok').disabled = sel.length !== 3;
+    $('.roda-luz .meio').textContent = `${sel.length}/3`;
+    ligarRodaLuz($('.roda-luz'), notas, sel);
   };
-  $$('.op').forEach(b => b.onclick = () => {
-    const a = b.dataset.a;
+  const alterna = a => {
     if (sel.includes(a)) sel = sel.filter(x => x !== a);
     else if (sel.length < 3) sel.push(a);
     else toast('Você já escolheu 3. Desmarque uma para trocar.');
     pinta();
-  });
+  };
+  $$('.op').forEach(b => b.onclick = () => alterna(b.dataset.a));
+  $$('.op-aj').forEach(b => b.onclick = () => { const a = b.dataset.aj, x = AREA_INFO[a];
+    modal(`<h2 style="margin-top:0">${AREAS[a]}</h2><p>${x.o}</p><p class="serif" style="font-style:italic">${x.p}</p><ul class="small muted" style="padding-left:18px">${x.ex.map(y=>`<li style="margin:6px 0">${y}</li>`).join('')}</ul>`); });
+  $$('.roda-luz .fatia').forEach(g => { g.onclick = () => alterna(g.dataset.f); g.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); alterna(g.dataset.f); } }; });
   pinta();
-  $('#ok').onclick = async () => { $('#ok').disabled = true; await rpc('dv_definir_areas', { p_areas: sel }); S.tela='hoje'; carregar(); };
+  $('#ok').onclick = async () => {
+    if (visita) { guardarVisita({ notas, areas: sel }); return telaCadastro(); } $('#ok').disabled = true; await rpc('dv_definir_areas', { p_areas: sel }); S.tela='hoje'; carregar(); };
   if ($('#voltar')) $('#voltar').onclick = () => { mostrarMenu(true); ir('hoje'); };
 }
 
