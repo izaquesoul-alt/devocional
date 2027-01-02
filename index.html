@@ -152,6 +152,12 @@ label.campo{display:block;font-size:13px;color:var(--tx2);margin:12px 0 5px}
 .area details{font-size:13.5px;color:var(--tx2);margin:4px 0 8px}
 .area summary{cursor:pointer;color:var(--tx);font-weight:500}
 .area details ul{margin:6px 0;padding-left:18px}
+/* símbolo de ajuda de cada área */
+.duvida{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--ouro);color:var(--ouro);font-weight:700;font-size:15px;flex:none}
+.area summary{display:flex;align-items:center;gap:9px;min-height:40px;list-style:none}.area summary::-webkit-details-marker{display:none}
+.area details[open] .duvida{background:var(--ouro);color:var(--couro)}
+.op-lin{display:flex;align-items:center;gap:4px;margin:8px 0}.op-lin .op{margin:0;flex:1;min-width:0}
+.op-aj{width:44px;height:48px;border:0;background:none;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none}
 .notas{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:8px}
 .notas button{border:1px solid var(--linha);background:var(--p2);border-radius:10px;padding:9px 0;font-weight:600;cursor:pointer;font-size:14px}
 .notas button.on{color:#fff;border-color:transparent}
@@ -1219,7 +1225,7 @@ function telaRoda(tipo){
       <div class="nome"><i style="background:${corDa(a)}"></i>${AREAS[a]}<span class="grupo">${grupoDa(a)}</span></div>
       <div class="o">${AREA_INFO[a].o}</div>
       <div class="perg">${AREA_INFO[a].p}</div>
-      <details><summary>Ver exemplos de nota alta, média e baixa</summary><ul>${AREA_INFO[a].ex.map(x=>`<li>${x}</li>`).join('')}</ul></details>
+      <details><summary><span class="duvida" aria-hidden="true">?</span>Em dúvida na nota? Veja exemplos</summary><ul>${AREA_INFO[a].ex.map(x=>`<li>${x}</li>`).join('')}</ul></details>
       ${tipo !== 'inicial' && ant[a] ? `<div class="tiny">Na última avaliação: ${ant[a]}</div>` : ''}
       <div class="notas">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button data-n="${n}">${n}</button>`).join('')}</div>
       <div class="legenda-notas"><span>muito insatisfeito</span><span>plenamente satisfeito</span></div>
@@ -1316,7 +1322,7 @@ function telaEscolha(v){
   <p class="muted" style="margin-bottom:0">Toque na Roda ou na lista. As áreas escolhidas acendem.</p>
   ${rodaLuzSVG(notas)}
   <p class="muted">Sugerimos as 3 áreas com as notas mais baixas, mas a escolha é sua. Você pode trocar quando quiser, e o que já fez em cada área fica guardado.</p>
-  <div id="ops">${ordenadas.map(a => `<button class="op" data-a="${a}"><i style="background:${corDa(a)}"></i><span><b>${AREAS[a]}</b>${sugeridas.includes(a)?'<span class="sug">sugerida</span>':''}${prog[a]?`<br><span class="tiny">Nível ${prog[a].nivel} · ${Math.min(prog[a].proximo_dia-1,30)} de 30 feitos</span>`:''}</span><span class="n">${notas[a]||'–'}</span></button>`).join('')}</div>
+  <div id="ops">${ordenadas.map(a => `<div class="op-lin"><button class="op" data-a="${a}"><i style="background:${corDa(a)}"></i><span><b>${AREAS[a]}</b>${sugeridas.includes(a)?'<span class="sug">sugerida</span>':''}${prog[a]?`<br><span class="tiny">Nível ${prog[a].nivel} · ${Math.min(prog[a].proximo_dia-1,30)} de 30 feitos</span>`:''}</span><span class="n">${notas[a]||'–'}</span></button><button class="op-aj" data-aj="${a}" aria-label="O que é ${AREAS[a]}?"><span class="duvida" aria-hidden="true">?</span></button></div>`).join('')}</div>
   <p class="small muted" id="selinfo"></p>
   <button class="btn ouro largo" id="ok">Começar com estas 3 áreas</button>
   ${atuais.length ? '<button class="link" style="display:block;margin:10px auto" id="voltar">Voltar sem trocar</button>' : ''}
@@ -1336,6 +1342,8 @@ function telaEscolha(v){
     pinta();
   };
   $$('.op').forEach(b => b.onclick = () => alterna(b.dataset.a));
+  $$('.op-aj').forEach(b => b.onclick = () => { const a = b.dataset.aj, x = AREA_INFO[a];
+    modal(`<h2 style="margin-top:0">${AREAS[a]}</h2><p>${x.o}</p><p class="serif" style="font-style:italic">${x.p}</p><ul class="small muted" style="padding-left:18px">${x.ex.map(y=>`<li style="margin:6px 0">${y}</li>`).join('')}</ul>`); });
   $$('.roda-luz .fatia').forEach(g => { g.onclick = () => alterna(g.dataset.f); g.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); alterna(g.dataset.f); } }; });
   pinta();
   $('#ok').onclick = async () => {
